@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>후원 모션 스튜디오 – 룰렛 · 주류마블</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@latest/dist/galmuri.css">
+<style>
+:root{--blue:#3b6ef5;--line:#e5e8ef;--text:#2b2f38;--sub:#8a90a0;--bg:#f4f6fa}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:'Pretendard','Malgun Gothic',system-ui,sans-serif;color:var(--text)}
+body{display:flex;background:var(--bg)}
+button{font:inherit}
+/* ---------- panel ---------- */
+#panel{width:490px;flex:none;height:100%;display:flex;flex-direction:column;background:#fff;border-right:1px solid var(--line);position:relative}
+#panel header{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+#panel header b{font-size:16px}
+#panel header span{font-size:11px;color:var(--sub)}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;padding:11px 0;border:0;background:none;font-size:13.5px;color:var(--sub);cursor:pointer;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--blue);border-color:var(--blue);font-weight:700}
+.tabbody{flex:1;overflow:auto;padding:4px 16px 20px}
+.tab{display:none}.tab.on{display:block}
+.row{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap;font-size:13px}
+.lbl{width:96px;flex:none;font-weight:600;font-size:13px}
+input[type=text],input:not([type]),input[type=number],select,textarea{border:1px solid #d5d9e2;border-radius:6px;padding:7px 9px;font:inherit;font-size:13px;background:#fff;min-width:0}
+input[type=number]{width:96px;text-align:right}
+input.num{width:68px}
+textarea{width:100%;resize:vertical}
+.grow{flex:1}
+.sub{color:var(--sub);font-size:12px}
+.full{width:100%;padding-left:104px}
+.chk{display:inline-flex;align-items:center;gap:5px;cursor:pointer;user-select:none}
+.chk input{accent-color:var(--blue);width:16px;height:16px}
+output{width:64px;text-align:right;font-size:12px;color:var(--sub)}
+input[type=range]{accent-color:var(--blue)}
+.btn{border:1px solid #c9d3f5;background:#fff;color:var(--blue);border-radius:6px;padding:6px 11px;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#f0f4ff}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:#2f5de0}
+.btn.danger{color:#e03131;border-color:#f3b3b3;background:#fff5f5}
+.ic{width:26px;height:26px;border-radius:6px;border:0;background:#8b90a0;color:#fff;cursor:pointer;font-weight:700;flex:none}
+.group{padding:12px 0;border-bottom:1px solid var(--line)}
+.gh{font-weight:700;font-size:13px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.gh small{font-weight:400;color:var(--sub)}
+.ok{color:#2b8a3e}.warn{color:#e03131}
+table.items{width:100%;border-collapse:collapse;font-size:12.5px;background:#fafbfd;border:1px solid var(--line);border-radius:8px}
+table.items th{font-weight:600;color:#555;padding:7px 4px;border-bottom:1px solid var(--line)}
+table.items td{padding:4px;white-space:nowrap}
+table.items td:first-child input{width:100%}
+td.sim{color:var(--blue);font-size:11.5px;text-align:center;width:84px}
+td.ops{white-space:nowrap;width:62px}
+.motions{display:flex;flex-wrap:wrap;gap:6px 14px;flex:1}
+.media-row{display:flex;gap:10px}
+.mprev{flex:1;height:120px;border-radius:8px;background:#eef0f5;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:12.5px;color:var(--sub);text-align:center;padding:6px;word-break:break-all}
+.mprev img,.mprev video{max-width:100%;max-height:100%}
+.mbtns{display:flex;flex-direction:column;gap:6px;width:92px}
+.mbtns .btn{text-align:center}
+.mbtns.h{flex-direction:row;width:auto;align-items:center}
+.cells{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.cellin{display:flex;align-items:center;gap:6px;font-size:12px}
+.cellin em{font-style:normal;width:30px;text-align:right;color:var(--sub);flex:none}
+.cellin input{flex:1}
+details{margin-top:6px;font-size:12.5px}
+details summary{cursor:pointer;color:var(--blue)}
+details .btn{margin-top:6px}
+pre.code{background:#1e2230;color:#d6e2ff;border-radius:8px;padding:8px 10px;font-size:11.5px;overflow:auto;white-space:pre-wrap;word-break:break-all;margin:6px 0 0}
+.copyrow{display:flex;gap:6px}.copyrow input{flex:1;font-size:12px}
+.seg{display:inline-flex;border:1px solid #c9d3f5;border-radius:8px;overflow:hidden;flex-wrap:wrap}
+.seg button{border:0;background:#fff;padding:7px 12px;cursor:pointer;color:var(--sub);font-size:12.5px}
+.seg button.on{background:var(--blue);color:#fff;font-weight:700}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.theme{position:relative;border:2px solid var(--line);border-radius:10px;background:#fff;padding:5px;cursor:pointer;font-size:12px;display:flex;flex-direction:column;align-items:center;gap:4px;color:#555;user-select:none}
+.theme.on{border-color:var(--blue);color:var(--blue);font-weight:700}
+.theme .sw{width:100%;height:34px;border-radius:6px;display:block}
+.theme .star{position:absolute;top:2px;right:4px;font-size:15px;color:#c3c8d4;cursor:pointer;line-height:1;text-shadow:0 0 3px #fff}
+.theme .star.on{color:#f5b301}
+.fp{margin:0}
+.fp summary{display:flex;align-items:center;gap:8px;border:1px solid #d5d9e2;border-radius:6px;padding:6px 10px;color:var(--text);font-size:15px;list-style:none}
+.fp summary::-webkit-details-marker{display:none}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:280px;overflow:auto;margin-top:6px;padding:2px}
+.fbtn{border:2px solid var(--line);border-radius:8px;background:#fff;padding:7px 8px;cursor:pointer;font-size:17px;text-align:left;color:#333;line-height:1.2}
+.fbtn small{display:block;font-size:13px;color:#888;margin-top:2px}
+.fbtn.on{border-color:var(--blue);background:#f3f6ff}
+.prow{display:flex;align-items:center;gap:6px;padding:4px 0}
+.prow .pav,.prow .av{width:36px;height:36px;border-radius:8px;flex:none;background:var(--pc);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;overflow:hidden;border-width:2px;font-size:16px;box-shadow:none}
+.pav img{width:100%;height:100%;object-fit:cover;display:block}
+.pname{width:100px}
+.pch{width:96px}
+.ppos{margin-left:auto;font-size:11.5px;white-space:nowrap}
+.psrow{display:flex;align-items:center;gap:6px;padding:8px 0;border-bottom:1px dashed var(--line)}
+.codebox{display:flex;align-items:center;gap:10px;background:#f3f6ff;border:2px dashed #9db4f5;border-radius:10px;padding:10px 14px}
+.codebox span{flex:1;font-size:30px;font-weight:900;letter-spacing:6px;color:#2f4fc4;font-family:Consolas,monospace}
+.note{background:#fff8e6;border:1px solid #ffe2a6;border-radius:8px;padding:8px 10px;font-size:12px;color:#8a6100;margin:8px 0}
+.testbar{border-top:1px solid var(--line);padding:10px 14px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#fafbfd}
+.testbar input{width:96px}
+.testbar .msg{flex:1}
+#toast{position:absolute;left:16px;right:16px;bottom:110px;background:#2b2f38;color:#fff;border-radius:8px;padding:10px 14px;font-size:13px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:9}
+#toast.show{opacity:1}
+/* ---------- stage (1920×1080) ---------- */
+#wrap{flex:1;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#232733;background-image:linear-gradient(45deg,#2a2e3b 25%,transparent 25%,transparent 75%,#2a2e3b 75%),linear-gradient(45deg,#2a2e3b 25%,transparent 25%,transparent 75%,#2a2e3b 75%);background-size:32px 32px;background-position:0 0,16px 16px}
+#sizer{position:relative;outline:1px dashed rgba(255,255,255,.25)}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;overflow:hidden}
+#canvas{position:absolute;left:0;top:0;width:1280px;height:720px;transform:scale(1.5);transform-origin:0 0}
+#hint{position:absolute;left:12px;top:10px;color:rgba(255,255,255,.5);font-size:13px}
+body.overlay,body.overlay #wrap{background:transparent}
+body.overlay #sizer{outline:0}
+body.overlay #hint{display:none}
+body.overlay #panel{position:fixed;left:0;top:0;z-index:50;box-shadow:0 0 30px rgba(0,0,0,.4)}
+body.hidepanel #panel{display:none}
+/* 전체 화면 미리보기 */
+#fullbar{display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:200;background:rgba(255,255,255,.96);border-radius:12px;padding:8px 12px;gap:6px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.45);font-size:13px;white-space:nowrap;transition:opacity .4s}
+#fullbar b{margin-right:6px}
+body.fullprev #panel,body.fullprev #hint{display:none}
+body.fullprev #fullbar{display:flex}
+body.fullprev.idle #fullbar{opacity:0}
+body.fullprev.idle{cursor:none}
+body.fullprev #wrap{position:fixed;inset:0;z-index:100}
+body.fullprev #sizer{outline:0;box-shadow:0 0 0 1px rgba(255,255,255,.15)}
+body.fullprev[data-bg=black] #wrap{background:#000}
+body.fullprev[data-bg=white] #wrap{background:#fff}
+body.fullprev[data-bg=green] #wrap{background:#00b140}
+.layer{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .35s}
+.layer.show{opacity:1}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:20}
+.atext{font-size:34px;font-weight:900;color:#fff;text-align:center;line-height:1.25;text-shadow:0 0 4px #000,0 0 4px #000,0 3px 0 #000,0 0 14px rgba(0,0,0,.6);padding:0 30px}
+.amsg{font-size:22px;color:#fff;text-align:center;text-shadow:0 0 4px #000,0 2px 0 #000}
+svg{display:block}
+i.dz{position:absolute;pointer-events:none;font-style:normal;line-height:0}
+i.dz svg{width:100%;height:auto}
+
+/* ================= 룰렛 – 파스텔 리워드 휠 ================= */
+#rAlert{position:absolute;left:0;right:0;top:6px;height:232px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px}
+#rAlert img,#rAlert video{max-height:150px;max-width:420px;object-fit:contain}
+#rBox{position:absolute;left:0;right:0;top:262px;height:452px;display:flex;align-items:center;justify-content:center;--lf:'Pretendard','Malgun Gothic',sans-serif}
+.rw{--nv:#5b6b9a;position:relative;display:flex;flex-direction:column;align-items:center;background:#eef0fb;border:3px solid var(--nv);border-radius:16px;box-shadow:0 0 0 6px #a9d2f2,0 0 0 9px var(--nv),0 14px 34px rgba(60,70,120,.35)}
+.rw-head,.rw-foot{font-family:'Galmuri11','Galmuri9','DungGeunMo','Pretendard',sans-serif;font-weight:700;font-size:30px;letter-spacing:2px;color:#ffd9ec;-webkit-text-stroke:2px #6b5b95;paint-order:stroke fill;line-height:1;white-space:nowrap}
+.rw-head{align-self:stretch;text-align:center;background:#f8c6dc;border-bottom:3px solid var(--nv);border-radius:12px 12px 0 0;padding:8px 24px}
+.rw-foot{padding:4px 24px 12px}
+.rw-head:empty,.rw-foot:empty{display:none}
+.rw-body{padding:18px 22px 10px;display:flex;align-items:center;justify-content:center}
+.wheel{position:relative}
+.wheel canvas{display:block;border-radius:50%;box-shadow:0 0 0 3px #5b6b9a,0 0 0 11px #a9d2f2,0 0 0 14px #5b6b9a}
+.wheel .pin{position:absolute;left:50%;top:-26px;width:34px;margin-left:-17px;z-index:2}
+.wheel .hub{position:absolute;left:50%;top:50%;width:66px;height:66px;margin:-33px;border-radius:50%;background:#f9c6de;border:3px solid #5b6b9a;display:flex;align-items:center;justify-content:center}
+.wheel .hub svg{width:28px}
+.slot{position:relative;width:540px}
+.slot-win{height:306px;overflow:hidden;border-radius:12px;background:#fff;border:3px solid #5b6b9a;-webkit-mask-image:linear-gradient(transparent,#000 24%,#000 76%,transparent)}
+.srow{height:100px;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:900;color:#4a4a7a;border-bottom:2px dashed #e3e6f5;white-space:nowrap;overflow:hidden;padding:0 20px;font-family:var(--lf)}
+.srow.win{color:#e0548f}
+.slot-line{position:absolute;left:-8px;right:-8px;top:101px;height:104px;border:4px solid #f49ac1;border-radius:14px;pointer-events:none;box-shadow:0 0 18px #f9c6de}
+.case{position:relative;width:1000px;height:212px;overflow:hidden;border-radius:12px;background:#fff;border:3px solid #5b6b9a}
+.strip{position:absolute;left:0;top:16px;display:flex;gap:10px}
+.ccard{width:160px;height:174px;flex:none;border-radius:12px;background:var(--c);border:3px solid #5b6b9a;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:23px;color:#4a4a7a;padding:10px;word-break:keep-all;font-family:var(--lf)}
+.ccard.win{box-shadow:0 0 0 4px #f49ac1,0 0 24px #f9c6de}
+.case .marker{position:absolute;left:496px;top:0;bottom:0;width:4px;background:#f49ac1;box-shadow:0 0 12px #f49ac1;z-index:2}
+.cardstage{perspective:1200px}
+.bigcard{width:250px;height:300px;border-radius:20px;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;font-size:38px;font-weight:900;color:#4a4a7a;border:3px solid #5b6b9a;box-shadow:inset 0 0 0 6px #fff;word-break:keep-all;background:#c6def9;font-family:var(--lf)}
+.bigcard.final{animation:cardGlow .5s ease-in-out infinite alternate}
+@keyframes cardGlow{to{box-shadow:inset 0 0 0 6px #fff,0 0 0 5px #f49ac1,0 0 40px 10px #f9c6de}}
+
+/* ================= 후원 결과 테마 ================= */
+.result{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;--rf:'Pretendard',sans-serif;--rs:44px}
+.result i{position:absolute;font-style:normal;line-height:0;pointer-events:none}
+.result i svg{width:100%;height:auto}
+.result .frill{position:absolute;z-index:0;overflow:visible}
+.result .body{position:relative;z-index:1;font-weight:900;font-size:var(--rs);line-height:1.2;font-family:var(--rf)}
+/* 기본 골드 */
+.rb-basic .body{padding:.36em 1em;border-radius:999px;background:linear-gradient(#ffe066,#fab005);color:#3b2a00;box-shadow:0 0 0 6px #fff,0 0 50px 12px rgba(255,200,0,.85)}
+/* 딸기 리본 (프릴) */
+.rb-straw{padding:40px 76px 22px}
+.rb-straw .body{padding:.38em 1.45em;border-radius:999px;background:#fff6fa;border:4px solid #f7a3c4;box-shadow:inset 0 0 0 4px #ffe6f0;color:#e0548f;text-shadow:0 2px 0 #fff}
+.rb-straw .top{left:50%;top:0;width:132px;margin-left:-66px;z-index:3}
+.rb-straw .bow{top:50%;width:88px;margin-top:-24px;z-index:3}
+.rb-straw .bow.l{left:0}.rb-straw .bow.r{right:0;transform:scaleX(-1)}
+.rb-straw .body .spk{position:absolute;top:50%;width:.45em;margin-top:-.22em}
+.rb-straw .body .spk.l{left:.55em}.rb-straw .body .spk.r{right:.55em}
+/* 쥬얼 하트 */
+.rb-jewel{padding:46px 92px 30px}
+.rb-jewel .body{padding:.4em 1.4em;border-radius:999px;background:linear-gradient(#ffe6f1,#f8b3d1);border:3px solid #fff;box-shadow:0 0 0 3px #f08cb8,0 0 0 6px #eeeef5,0 0 0 8px #b9b9c9,0 8px 26px rgba(220,90,150,.45);color:#fff;text-shadow:0 0 3px #d9478a,0 0 3px #d9478a,0 0 3px #d9478a,0 2px 0 #b8336f}
+.rb-jewel .body::before{content:'';position:absolute;inset:0;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40'%3E%3Cpath d='M0 20 H82 L89 9 L96 33 L104 4 L111 27 L117 20 H200' fill='none' stroke='white' stroke-width='2.5' stroke-linejoin='round'/%3E%3C/svg%3E") center/80% 70% no-repeat;opacity:.45;z-index:-1}
+.rb-jewel .crown{left:50%;top:0;width:110px;margin-left:-55px;z-index:3}
+.rb-jewel .jh{top:50%;width:70px;margin-top:-30px;z-index:3}
+.rb-jewel .jh.l{left:20px}.rb-jewel .jh.r{right:20px}
+.rb-jewel .bow{top:50%;width:100px;margin-top:-50px;z-index:0}
+.rb-jewel .bow.l{left:-6px;transform:rotate(-12deg)}.rb-jewel .bow.r{right:-6px;transform:scaleX(-1) rotate(-12deg)}
+.rb-jewel .pearls{left:26%;right:26%;bottom:14px;height:14px;background:radial-gradient(circle,#fff 3.4px,#e2d9e6 4.4px,transparent 5px) 0 0/13px 14px repeat-x;z-index:2}
+.rb-jewel .dangle{left:50%;bottom:-4px;width:22px;margin-left:-11px;z-index:2}
+.rb-jewel .spk{width:18px;z-index:3}
+/* 프린세스 */
+.rb-princess{padding:38px 84px 24px}
+.rb-princess .body{padding:.36em 1.35em;border-radius:999px;background:linear-gradient(#fff,#fff0f6 65%,#eef3ff);border:3px solid #f4a3c0;box-shadow:0 0 0 3px #fff,0 0 0 5.5px #a9bdf0,0 8px 22px rgba(170,110,160,.35);color:#c24f80;text-shadow:0 2px 0 #fff}
+.rb-princess .bow{top:50%;width:84px;margin-top:-28px;z-index:3}
+.rb-princess .bow.l{left:0;transform:rotate(-8deg)}.rb-princess .bow.r{right:0;transform:scaleX(-1) rotate(-8deg)}
+.rb-princess .tophe{left:50%;top:6px;width:40px;margin-left:-20px;z-index:3}
+/* 드림 갤럭시 */
+.rb-galaxy{padding:34px 84px 24px}
+.rb-galaxy .body{padding:.38em 1.35em;border-radius:999px;background:radial-gradient(circle,#fff 1px,transparent 1.6px) 4px 6px/26px 20px,radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.45),transparent 45%),linear-gradient(135deg,#7f5fc4,#b58be0 55%,#f0b3d9);border:3px solid #f4ecff;box-shadow:0 0 0 3px #c7a9f0,0 0 28px 6px rgba(200,160,255,.75);color:#fff;text-shadow:0 0 4px #5e3f96,0 0 4px #5e3f96,0 2px 0 #5e3f96}
+.rb-galaxy .ih{top:50%;width:66px;margin-top:-32px;z-index:3}
+.rb-galaxy .ih.l{left:6px;transform:rotate(-14deg)}.rb-galaxy .ih.r{right:6px;transform:rotate(14deg)}
+.rb-galaxy .spk{width:24px;z-index:3;filter:drop-shadow(0 0 6px #fff)}
+/* 파스텔 윈도우 */
+.rb-window{padding:20px 40px}
+.rb-window .body{padding:1.15em 1.3em .45em;border-radius:14px;background:linear-gradient(rgba(200,190,235,.3) 1px,transparent 1px) 0 0/14px 14px,linear-gradient(90deg,rgba(200,190,235,.3) 1px,transparent 1px) 0 0/14px 14px,linear-gradient(160deg,#fff4fa,#f2f8ff 60%,#effff8);border:3px solid #c9b8ef;box-shadow:0 0 0 3px #fff,0 10px 24px rgba(140,120,190,.35);color:#7a64ad;text-shadow:0 2px 0 #fff;overflow:hidden}
+.rb-window .body::before{content:'';position:absolute;left:0;right:0;top:0;height:.62em;background:linear-gradient(90deg,#ffc2dc,#fff1b0 35%,#c6f2df 65%,#bfe0ff);border-bottom:2px solid #c9b8ef}
+.rb-window .body::after{content:'';position:absolute;top:.17em;right:.4em;width:1.3em;height:.3em;background:radial-gradient(circle,#fff .13em,transparent .15em) 0 0/.43em .3em}
+/* 클린 화이트 */
+.rb-clean .body{padding:.42em 1.3em .38em;border-radius:999px;background:#fff;border:2px solid #f1c9d8;box-shadow:0 10px 26px rgba(180,120,150,.28);color:#7c5a6a}
+.rb-clean .body::before{content:'';position:absolute;top:.2em;left:50%;width:1em;height:.09em;border-radius:3px;background:#f6b9cf;transform:translateX(-50%)}
+/* 달밤 */
+.rb-night{padding:44px 70px 22px}
+.rb-night .body{padding:.4em 1.4em;border-radius:6px;background:radial-gradient(ellipse at 50% 130%,rgba(150,140,230,.55),transparent 62%),linear-gradient(#17182f,#0b0c18);border:1px solid rgba(214,210,255,.9);box-shadow:inset 0 0 0 5px #0b0c18,inset 0 0 0 6px rgba(214,210,255,.4),0 0 26px rgba(150,140,255,.45);color:#f3f1ff;text-shadow:0 0 10px rgba(170,160,255,.8)}
+.rb-night .moon{left:50%;top:0;width:52px;margin-left:-26px;z-index:3;filter:drop-shadow(0 0 10px rgba(210,200,255,.9))}
+.rb-night .spk{top:50%;width:26px;margin-top:-13px;z-index:3;filter:drop-shadow(0 0 6px #b8b0ff)}
+.rb-night .spk.l{left:30px}.rb-night .spk.r{right:30px}
+/* 핑크 드림 */
+.rb-pink .body{padding:.38em 1.35em;border-radius:999px;background:linear-gradient(90deg,rgba(255,255,255,.3) 50%,transparent 50%) 0 0/20px 20px,linear-gradient(rgba(255,255,255,.3) 50%,transparent 50%) 0 0/20px 20px,linear-gradient(#ffe6f3,#f7b2d6);border:3px solid #fff;box-shadow:0 0 0 3px #d9599f,0 8px 22px rgba(160,30,100,.35);color:#a3246a;text-shadow:0 2px 0 #fff,0 0 8px #fff}
+/* 여름 바캉스 */
+.rb-summer{padding:34px 88px 18px}
+.rb-summer .body{padding:.62em 1.35em .42em;border-radius:24px;background:linear-gradient(#fff 50%,#bdf0fb);border:3px solid #2fb3df;box-shadow:0 0 0 3px #fff,0 8px 22px rgba(10,110,160,.35);color:#0b4f78;text-shadow:0 0 4px #fff,0 0 4px #fff;overflow:hidden}
+.rb-summer .body::before{content:'';position:absolute;left:0;right:0;top:0;height:.32em;background:repeating-linear-gradient(90deg,#ff6b5b 0 18px,#fff 18px 36px)}
+.rb-summer .palm{bottom:4px;width:78px;z-index:3}
+.rb-summer .palm.l{left:4px}.rb-summer .palm.r{right:4px;transform:scaleX(-1)}
+.rb-summer .sun{left:50px;top:0;width:54px;z-index:3}
+/* 블랙 실버 */
+.rb-dark .body{padding:.4em 1.4em;border-radius:6px;background:radial-gradient(circle at 50% 30%,#40404a,#15151b 78%);border:1px solid rgba(240,240,250,.95);box-shadow:inset 0 0 0 5px #15151b,inset 0 0 0 6px rgba(255,255,255,.4),0 0 24px rgba(255,255,255,.25);color:#fff;text-shadow:0 1px 3px #000}
+.rb-dark .body::before,.rb-dark .body::after{content:'✦';position:absolute;top:50%;transform:translateY(-50%);font-size:.42em;color:#ececf4;text-shadow:0 0 8px #fff}
+.rb-dark .body::before{left:.5em}.rb-dark .body::after{right:.5em}
+
+/* ================= 주류마블 판 ================= */
+#board{position:absolute;left:50px;top:30px;width:1180px;height:660px;
+  --g1:#ffd54a;--g2:#ffb300;--gbg1:#fff6c8;--gbg2:#ffe066;--ol:#000;--acc:#ffd54a;--die:#fff;--pip:#1d1f27;--dieb:#d0d4de;--arrow:#e03131;--bf:'Pretendard',sans-serif}
+.cell{position:absolute;padding:4px}
+.cell>div{position:relative;width:100%;height:100%;border-radius:10px;background:#fffdf6;border-top:12px solid var(--c);box-shadow:0 3px 8px rgba(0,0,0,.35);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:6px 6px 8px;text-align:center;overflow:hidden;transition:transform .2s,filter .2s}
+.cell span{position:relative;z-index:1;font-weight:800;font-size:var(--fs);word-break:keep-all;line-height:1.15;color:#2b2f38;font-family:var(--bf)}
+.cell .arrow{font-size:1.25em;line-height:1;color:var(--arrow);font-style:normal;margin-right:4px;vertical-align:-2px;font-family:'Malgun Gothic',sans-serif}
+.cell.start>div{background:#ffe8e8}
+.cell.pass>div{transform:scale(1.05);filter:brightness(1.08)}
+.cell.glow{z-index:3}
+.cell.glow>div{animation:glow .4s ease-in-out infinite alternate}
+@keyframes glow{from{background:var(--gbg1);box-shadow:0 0 12px 3px var(--g1),inset 0 0 10px var(--g1);transform:scale(1)}to{background:var(--gbg2);box-shadow:0 0 46px 16px var(--g2),inset 0 0 26px var(--g1);transform:scale(1.08)}}
+.cell .deco{position:absolute;z-index:5;top:-6px;left:-4px;font-size:30px;font-style:normal;line-height:1;transform:rotate(-14deg);filter:drop-shadow(0 2px 2px rgba(0,0,0,.3));pointer-events:none}
+.cell .deco.r{left:auto;right:-4px;transform:rotate(14deg)}
+.cell .deco.svg{width:46px;top:-10px;left:-8px}
+.cell .deco.svg.r{left:auto;right:-8px}
+.cell .deco svg{width:100%;height:auto}
+/* 프린세스 리본 */
+#board.th-princess{--g1:#ffb3cf;--g2:#ff7fb0;--gbg1:#fff0f6;--gbg2:#ffd3e5;--ol:#c4578a;--acc:#fff3a8;--pip:#e8679b;--dieb:#f4a3c0;--arrow:#e8679b}
+.th-princess .cell>div{border:3px solid #f4a3c0;border-radius:16px;padding-bottom:13px;background:linear-gradient(#fff,#fff5fa 60%,#eef3ff);box-shadow:0 0 0 3px #fff,0 0 0 5.5px #a9bdf0,0 5px 12px rgba(170,110,160,.35)}
+.th-princess .cell>div::before{content:'';position:absolute;left:0;right:0;top:0;height:13px;background:radial-gradient(circle at 50% 0,#ffd6e6 7px,#f4a3c0 7.5px 8.5px,transparent 9px) -4px 0/16px 13px repeat-x}
+.th-princess .cell>div::after{content:'';position:absolute;left:12%;right:12%;bottom:4px;height:6px;background:radial-gradient(circle,#b9c9f2 2.2px,transparent 2.7px) 0 0/10px 6px repeat-x}
+.th-princess .cell span{color:#c24f80}
+.th-princess .cell.start>div{background:linear-gradient(#f3f7ff,#e1ebff)}
+/* 드림 갤럭시 */
+#board.th-galaxy{--g1:#f3d6ff;--g2:#c58cff;--gbg1:#a77fdc;--gbg2:#d6a8f0;--ol:#5e3f96;--acc:#ffe9a8;--die:linear-gradient(#fff,#efe4ff);--pip:#7d58c4;--dieb:#c9b3f0;--arrow:#fff}
+.th-galaxy .cell>div{border:2.5px solid #f4ecff;border-radius:14px;background:radial-gradient(ellipse at 20% 15%,rgba(255,255,255,.45),transparent 45%),radial-gradient(ellipse at 85% 90%,rgba(255,200,235,.6),transparent 50%),linear-gradient(135deg,#7f5fc4,#b58be0 55%,#f0b3d9);box-shadow:0 0 0 3px #c7a9f0,0 0 16px rgba(200,160,255,.7)}
+.th-galaxy .cell>div::before{content:'';position:absolute;inset:0;background:radial-gradient(circle,#fff 1px,transparent 1.6px) 3px 5px/23px 19px,radial-gradient(circle,rgba(255,255,255,.85) .8px,transparent 1.3px) 11px 13px/17px 23px;opacity:.85}
+.th-galaxy .cell span{color:#fff;text-shadow:0 0 4px #5e3f96,0 0 4px #5e3f96,0 2px 0 #5e3f96}
+.th-galaxy .cell.start>div{background:linear-gradient(135deg,#f6b6d8,#c9a3f0)}
+/* 파스텔 윈도우 */
+#board.th-window{--g1:#fff2a8;--g2:#ffd36e;--gbg1:#fffbe6;--gbg2:#fff0b3;--ol:#8a6fc0;--acc:#fff6a8;--pip:#8a6fc0;--dieb:#c9b8ef;--arrow:#f28ab8}
+.th-window .cell>div{border:3px solid #c9b8ef;border-radius:12px;background:linear-gradient(rgba(200,190,235,.25) 1px,transparent 1px) 0 0/12px 12px,linear-gradient(90deg,rgba(200,190,235,.25) 1px,transparent 1px) 0 0/12px 12px,linear-gradient(160deg,#fff4fa,#f2f8ff 60%,#effff8);box-shadow:0 0 0 3px #fff,0 4px 10px rgba(140,120,190,.28)}
+.th-window .cell>div::before{content:'';position:absolute;left:0;right:0;top:0;height:14px;background:linear-gradient(90deg,#ffc2dc,#fff1b0 35%,#c6f2df 65%,#bfe0ff)}
+.th-window .cell>div::after{content:'';position:absolute;top:4px;right:6px;width:23px;height:6px;background:radial-gradient(circle,#fff 2.5px,transparent 3px) 0 0/7.6px 6px}
+.th-window .cell span{color:#7a64ad}
+.th-window .cell.start>div{background:linear-gradient(160deg,#ffe3f0,#fff6d6)}
+/* 클린 화이트 */
+#board.th-clean{--g1:#ffc9dc;--g2:#ff9cc0;--gbg1:#fff;--gbg2:#ffe6ef;--ol:#b4708e;--acc:#ffe1ec;--pip:#d97aa0;--dieb:#efc6d6;--arrow:#d97aa0}
+.th-clean .cell>div{border:2px solid #f1c9d8;border-radius:14px;background:#fff;box-shadow:0 4px 12px rgba(180,120,150,.2)}
+.th-clean .cell>div::before{content:'';position:absolute;top:9px;left:50%;width:22px;height:3px;border-radius:3px;background:#f6b9cf;transform:translateX(-50%)}
+.th-clean .cell span{color:#7c5a6a;font-weight:700}
+.th-clean .cell.start>div{background:#fff6f9}
+/* 달밤 */
+#board.th-night{--g1:#d9d4ff;--g2:#9d8cff;--gbg1:#2a2950;--gbg2:#4a4690;--ol:#0b0c1c;--acc:#e6e1ff;--die:linear-gradient(#fbfaff,#d8d4f2);--pip:#2b2a55;--dieb:#a9a3dc;--arrow:#d9d4ff}
+.th-night .cell>div{border:1px solid rgba(214,210,255,.85);border-radius:4px;background:radial-gradient(ellipse at 50% 125%,rgba(150,140,230,.5),transparent 62%),linear-gradient(#17182f,#0b0c18);box-shadow:inset 0 0 0 4px #0b0c18,inset 0 0 0 5px rgba(214,210,255,.35),0 0 14px rgba(150,140,255,.25)}
+.th-night .cell>div::before{content:'✦';position:absolute;top:5px;left:50%;transform:translateX(-50%);color:#cfc9ff;font-size:11px;text-shadow:0 0 6px #b8b0ff}
+.th-night .cell span{color:#f3f1ff;font-weight:800;text-shadow:0 0 6px rgba(160,150,255,.6),0 1px 2px #000}
+.th-night .cell.start>div{background:radial-gradient(ellipse at 50% 125%,rgba(190,180,255,.65),transparent 65%),linear-gradient(#25244c,#11122a)}
+.th-night .cell .deco{filter:drop-shadow(0 0 8px rgba(200,190,255,.9))}
+/* 핑크 드림 */
+#board.th-pink{--g1:#ff8cc6;--g2:#ff3d9a;--gbg1:#ffe0f0;--gbg2:#ffb3da;--ol:#c2417f;--acc:#fff0f8;--pip:#e0569b;--dieb:#f3a5cd;--arrow:#d9599f}
+.th-pink .cell>div{border:3px solid #fff;border-radius:18px;background:linear-gradient(#ffe6f3,#f7b2d6);box-shadow:0 0 0 3px #d9599f,0 5px 10px rgba(160,30,100,.35)}
+.th-pink .cell>div::before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,rgba(255,255,255,.28) 50%,transparent 50%) 0 0/18px 18px,linear-gradient(rgba(255,255,255,.28) 50%,transparent 50%) 0 0/18px 18px;pointer-events:none}
+.th-pink .cell span{color:#a3246a;text-shadow:0 1px 0 #fff,0 0 6px #fff}
+.th-pink .cell.start>div{background:linear-gradient(#fff,#ffd1e8)}
+/* 여름 바캉스 */
+#board.th-summer{--g1:#7ff0ff;--g2:#18c8f0;--gbg1:#e6fdff;--gbg2:#b2f3ff;--ol:#0f78b0;--acc:#ffe45c;--pip:#ff6b5b;--dieb:#39b8e0;--arrow:#ff6b5b}
+.th-summer .cell>div{border:3px solid #2fb3df;border-radius:16px;background:linear-gradient(#fff 40%,#dff8ff);box-shadow:0 0 0 3px #fff,0 5px 12px rgba(10,110,160,.35)}
+.th-summer .cell>div::before{content:'';position:absolute;left:0;right:0;top:0;height:12px;background:repeating-linear-gradient(90deg,#ff6b5b 0 14px,#fff 14px 28px)}
+.th-summer .cell>div::after{content:'';position:absolute;left:0;right:0;bottom:0;height:38%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='12'%3E%3Cpath d='M0 7 Q10 0 20 7 T40 7 V12 H0Z' fill='%2380dcf2'/%3E%3C/svg%3E") repeat-x top/40px 12px,linear-gradient(transparent 11px,#80dcf2 11px)}
+.th-summer .cell span{color:#0b4f78;text-shadow:0 0 4px #fff,0 0 4px #fff}
+.th-summer .cell.start>div{background:linear-gradient(#fff9c4,#ffe57a)}
+/* 블랙 실버 */
+#board.th-dark{--g1:#ffffff;--g2:#cfcfff;--gbg1:#3a3a44;--gbg2:#5c5c6c;--ol:#000;--acc:#ffffff;--die:linear-gradient(#fafafe,#c4c4cf);--pip:#111;--dieb:#8a8a96;--arrow:#fff}
+.th-dark .cell>div{border:1px solid rgba(240,240,250,.9);border-radius:6px;background:radial-gradient(circle at 50% 30%,#40404a,#15151b 78%);box-shadow:inset 0 0 0 4px #15151b,inset 0 0 0 5px rgba(255,255,255,.35),0 0 16px rgba(255,255,255,.18)}
+.th-dark .cell>div::before,.th-dark .cell>div::after{content:'✦';position:absolute;color:#ececf4;font-size:12px;text-shadow:0 0 6px #fff}
+.th-dark .cell>div::before{top:6px;right:9px}.th-dark .cell>div::after{top:6px;left:9px;font-size:9px}
+.th-dark .cell span{color:#fff;font-weight:800;text-shadow:0 1px 3px #000}
+.th-dark .cell.start>div{background:radial-gradient(circle at 50% 30%,#5a5a64,#1c1c22 80%)}
+.th-dark .cell .deco{color:#f4f4fa;text-shadow:0 0 10px #fff,0 0 20px #fff;filter:none;font-size:40px}
+
+/* 가운데(투명): 차례 · 주사위 · 이동 */
+.center{position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;color:#fff;pointer-events:none;font-family:var(--bf)}
+.ol{text-shadow:0 0 3px var(--ol),0 0 3px var(--ol),0 0 3px var(--ol),0 3px 0 var(--ol),0 0 14px var(--ol)}
+#mTurn{display:flex;flex-direction:column;align-items:center}
+#mTurn:empty,#mDice:empty{display:none}
+#mTurn .av{width:100px;height:100px;font-size:46px;border-width:4px;border-radius:20px}
+#mTurn .tn{margin-top:-10px;padding:4px 20px;border-radius:999px;background:var(--pc);color:#fff;font-size:28px;font-weight:900;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.4);text-shadow:0 1px 3px rgba(0,0,0,.5);position:relative}
+#mDice{display:flex;gap:30px}
+.cube-wrap{width:92px;height:92px;perspective:700px;transition:filter .3s}
+.cube-wrap.final{filter:drop-shadow(0 0 14px var(--g1)) drop-shadow(0 0 4px var(--g2))}
+.cube{width:100%;height:100%;position:relative;transform-style:preserve-3d}
+.face{position:absolute;inset:0;background:var(--die);border:3px solid var(--dieb);border-radius:18px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:12px}
+.face i{border-radius:50%;margin:3px}.face i.on{background:var(--pip)}
+.f1{transform:translateZ(46px)}.f6{transform:rotateY(180deg) translateZ(46px)}
+.f3{transform:rotateY(90deg) translateZ(46px)}.f4{transform:rotateY(-90deg) translateZ(46px)}
+.f5{transform:rotateX(90deg) translateZ(46px)}.f2{transform:rotateX(-90deg) translateZ(46px)}
+#mMsg{font-size:40px;font-weight:900;min-height:48px}
+#mMsg>b{color:var(--acc);font-size:52px}
+/* 말 */
+.token{position:absolute;z-index:4;transform:translate(-50%,-50%) scale(var(--sc,1));pointer-events:none}
+.token.moving{z-index:6}
+.tk{display:flex;flex-direction:column;align-items:center}
+.av{width:48px;height:48px;border-radius:10px;background:var(--pc);border:3px solid #fff;box-shadow:0 3px 6px rgba(0,0,0,.5);overflow:hidden;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:22px;flex:none;text-shadow:0 1px 2px rgba(0,0,0,.5);font-family:'Pretendard','Malgun Gothic',sans-serif}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+/* 버추얼 말(가상카메라) */
+.av.cam{background:none;border:0;box-shadow:none;border-radius:0;overflow:visible;width:calc(48px * var(--cz,1.8));height:calc(48px * var(--cz,1.8));filter:drop-shadow(0 3px 4px rgba(0,0,0,.45))}
+.av.cam canvas{width:100%;height:100%;display:block}
+#mTurn .av.cam{width:calc(90px * var(--cz,1.8));height:calc(90px * var(--cz,1.8))}
+.prow .av.cam{width:36px;height:36px}
+.campv{width:110px;height:110px;border-radius:8px;flex:none;background:repeating-conic-gradient(#e6e8ee 0 25%,#fff 0 50%) 0 0/16px 16px;border:1px solid var(--line)}
+.campv canvas{width:100%;height:100%;display:block}
+/* 화면 참가자 목록 */
+#mList{position:absolute;z-index:3;min-width:200px;max-width:330px;overflow:hidden;background:rgba(18,20,34,.62);border:2px solid rgba(255,255,255,.35);border-radius:14px;padding:8px 12px 10px;color:#fff;font-family:var(--bf);box-shadow:0 6px 18px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:5px}
+#mList .lh{font-size:13px;font-weight:800;opacity:.75;letter-spacing:1px}
+#mList .li{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;white-space:nowrap}
+#mList .li .av{width:28px;height:28px;font-size:14px;border-width:2px;border-radius:7px;box-shadow:none}
+#mList .li b{overflow:hidden;text-overflow:ellipsis;max-width:120px}
+#mList .li em{margin-left:auto;padding-left:10px;font-style:normal;font-weight:600;font-size:13px;opacity:.85;overflow:hidden;text-overflow:ellipsis;max-width:150px}
+#mList .li.off{opacity:.45}
+.nm{margin-top:-5px;padding:1px 7px;border-radius:999px;background:#1d1f27;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis;border:2px solid var(--pc);position:relative}
+</style>
+</head>
+<body>
+<aside id="panel">
+  <header><b>🎛️ 후원 모션 스튜디오</b><span>F2 = 설정 패널 열기/닫기</span></header>
+  <nav class="tabs">
+    <button data-tab="roulette" class="on">🎡 룰렛</button>
+    <button data-tab="marble">🎲 주류마블</button>
+    <button data-tab="link">🔌 연동·합방</button>
+    <button data-tab="preset">⭐ 프리셋</button>
+  </nav>
+  <div class="tabbody">
+    <section id="tab-roulette" class="tab on"></section>
+    <section id="tab-marble" class="tab"></section>
+    <section id="tab-link" class="tab"></section>
+    <section id="tab-preset" class="tab"></section>
+  </div>
+  <div id="toast"></div>
+  <div class="testbar">
+    <input id="tNick" value="테스트유저" placeholder="닉네임">
+    <input id="tAmt" type="number" value="5000" step="1000">
+    <select id="tPlayer" title="파티 합방: 움직일 말"></select>
+    <input id="tMsg" class="msg" placeholder="후원 메시지(선택)">
+    <button class="btn primary" data-act="testDonate">후원 보내기</button>
+    <button class="btn" data-act="testR">🎡 룰렛 테스트</button>
+    <button class="btn" data-act="testM">🎲 마블 테스트</button>
+    <button class="btn primary" data-act="fullOpen" style="margin-left:auto">🖥 전체 화면 미리보기</button>
+  </div>
+</aside>
+<main id="wrap">
+  <div id="hint">미리보기 1920×1080 · 아래 테스트 버튼으로 실행</div>
+  <div id="fullbar">
+    <b>🖥 방송 화면 미리보기 (1920×1080)</b>
+    <button class="btn" data-act="fullView" data-v="roulette">🎡 룰렛 판</button>
+    <button class="btn" data-act="fullView" data-v="marble">🎲 마블 판</button>
+    <button class="btn" data-act="fullView" data-v="result">🎀 결과</button>
+    <button class="btn" data-act="testR">▶ 룰렛 테스트</button>
+    <button class="btn" data-act="testM">▶ 마블 테스트</button>
+    <button class="btn" data-act="fullBg">배경 바꾸기</button>
+    <button class="btn danger" data-act="fullClose">✕ 닫기 (Esc)</button>
+  </div>
+  <div id="sizer"><div id="stage"><div id="canvas">
+    <div id="rLayer" class="layer"><div id="rAlert"></div><div id="rBox"></div></div>
+    <div id="mLayer" class="layer"><div id="board"></div></div>
+    <div id="fx"></div>
+  </div></div></div>
+</main>
+
+<script>
+/* ================================================================
+   기본 알림음: 녹음 파일을 받으면 여기에 경로를 넣으면 됩니다.
+   예) roulette: 'sounds/roulette.mp3'  (이 HTML 파일 기준 상대 경로)
+   비어 있으면 임시 효과음(띠링)이 나옵니다.
+   ================================================================ */
+const DEFAULT_SOUND = { roulette: '', marble: '' };
+
+/* ================= utils ================= */
+const $ = (s, r = document) => r.querySelector(s);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rand = n => Math.floor(Math.random() * n);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COLORS = ['#ff6b6b','#ffa94d','#ffd43b','#69db7c','#38d9a9','#4dabf7','#748ffc','#da77f2','#f783ac','#a9e34b','#63e6be','#ff8787'];
+const RCOL = ['#b9f0da','#f9c6de','#fbefa8','#d9c8f5','#c6def9','#fde0b8','#c8f2f0','#f6d0f0'];   // 룰렛 파스텔
+const PCOL = ['#ff6b6b','#4dabf7','#69db7c','#ffd43b','#da77f2','#ffa94d','#38d9a9','#f783ac'];
+const MOTION_NAMES = { wheel: '원판 룰렛', slot: '슬롯머신', scroll: '가로 스크롤(케이스)', card: '카드 뒤집기' };
+const OVERLAY = new URLSearchParams(location.search).has('overlay');
+const KEY = 'donation-motion-v1', PKEY = 'donation-motion-presets';
+
+/* ---- 글씨체 (fonts 폴더 + 윈도우 기본 글꼴) ---- */
+const FONTS = [
+  ['pretendard', '기본 고딕', "'Pretendard','Malgun Gothic',sans-serif"],
+  ['malgun', '맑은 고딕', "'Malgun Gothic',sans-serif"],
+  ['gungsuh', '궁서체', "'Gungsuh','궁서',GungsuhChe,serif"],
+  ['batang', '바탕체', "'Batang','바탕',serif"],
+  ['gulim', '굴림체', "'Gulim','굴림',sans-serif"],
+  ['dotum', '돋움체', "'Dotum','돋움',sans-serif"],
+  ['galmuri', '갈무리 픽셀', "'Galmuri11','Galmuri9',monospace"],
+  ['bmjua', '배민 주아체', 'BMJua.ttf'],
+  ['nanumgothic', '나눔고딕 굵게', 'NanumGothicEB.ttf'],
+  ['nanummyeongjo', '나눔명조 굵게', 'NanumMyeongjoEB.ttf'],
+  ['nanumpen', '나눔손글씨 펜', 'NanumPen.ttf'],
+  ['nanumbrush', '나눔손글씨 붓', 'NanumBrush.ttf'],
+  ['notosans', '본고딕 굵게', 'NotoSansKR-Bold.ttf'],
+  ['bithumb', '빗썸 고딕', 'BithumbGothic.ttf'],
+  ['gyungothic', '균고딕', 'GyunGothic.otf'],
+  ['gyunmyeongjo', '균명조', 'GyunMyeongjo.otf'],
+  ['heejoy', '희조이', 'HEEJOY.ttf'],
+  ['levelup', '레벨업', 'LevelUp.ttf'],
+  ['memoment', '메모먼트 꾹꾹체', 'MemomentKkukkukk.ttf'],
+  ['kerisb', '케리스 케듀체', 'KerisKeduB.ttf'],
+  ['kerisline', '케리스 케듀 라인', 'KerisKeduLine.ttf'],
+  ['cfdaehan', '초록우산어린이 대한', 'ChildfundDaeHan.otf'],
+  ['cfmanseh', '초록우산어린이 만세', 'ChildfundManSeh.otf'],
+  ['cfminguk', '초록우산어린이 민국', 'ChildfundMinGuk.otf'],
+  ['gowoon', '그리운 고운체', 'GriunGowoon.ttf'],
+  ['myoeun', '그리운 묘은흘림', 'GriunMyoeun.ttf'],
+  ['kyobo', '교보손글씨 2025', 'KyoboHand2025.ttf'],
+  ['pixelkk', '픽셀 꽉찬체', 'PixelKkwakchan13.ttf'],
+  ['seoyun', '이서윤체', 'LeeSeoyun.ttf'],
+  ['gamja', '뚝딱감자체', 'DdukddakGamja.ttf'],
+  ['dosgothic', 'DOS고딕', 'DOSGothic.ttf'],
+  ['dosiyagi', 'DOS이야기 굵은체', 'DOSIyagi.ttf'],
+  ['dosmyungjo', 'DOS명조', 'DOSMyungjo.ttf'],
+  ['dospilgi', 'DOS필기', 'DOSPilgi.ttf'],
+  ['dossaemmul', 'DOS샘물', 'DOSSaemmul.ttf'],
+  ['miraero', '미래로체', 'Miraero.ttf'],
+  ['sam3', '삼국지3 글꼴', 'Sam3KR.ttf']
+].map(([key, label, v]) => /\.(ttf|otf)$/.test(v) ? { key, label, file: v, fam: `'DM-${key}','Malgun Gothic',sans-serif` } : { key, label, fam: v });
+(() => { const st = document.createElement('style'); st.textContent = FONTS.filter(f => f.file).map(f => `@font-face{font-family:'DM-${f.key}';src:url('fonts/${f.file.replace(/\.(ttf|otf)$/, '.woff2')}') format('woff2');font-display:swap}`).join('\n'); document.head.appendChild(st); })();
+const fam = key => (FONTS.find(f => f.key === key) || FONTS[0]).fam;
+const fontLoad = async (F, text) => { try { await Promise.race([document.fonts.load(`900 40px ${F}`, text || '가나다'), sleep(1500)]); } catch {} };
+
+/* ---- 장식 SVG ---- */
+let gid = 0;
+const HEART = 'M26 45C10 33 3 25 3 15C3 7 9 3 15 3C20 3 24 6 26 10C28 6 32 3 37 3C43 3 49 7 49 15C49 25 42 33 26 45Z';
+const SVG = {
+  bow: (f = '#f78fb7', s = '#d9578c') => `<svg viewBox="0 0 64 52"><g fill="${f}" stroke="${s}" stroke-width="2.5" stroke-linejoin="round"><path d="M29 24 L17 48 L23 45 L27 50 L33 27Z"/><path d="M35 24 L47 48 L41 45 L37 50 L31 27Z"/><path d="M32 22 C22 4 3 4 3 17 C3 30 22 31 32 25Z"/><path d="M32 22 C42 4 61 4 61 17 C61 30 42 31 32 25Z"/><ellipse cx="32" cy="23.5" rx="6" ry="6.5"/></g><path d="M10 14 C13 10 19 11 22 15" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".75"/></svg>`,
+  sparkle: (f = '#f49ac1', s = 'none') => `<svg viewBox="0 0 24 24"><path d="M12 1C13 8 16 11 23 12C16 13 13 16 12 23C11 16 8 13 1 12C8 11 11 8 12 1Z" fill="${f}" stroke="${s}" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+  straw: () => `<svg viewBox="0 0 130 66"><g fill="#fff" stroke="#f29bbd" stroke-width="2.5" stroke-linejoin="round"><path d="M50 34 C38 20 18 18 6 26 C14 29 12 33 18 36 C12 40 20 45 30 42 C36 47 45 43 50 38Z"/><path d="M80 34 C92 20 112 18 124 26 C116 29 118 33 112 36 C118 40 110 45 100 42 C94 47 85 43 80 38Z"/></g><path d="M65 18 C82 18 87 32 80 45 C75 55 69 62 65 62 C61 62 55 55 50 45 C43 32 48 18 65 18Z" fill="#f4728f" stroke="#dc5076" stroke-width="2.5"/><path d="M54 19 L59 9 L64 15 L69 8 L74 18 L69 22 L65 19 L60 22Z" fill="#a9cf6e" stroke="#7fa94a" stroke-width="2" stroke-linejoin="round"/><g fill="#fff"><ellipse cx="58" cy="33" rx="1.6" ry="2.4"/><ellipse cx="72" cy="33" rx="1.6" ry="2.4"/><ellipse cx="65" cy="41" rx="1.6" ry="2.4"/><ellipse cx="57" cy="46" rx="1.6" ry="2.4"/><ellipse cx="73" cy="46" rx="1.6" ry="2.4"/><ellipse cx="65" cy="53" rx="1.6" ry="2.4"/></g></svg>`,
+  jheart: (cross = true) => { const id = 'jg' + (gid++); return `<svg viewBox="0 0 52 48"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3f0"/><stop offset=".55" stop-color="#f79cc4"/><stop offset="1" stop-color="#e8609c"/></linearGradient></defs><path d="${HEART}" fill="url(#${id})" stroke="#d6d6e2" stroke-width="3.5"/>${cross ? '<path d="M23 13h6v6h6v6h-6v9h-6v-9h-6v-6h6z" fill="#fff"/>' : ''}<path d="M11 12C12 9 15 8 17 8" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`; },
+  crown: () => { const id = 'cg' + (gid++); return `<svg viewBox="0 0 110 62"><g fill="none" stroke="#d6d6e2" stroke-width="3" stroke-linecap="round"><path d="M38 40 C24 42 16 30 24 22 C30 16 38 22 32 28"/><path d="M72 40 C86 42 94 30 86 22 C80 16 72 22 78 28"/><path d="M55 14 V2 M50 7 H60"/></g><g transform="translate(34 14) scale(.82)"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3f0"/><stop offset="1" stop-color="#ec6aa4"/></linearGradient></defs><path d="${HEART}" fill="url(#${id})" stroke="#d6d6e2" stroke-width="4"/><path d="M12 13C13 10 16 9 18 9" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></g></svg>`; },
+  iheart: () => { const id = 'ig' + (gid++); return `<svg viewBox="0 0 52 48"><defs><linearGradient id="${id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffc6e6"/><stop offset=".5" stop-color="#cdb5ff"/><stop offset="1" stop-color="#a9dcff"/></linearGradient></defs><path d="${HEART}" fill="url(#${id})" stroke="#fff" stroke-width="3"/><path d="M11 12C12 9 15 8 17 8" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`; },
+  heart: (f = '#f7a3c4', s = '#fff') => `<svg viewBox="0 0 52 48"><path d="${HEART}" fill="${f}" stroke="${s}" stroke-width="3"/></svg>`,
+  moon: () => `<svg viewBox="0 0 40 40"><path d="M27 3 A18 18 0 1 0 37 31 A14 14 0 1 1 27 3Z" fill="#e2deff" stroke="#fff" stroke-width="1"/></svg>`,
+  palm: () => `<svg viewBox="0 0 60 70"><path d="M30 68 C32 50 30 38 34 24" stroke="#a8743f" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M34 24 C24 12 10 14 4 22 C14 18 24 20 34 24Z" fill="#3fb653"/><path d="M34 24 C30 10 38 2 48 2 C42 8 38 16 34 24Z" fill="#5fd36c"/><path d="M34 24 C44 14 56 16 60 26 C52 20 44 20 34 24Z" fill="#3aa84c"/><path d="M34 24 C26 26 18 34 18 44 C24 34 28 30 34 24Z" fill="#5fd36c"/><path d="M34 24 C42 28 50 36 50 46 C44 36 40 32 34 24Z" fill="#3fb653"/><circle cx="32" cy="26" r="3" fill="#7a4a24"/><circle cx="37" cy="27" r="3" fill="#7a4a24"/></svg>`,
+  sun: () => `<svg viewBox="0 0 60 60"><g stroke="#ffb703" stroke-width="4" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => `<line x1="30" y1="5" x2="30" y2="12" transform="rotate(${a} 30 30)"/>`).join('')}</g><circle cx="30" cy="30" r="14" fill="#ffd93b" stroke="#ffb703" stroke-width="3"/></svg>`,
+  cloud: () => `<svg viewBox="0 0 100 50"><path d="M15 46 C3 46 3 31 14 29 C12 15 30 10 36 20 C40 5 64 4 68 20 C76 12 93 18 88 31 C98 33 97 46 86 46 Z" fill="#fff" stroke="#5b6b9a" stroke-width="2.5" stroke-linejoin="round"/></svg>`,
+  pixHeart: f => {
+    const P = ['..XX...XX..', '.XXXX.XXXX.', 'XXXXXXXXXXX', 'XXXXXXXXXXX', '.XXXXXXXXX.', '..XXXXXXX..', '...XXXXX...', '....XXX....', '.....X.....'];
+    let r = ''; P.forEach((row, y) => [...row].forEach((ch, x) => { if (ch === 'X') r += `<rect x="${x}" y="${y}" width="1.02" height="1.02"/>`; }));
+    return `<svg viewBox="-1 -1 13 11" shape-rendering="crispEdges" style="filter:drop-shadow(1.5px 0 #5b6b9a) drop-shadow(-1.5px 0 #5b6b9a) drop-shadow(0 1.5px #5b6b9a) drop-shadow(0 -1.5px #5b6b9a)"><g fill="${f}">${r}</g><rect x="2" y="2" width="1" height="1" fill="#fff"/></svg>`;
+  },
+  pin: () => `<svg viewBox="0 0 34 30"><path d="M3 3 H31 L17 27Z" fill="#f49ac1" stroke="#5b6b9a" stroke-width="3" stroke-linejoin="round"/></svg>`,
+  hubHeart: () => `<svg viewBox="0 0 52 48"><path d="${HEART}" fill="#fff" stroke="#5b6b9a" stroke-width="4"/></svg>`
+};
+const THEMES = {
+  princess: { name: '프린세스 리본', sw: 'radial-gradient(circle at 50% 0,#ffd6e6 5px,#f4a3c0 6px,transparent 7px) 0 0/12px 9px repeat-x,linear-gradient(#fff,#eef3ff)', deco: [SVG.bow(), SVG.bow('#b9cdf6', '#7f9de0'), SVG.bow(), SVG.bow('#b9cdf6', '#7f9de0')], svg: true },
+  galaxy:   { name: '드림 갤럭시', sw: 'linear-gradient(135deg,#7f5fc4,#b58be0 55%,#f0b3d9)', deco: [SVG.iheart(), SVG.sparkle('#fff', '#d9c3ff'), SVG.iheart(), SVG.sparkle('#fff', '#d9c3ff')], svg: true },
+  window:   { name: '파스텔 윈도우', sw: 'linear-gradient(90deg,#ffc2dc,#fff1b0 35%,#c6f2df 65%,#bfe0ff)', deco: [] },
+  clean:    { name: '클린 화이트', sw: 'linear-gradient(#fff,#fff6f9)', deco: [] },
+  night:    { name: '달밤', sw: 'radial-gradient(ellipse at 50% 120%,#8f86e0,transparent 60%),linear-gradient(#17182f,#0b0c18)', deco: [SVG.moon(), SVG.sparkle('#e6e1ff'), SVG.moon(), SVG.sparkle('#e6e1ff')], svg: true },
+  pink:     { name: '핑크 드림', sw: 'repeating-linear-gradient(90deg,rgba(255,255,255,.35) 0 6px,transparent 6px 12px),linear-gradient(135deg,#ffd6ec,#f08cc4)', deco: [] },
+  summer:   { name: '여름 바캉스', sw: 'repeating-linear-gradient(90deg,#ff6b5b 0 8px,#fff 8px 16px) 0 0/100% 8px no-repeat,linear-gradient(#fff 40%,#80dcf2)', deco: [SVG.palm(), SVG.palm(), SVG.sun(), SVG.palm()], svg: true },
+  dark:     { name: '블랙 실버', sw: 'radial-gradient(circle,#5a5a62,#0e0e12 75%)', deco: ['✦', '✦', '✦', '✦'] },
+  classic:  { name: '기본 컬러', sw: 'linear-gradient(135deg,#ff6b6b,#ffd43b 50%,#4dabf7)', deco: [] }
+};
+/* 후원 결과 테마 (판 테마와 짝) */
+const RESULT_THEMES = {
+  auto:       { name: '판 테마 따라가기', sw: 'conic-gradient(#f4a3c0,#b58be0,#80dcf2,#ffe066,#f4a3c0)', marbleOnly: true },
+  strawberry: { name: '딸기 리본', sw: 'radial-gradient(circle,#f9b5d0 5px,transparent 5.5px) 0 0/11px 11px,#fff0f6' },
+  jewel:      { name: '쥬얼 하트', sw: 'linear-gradient(#ffe6f1,#f08cb8)' },
+  princess:   { name: '프린세스', sw: 'linear-gradient(#fff 55%,#cfdcfa)' },
+  galaxy:     { name: '드림 갤럭시', sw: 'linear-gradient(135deg,#7f5fc4,#f0b3d9)' },
+  window:     { name: '파스텔 윈도우', sw: 'linear-gradient(90deg,#ffc2dc,#fff1b0,#c6f2df,#bfe0ff) 0 0/100% 9px no-repeat,#f6f4ff' },
+  clean:      { name: '클린 화이트', sw: '#fff' },
+  night:      { name: '달밤', sw: 'linear-gradient(#17182f,#2a2950)' },
+  pink:       { name: '핑크 드림', sw: 'linear-gradient(135deg,#ffd6ec,#f08cc4)' },
+  summer:     { name: '여름 바캉스', sw: 'repeating-linear-gradient(90deg,#ff6b5b 0 8px,#fff 8px 16px) 0 0/100% 8px no-repeat,linear-gradient(#fff,#bdf0fb)' },
+  dark:       { name: '블랙 실버', sw: 'radial-gradient(circle,#5a5a62,#0e0e12 75%)' },
+  basic:      { name: '기본 골드', sw: 'linear-gradient(#ffe066,#fab005)' }
+};
+const BOARD_TO_RESULT = { princess: 'princess', galaxy: 'galaxy', window: 'window', clean: 'clean', night: 'night', pink: 'pink', summer: 'summer', dark: 'dark', classic: 'basic' };
+
+/* ---- IndexedDB (업로드 파일 저장) ---- */
+const idb = (() => {
+  let dbp;
+  const open = () => dbp ||= new Promise((res, rej) => {
+    const r = indexedDB.open('donation-motion', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('files');
+    r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+  });
+  const tx = async (mode, fn) => { const db = await open(); return new Promise((res, rej) => {
+    const t = db.transaction('files', mode); const q = fn(t.objectStore('files'));
+    t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); }); };
+  return { get: k => tx('readonly', s => s.get(k)), set: (k, v) => tx('readwrite', s => s.put(v, k)), del: k => tx('readwrite', s => s.delete(k)) };
+})();
+
+/* ================= settings ================= */
+const NONE = () => ({ kind: 'none', url: '', mime: '', name: '' });
+const SOUND = () => ({ ...NONE(), mode: 'default', volume: 50, rate: 1 });
+const mkPlayer = i => ({ name: `${i + 1}번말`, img: '', ch: '', pos: 0 });
+const SOLO_CELLS = ['출발', '소주 1잔', '물 한 컵 원샷', '맥주 반잔', '패스! (휴식)', '러브샷 (허공에)', '안주 먹기', '막걸리 1잔',
+  '노래 1소절', '하이볼 1잔', '무인도 – 1턴 쉬기', '시청자 지목 건배', '소주 2잔', '애교 3초', '폭탄주 제조',
+  '황금칸 – 원하는 술', '팔굽혀펴기 10개', '건배사 하기', '맥주 원샷', '다시 출발로!'];
+const PARTY_CELLS = ['출발', '지목한 사람 1잔', '다같이 건배', '왼쪽 사람 1잔', '패스!', '러브샷', '안주 먹기', '막내 1잔',
+  '노래 1소절', '벌칙 지목', '무인도 – 1턴 쉬기', '모두 원샷', '오른쪽 사람 1잔', '애교 3초', '폭탄주 제조',
+  '황금칸 – 술 지정', '꼴찌 1잔', '건배사 하기', '맥주 원샷', '다시 출발로!'];
+const DEF = () => ({
+  roulette: {
+    enabled: true, min: 5000, max: 5000,
+    items: [
+      { name: '술 원샷!', prob: 30 }, { name: '애교 3초', prob: 25 }, { name: '노래 1소절', prob: 20 },
+      { name: '꽝', prob: 15 }, { name: '스쿼트 10개', prob: 10 }],
+    motions: ['wheel', 'slot', 'scroll', 'card'],
+    spinSec: 5, resultSec: 4,
+    title: 'REWARD WHEEL', footer: 'SPIN TO WIN!',
+    labelFont: 'pretendard', resultTheme: 'strawberry', resultFont: 'bmjua', resultSize: 44, resultX: 50, resultY: 67,
+    text: '{닉네임}님 {금액}원 후원! 룰렛 돌립니다!',
+    resultText: '{결과} 당첨!',
+    media: NONE(), sound: SOUND()
+  },
+  marble: {
+    enabled: true, min: 10000, max: 10000, mode: 'solo', theme: 'princess', dice: 1,
+    stepMs: 380, glowSec: 2, resultSec: 3, alwaysShow: false, msgPick: false, tokenScale: 1,
+    showList: true, autoKick: 3,
+    cam: { on: false, deviceId: '', player: 1, keyOn: true, key: '#00b140', sim: 0.35, smooth: 0.12, spill: true, zoom: 1, ox: 0, oy: 0, size: 1.8 },
+    boardFont: 'pretendard', boardScale: 1, cellW: 190, cellH: 190, margin: 12,
+    resultTheme: 'auto', resultFont: 'bmjua', resultSize: 40, resultX: 50, resultY: 50,
+    moveText: '🎲 {칸수}칸 이동!', arriveText: '{도착}',
+    solo: { cells: [...SOLO_CELLS], players: [mkPlayer(0)] },
+    party: { count: 4, cells: [...PARTY_CELLS], players: [0, 1, 2, 3, 4, 5, 6, 7].map(mkPlayer) },
+    sound: SOUND()
+  },
+  ws: { url: '' },
+  fav: { board: [], result: [] },
+  room: { broker: 'wss://broker.emqx.io:8084/mqtt', me: Math.random().toString(36).slice(2, 10), name: '', role: null, code: '', hostState: null }
+});
+function readLS() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } }
+function load(s = readLS()) {
+  const d = DEF();
+  for (const k in d) if (s[k]) d[k] = { ...d[k], ...s[k] };
+  const M = d.marble;
+  if (Array.isArray(M.cells)) { M.solo.cells = M.cells; M.solo.players[0].pos = (M.pos || 0) % M.cells.length; } // 이전 버전 설정 이전
+  if (s.marble?.cellSize && !s.marble.cellW) M.cellW = M.cellH = s.marble.cellSize; delete M.cellSize; delete M.cells; delete M.edge; delete M.pos; delete M.token; delete M.text; delete M.media;
+  if (!M.solo.players?.length) M.solo.players = [mkPlayer(0)];
+  while (M.party.players.length < 8) M.party.players.push(mkPlayer(M.party.players.length));
+  M.party.count = Math.max(1, Math.min(8, +M.party.count || 4));
+  M.cam = { ...DEF().marble.cam, ...(s.marble?.cam || {}) };
+  if (!THEMES[M.theme]) M.theme = 'princess';
+  for (const sec of ['roulette', 'marble']) {
+    const rt = d[sec].resultTheme;
+    if (!RESULT_THEMES[rt] || (rt === 'auto' && sec === 'roulette')) d[sec].resultTheme = sec === 'roulette' ? 'strawberry' : 'auto';
+    const snd = d[sec].sound = { ...SOUND(), ...d[sec].sound };
+    if (!s[sec]?.sound?.mode) snd.mode = (snd.kind === 'file' || snd.kind === 'url') ? 'custom' : 'default';
+  }
+  d.fav = { board: [], result: [], ...d.fav };
+  return d;
+}
+function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { console.warn(e); if (e.name === 'QuotaExceededError' && !save.warned) { save.warned = 1; alert('저장 공간이 부족해요. 이미지를 줄여주세요.'); } } }
+let S = load();
+const URLS = {};
+async function loadBlobs() {
+  for (const key of ['roulette.media', 'roulette.sound', 'marble.sound']) {
+    const [s, f] = key.split('.');
+    if (S[s][f].kind === 'file' && !URLS[key]) { try { const b = await idb.get(key); if (b) URLS[key] = URL.createObjectURL(b); } catch {} }
+  }
+}
+const srcOf = (s, f) => { const m = S[s][f]; return m.kind === 'file' ? (URLS[s + '.' + f] || '') : m.kind === 'url' ? m.url : ''; };
+const mimeOf = (s, f) => {
+  const m = S[s][f]; const t = m.mime || '';
+  if (t.startsWith('video') || /\.(mp4|webm|mov)(\?|$)/i.test(m.url)) return 'video';
+  if (t.startsWith('audio') || /\.(mp3|wav|ogg|m4a)(\?|$)/i.test(m.url)) return 'audio';
+  return 'image';
+};
+const getPath = (o, p) => p.split('.').reduce((t, k) => t?.[k], o);
+const setPath = (o, p, v) => { const ks = p.split('.'); let t = o; for (let i = 0; i < ks.length - 1; i++) t = t[ks[i]]; t[ks.at(-1)] = v; };
+function fill(t, d) {
+  return (t || '').replace(/\{닉네임\}/g, d.nickname || '익명').replace(/\{금액\}/g, (+d.amount || 0).toLocaleString())
+    .replace(/\{메시지\}/g, d.message || '').replace(/\{결과\}/g, d.result || '').replace(/\{말\}/g, d.pname || '')
+    .replace(/\{칸수\}/g, d.steps ?? '').replace(/\{도착\}/g, d.cell || '').trim();
+}
+function pickWeighted(items) {
+  const w = items.map(i => Math.max(0, +i.prob || 0)); const tot = w.reduce((a, b) => a + b, 0);
+  if (tot <= 0) return rand(items.length);
+  let r = Math.random() * tot; for (let i = 0; i < w.length; i++) { if ((r -= w[i]) < 0) return i; } return w.length - 1;
+}
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3500); }
+
+/* ================= 후원 결과 배너 ================= */
+const resolveRT = sec => { const t = S[sec].resultTheme; return t === 'auto' ? (BOARD_TO_RESULT[S.marble.theme] || 'basic') : t; };
+function resultHTML(theme, text) {
+  const t = esc(text);
+  switch (theme) {
+    case 'strawberry': return `<div class="result rb-straw"><i class="bow l">${SVG.bow()}</i><i class="bow r">${SVG.bow()}</i>
+      <div class="body" data-frill="straw"><i class="spk l">${SVG.sparkle('#f47fb0')}</i>${t}<i class="spk r">${SVG.sparkle('#f47fb0')}</i></div><i class="top">${SVG.straw()}</i></div>`;
+    case 'jewel': return `<div class="result rb-jewel"><i class="bow l">${SVG.bow('#f9bdd6', '#e88ab3')}</i><i class="bow r">${SVG.bow('#f9bdd6', '#e88ab3')}</i>
+      <div class="body">${t}</div><i class="jh l">${SVG.jheart()}</i><i class="jh r">${SVG.jheart()}</i><i class="crown">${SVG.crown()}</i>
+      <i class="pearls"></i><i class="dangle">${SVG.jheart(false)}</i>
+      <i class="spk" style="left:36%;top:30px">${SVG.sparkle('#fff', '#f3a6c8')}</i><i class="spk" style="right:34%;bottom:2px">${SVG.sparkle('#fff', '#f3a6c8')}</i></div>`;
+    case 'princess': return `<div class="result rb-princess"><i class="bow l">${SVG.bow()}</i><i class="bow r">${SVG.bow('#b9cdf6', '#7f9de0')}</i>
+      <div class="body" data-frill="lace">${t}</div><i class="tophe">${SVG.heart('#f7a3c4', '#fff')}</i></div>`;
+    case 'galaxy': return `<div class="result rb-galaxy"><i class="ih l">${SVG.iheart()}</i><i class="ih r">${SVG.iheart()}</i><div class="body">${t}</div>
+      <i class="spk" style="left:30%;top:6px">${SVG.sparkle('#fff', '#d9c3ff')}</i><i class="spk" style="right:28%;bottom:2px;width:18px">${SVG.sparkle('#fff', '#d9c3ff')}</i></div>`;
+    case 'window': return `<div class="result rb-window"><div class="body">${t}</div></div>`;
+    case 'clean': return `<div class="result rb-clean"><div class="body">${t}</div></div>`;
+    case 'night': return `<div class="result rb-night"><i class="moon">${SVG.moon()}</i><i class="spk l">${SVG.sparkle('#e6e1ff')}</i><i class="spk r">${SVG.sparkle('#e6e1ff')}</i><div class="body">${t}</div></div>`;
+    case 'pink': return `<div class="result rb-pink"><div class="body" data-frill="pinkfrill">${t}</div></div>`;
+    case 'summer': return `<div class="result rb-summer"><i class="sun">${SVG.sun()}</i><i class="palm l">${SVG.palm()}</i><i class="palm r">${SVG.palm()}</i><div class="body">${t}</div></div>`;
+    case 'dark': return `<div class="result rb-dark"><div class="body">${t}</div></div>`;
+    default: return `<div class="result rb-basic"><div class="body">🎉 ${t}</div></div>`;
+  }
+}
+/* 프릴: 둥근 띠 둘레를 따라 반원 주름을 그림 */
+const FRILL = {
+  straw: [{ off: 13, bw: 26, fill: '#f9b5d0', stroke: '#ec8db4', sw: 2.5 }, { off: 5, bw: 13, fill: '#fff', stroke: '#f6b6cf', sw: 1.6 }],
+  lace:  [{ off: 9, bw: 15, fill: '#fff', stroke: '#f4a3c0', sw: 2 }],
+  pinkfrill: [{ off: 8, bw: 18, fill: '#fff', stroke: '#d9599f', sw: 2 }]
+};
+function stadiumFrill(w, h, off, bw) {
+  const W = w + 2 * off, H = h + 2 * off, r = H / 2, L = Math.max(0, W - 2 * r), P = 2 * L + 2 * Math.PI * r;
+  const n = Math.max(10, Math.round(P / bw)), seg = P / n, rad = (seg / 2) * 1.04;
+  const pt = s => {
+    s = ((s % P) + P) % P;
+    if (s < L) return [r + s, 0]; s -= L;
+    if (s < Math.PI * r) { const a = -Math.PI / 2 + s / r; return [r + L + r * Math.cos(a), r + r * Math.sin(a)]; } s -= Math.PI * r;
+    if (s < L) return [r + L - s, H]; s -= L;
+    const a = Math.PI / 2 + s / r; return [r + r * Math.cos(a), r + r * Math.sin(a)];
+  };
+  let d = '';
+  for (let i = 0; i < n; i++) { const [x0, y0] = pt(i * seg), [x1, y1] = pt((i + 1) * seg); d += (i ? '' : `M${x0.toFixed(1)} ${y0.toFixed(1)}`) + `A${rad.toFixed(1)} ${rad.toFixed(1)} 0 0 1 ${x1.toFixed(1)} ${y1.toFixed(1)}`; }
+  return d + 'Z';
+}
+function drawFrills(root) {
+  root.querySelectorAll('.frill').forEach(x => x.remove());
+  root.querySelectorAll('[data-frill]').forEach(body => {
+    const layers = FRILL[body.dataset.frill]; if (!layers) return;
+    const w = body.offsetWidth, h = body.offsetHeight, m = Math.max(...layers.map(l => l.off + l.bw / 2 + 4));
+    const paths = layers.map(l => `<path transform="translate(${m - l.off} ${m - l.off})" d="${stadiumFrill(w, h, l.off, l.bw)}" fill="${l.fill}" stroke="${l.stroke}" stroke-width="${l.sw}" stroke-linejoin="round"/>`).join('');
+    body.insertAdjacentHTML('beforebegin', `<svg class="frill" width="${w + 2 * m}" height="${h + 2 * m}" style="left:${body.offsetLeft - m}px;top:${body.offsetTop - m}px">${paths}</svg>`);
+  });
+}
+const ENTER = [{ transform: 'translate(-50%,-50%) scale(.15)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.14)', opacity: 1, offset: .55 }, { transform: 'translate(-50%,-50%) scale(.95)', offset: .78 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }];
+const EXIT = [{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: 'translate(-50%,-50%) scale(1.14)', opacity: 1, offset: .35 }, { transform: 'translate(-50%,-50%) scale(.1)', opacity: 0 }];
+function placeResult(el, sec) {
+  const c = S[sec]; el.style.left = c.resultX + '%'; el.style.top = c.resultY + '%';
+  el.style.setProperty('--rf', fam(c.resultFont)); el.style.setProperty('--rs', c.resultSize + 'px');
+}
+async function showResult(sec, text, animate = true) {
+  await fontLoad(fam(S[sec].resultFont), text);
+  const host = document.createElement('div'); host.innerHTML = resultHTML(resolveRT(sec), text);
+  const el = host.firstElementChild; placeResult(el, sec); $('#fx').appendChild(el); drawFrills(el);
+  if (animate) el.animate(ENTER, { duration: 620, easing: 'ease-out' });
+  return el;
+}
+async function hideResult(el) {
+  if (!el?.isConnected) return;
+  el.animate(EXIT, { duration: 480, easing: 'ease-in', fill: 'forwards' }); await sleep(480); el.remove();
+}
+/* 설정 바꾸는 동안 결과 미리보기 */
+let prevEl = null, prevT;
+const sampleText = sec => sec === 'roulette' ? fill(S.roulette.resultText, { result: S.roulette.items[0]?.name || '꽝' }) : fill(S.marble.arriveText, { cell: boardCells()[6] || '안주 먹기' });
+async function previewResult(sec, fresh = false) {
+  if (busy) return;
+  clearTimeout(prevT);
+  if (prevEl && (fresh || prevEl.dataset.sec !== sec)) { prevEl.remove(); prevEl = null; }
+  if (!prevEl) { prevEl = await showResult(sec, sampleText(sec)); prevEl.dataset.sec = sec; }
+  else { placeResult(prevEl, sec); await fontLoad(fam(S[sec].resultFont), prevEl.textContent); drawFrills(prevEl); }
+  prevT = setTimeout(() => { const e = prevEl; prevEl = null; hideResult(e); }, 2200);
+}
+
+/* ================= 주류마블 데이터 (합방 중이면 방 데이터) ================= */
+const MB = () => S.marble[S.marble.mode === 'party' ? 'party' : 'solo'];
+const roomOn = () => !!(ROOM && ROOM.state);
+const boardCells = () => roomOn() ? ROOM.state.cells : MB().cells;
+const activePlayers = () => roomOn() ? ROOM.state.players : S.marble.mode === 'party' ? S.marble.party.players.slice(0, S.marble.party.count) : S.marble.solo.players.slice(0, 1);
+const posName = p => p === 0 ? '출발' : p + '번 칸';
+const avHTML = (p, i, noCam = false) => !noCam && camFor(p, i)
+  ? `<div class="av cam" style="--pc:${PCOL[i % 8]}"><canvas class="camv" width="200" height="200"></canvas></div>`
+  : `<div class="av" style="--pc:${PCOL[i % 8]}">${p.img ? `<img src="${esc(p.img)}">` : i + 1}</div>`;
+/* 이 말을 가상카메라 버추얼로 보여줄지 */
+function camFor(p, i) {
+  const c = S.marble.cam; if (!c.on || !CAM.stream) return false;
+  if (roomOn()) return p.id === S.room.me;
+  return S.marble.mode === 'party' ? i === (+c.player || 1) - 1 : i === 0;
+}
+/* 화면 참가자 목록 */
+function listHTML() {
+  const pl = activePlayers(), cells = boardCells();
+  return `<div class="lh">참가자 ${pl.length}명</div>` + pl.map((p, i) => `<div class="li${p.off ? ' off' : ''}">${avHTML(p, i, true)}<b>${esc(p.name || (i + 1) + '번말')}</b>
+    <em>${p.off ? '💤 연결 끊김' : esc(p.pos === 0 ? '출발' : cells[p.pos] || '')}</em></div>`).join('');
+}
+function refreshList() { const el = $('#mList'); if (el) el.innerHTML = listHTML(); }
+/* 후원 → 움직일 말 번호(0부터). 못 찾으면 -1 */
+function pickPlayer(d) {
+  if (S.marble.mode !== 'party') return 0;
+  const pl = activePlayers(), n = pl.length;
+  const num = parseInt(d.player, 10); if (num >= 1 && num <= n) return num - 1;
+  if (d.channel != null && d.channel !== '') {
+    const i = pl.findIndex(p => p.ch && String(p.ch).trim() === String(d.channel).trim()); if (i >= 0) return i;
+  }
+  if (S.marble.msgPick && d.message) {
+    const m = String(d.message).match(/([1-8])\s*번/); if (m && +m[1] <= n) return +m[1] - 1;
+    const i = pl.findIndex(p => p.name && String(d.message).includes(p.name)); if (i >= 0) return i;
+  }
+  return -1;
+}
+/* 이미지 → 가운데 기준 1:1 정사각형으로 축소 */
+async function squareImage(src, size = 128, type = 'image/png') {
+  const url = src instanceof Blob ? URL.createObjectURL(src) : src;
+  try {
+    const img = await new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = url; });
+    const s = Math.min(img.naturalWidth, img.naturalHeight), c = document.createElement('canvas'); c.width = c.height = size;
+    const ctx = c.getContext('2d'); ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, (img.naturalWidth - s) / 2, (img.naturalHeight - s) / 2, s, s, 0, 0, size, size);
+    return type === 'image/png' ? c.toDataURL('image/png') : c.toDataURL('image/jpeg', .85);
+  } finally { if (src instanceof Blob) URL.revokeObjectURL(url); }
+}
+
+/* ================= panel ================= */
+const rowChk = (k, label, v) => `<div class="row"><span class="lbl">사용</span><label class="chk"><input type="checkbox" data-k="${k}" ${v ? 'checked' : ''}> ${label}</label></div>`;
+const rowAmount = sec => `<div class="row"><span class="lbl">후원 금액</span><input type="number" data-k="${sec}.min" value="${S[sec].min}" step="1000"> 원 부터 <input type="number" data-k="${sec}.max" value="${S[sec].max}" step="1000"> 원 까지</div>`;
+const rowRange = (k, label, min, max, step, v, unit) => `<div class="row"><span class="lbl">${label}</span><input type="range" class="grow" data-k="${k}" min="${min}" max="${max}" step="${step}" value="${v}"><output data-o="${k}" data-unit="${unit}">${v}${unit}</output></div>`;
+const rowText = (k, label, v, hint = '') => `<div class="row"><span class="lbl">${label}</span><input class="grow" data-k="${k}" value="${esc(v)}">${hint ? `<small class="sub full">${hint}</small>` : ''}</div>`;
+const OPEN = new Set();
+function fontPicker(k, label) {
+  const cur = getPath(S, k), f = FONTS.find(x => x.key === cur) || FONTS[0];
+  return `<div class="row"><span class="lbl">${label}</span><details class="fp grow" data-fp="${k}" ${OPEN.has(k) ? 'open' : ''}><summary><span style="font-family:${f.fam};font-size:17px">${esc(f.label)}</span><span class="sub" style="margin-left:auto">▾ 글씨체 고르기</span></summary>
+    <div class="fgrid">${FONTS.map(x => `<button class="fbtn${x.key === cur ? ' on' : ''}" data-act="font" data-k="${k}" data-v="${x.key}" style="font-family:${x.fam}">${esc(x.label)}<small>가나다 축하해요 123</small></button>`).join('')}</div></details></div>`;
+}
+function themeGrid(kind, items, cur, act, sec = '') {
+  const fav = S.fav[kind], keys = Object.keys(items).filter(k => !(items[k].marbleOnly && sec === 'roulette'));
+  keys.sort((a, b) => fav.includes(b) - fav.includes(a));
+  return `<div class="themes">${keys.map(k => `<div class="theme${cur === k ? ' on' : ''}" data-act="${act}" data-v="${k}" data-sec="${sec}">
+    <span class="sw" style="background:${items[k].sw}"></span>${items[k].name}
+    <b class="star${fav.includes(k) ? ' on' : ''}" data-act="fav" data-kind="${kind}" data-v="${k}" title="즐겨찾기">${fav.includes(k) ? '★' : '☆'}</b></div>`).join('')}</div>`;
+}
+function resultGroup(sec) {
+  const c = S[sec];
+  return `<div class="group"><div class="gh">후원 결과 <small>☆ 눌러 즐겨찾기 → 맨 앞으로</small></div>
+    ${themeGrid('result', RESULT_THEMES, c.resultTheme, 'rtheme', sec)}
+    ${fontPicker(`${sec}.resultFont`, '결과 글씨체')}
+    ${rowRange(`${sec}.resultSize`, '결과 글씨 크기', 20, 90, 1, c.resultSize, 'px')}
+    ${rowRange(`${sec}.resultX`, '결과 위치 ↔', 5, 95, 1, c.resultX, '%')}
+    ${rowRange(`${sec}.resultY`, '결과 위치 ↕', 5, 95, 1, c.resultY, '%')}
+    ${rowRange(`${sec}.resultSec`, '결과 표시', 1, 10, 0.5, c.resultSec, '초')}
+    <div class="row" style="border:0;padding-bottom:0"><button class="btn" data-act="rprev" data-sec="${sec}">결과 미리보기</button><span class="sub">위치·크기를 움직이면 화면에 바로 보여요</span></div></div>`;
+}
+
+function mediaPreview(sec, f) {
+  const src = srcOf(sec, f), m = S[sec][f];
+  if (!src) return f === 'sound' ? '파일을 선택하거나 링크를 넣어주세요' : '이미지/영상 없음';
+  if (f === 'sound') return `🔊 ${esc(m.name || m.url)}`;
+  return mimeOf(sec, f) === 'video' ? `<video src="${esc(src)}" muted autoplay loop playsinline></video>` : `<img src="${esc(src)}">`;
+}
+const fileBtns = (k, accept) => `<label class="btn primary">파일 선택<input type="file" hidden accept="${accept}" data-file="${k}"></label>
+  <button class="btn" data-act="url" data-mk="${k}">외부 링크</button>
+  <button class="btn danger" data-act="clear" data-mk="${k}">지우기</button>`;
+function mediaBlock(sec) {
+  return `<div class="group"><div class="gh">후원 이미지 / 영상</div>
+    <div class="media-row"><div class="mprev">${mediaPreview(sec, 'media')}</div><div class="mbtns">${fileBtns(`${sec}.media`, 'image/*,video/*')}</div></div></div>`;
+}
+function soundBlock(sec) {
+  const s = S[sec].sound, k = `${sec}.sound`;
+  const radio = (v, l) => `<label class="chk"><input type="radio" name="sm-${sec}" data-sk="${sec}" value="${v}" ${s.mode === v ? 'checked' : ''}> ${l}</label>`;
+  return `<div class="group"><div class="gh">알림음</div>
+    <div class="motions">${radio('default', '기본 알림음')}${radio('custom', '직접 설정')}${radio('none', '사용 안함')}</div>
+    ${s.mode === 'default' && !DEFAULT_SOUND[sec] ? `<div class="sub" style="margin-top:6px">기본 알림음 녹음 파일이 아직 없어서 지금은 임시 효과음(띠링)이 나와요.</div>` : ''}
+    ${s.mode === 'custom' ? `<div class="media-row" style="margin-top:8px"><div class="mprev" style="height:auto;min-height:40px">${mediaPreview(sec, 'sound')}</div></div>
+      <div class="mbtns h" style="margin-top:6px">${fileBtns(k, 'audio/*')}</div>` : ''}
+    ${s.mode !== 'none' ? rowRange(`${k}.volume`, '알림음 볼륨', 0, 100, 1, s.volume, '%') + rowRange(`${k}.rate`, '재생 속도', 0.5, 2, 0.1, s.rate, '배속')
+      + `<button class="btn" data-act="play" data-sec="${sec}" style="margin-top:8px">▶ 미리듣기</button>` : ''}
+  </div>`;
+}
+
+function renderRoulette() {
+  const R = S.roulette;
+  $('#tab-roulette').innerHTML = `
+    ${rowChk('roulette.enabled', '룰렛 사용', R.enabled)}
+    ${rowAmount('roulette')}
+    <div class="group"><div class="gh">룰렛 항목 (이름 · 확률) <small>확률 합계 <b id="sum"></b></small></div>
+      <table class="items"><thead><tr><th>룰렛 값</th><th>룰렛 확률</th><th>시뮬 결과</th><th></th></tr></thead><tbody>
+      ${R.items.map((it, i) => `<tr><td><input data-k="roulette.items.${i}.name" value="${esc(it.name)}"></td>
+        <td><input type="number" class="num" data-k="roulette.items.${i}.prob" value="${it.prob}" min="0" step="0.1"> %</td>
+        <td class="sim" data-sim="${i}">-</td>
+        <td class="ops"><button class="ic" data-act="itemUp" data-i="${i}" title="위로">↑</button> <button class="ic" data-act="itemDel" data-i="${i}" title="삭제">−</button></td></tr>`).join('')}
+      </tbody></table>
+      <div class="row" style="border:0"><button class="btn" data-act="itemAdd">+ 항목 추가</button><span class="grow"></span>
+        <input type="number" id="simN" value="1000" style="width:80px"><button class="btn primary" data-act="sim">룰렛 시뮬레이션</button></div>
+    </div>
+    <div class="row"><span class="lbl">룰렛 모션</span><div class="motions">
+      ${Object.entries(MOTION_NAMES).map(([k, v]) => `<label class="chk"><input type="checkbox" data-motion="${k}" ${R.motions.includes(k) ? 'checked' : ''}> ${v}</label>`).join('')}
+      </div><small class="sub full">여러 개 선택하면 후원마다 그중 하나가 랜덤으로 나옵니다</small></div>
+    ${rowRange('roulette.spinSec', '회전 시간', 2, 12, 0.5, R.spinSec, '초')}
+    ${fontPicker('roulette.labelFont', '룰렛 글씨체')}
+    ${rowText('roulette.title', '룰렛 제목', R.title, '룰렛 판 위쪽 분홍 띠 글씨 (비우면 숨김)')}
+    ${rowText('roulette.footer', '아래 문구', R.footer, '룰렛 판 아래 글씨 (비우면 숨김)')}
+    ${rowText('roulette.text', '후원 텍스트', R.text, '{닉네임} {금액} {메시지} 사용 가능')}
+    ${rowText('roulette.resultText', '결과 텍스트', R.resultText, '{결과} = 당첨 항목')}
+    ${resultGroup('roulette')}
+    ${mediaBlock('roulette')}
+    ${soundBlock('roulette')}`;
+  refreshSum();
+}
+function refreshSum() {
+  const el = $('#sum'); if (!el) return;
+  const s = Math.round(S.roulette.items.reduce((a, b) => a + (+b.prob || 0), 0) * 100) / 100;
+  el.textContent = s + '%'; el.className = s === 100 ? 'ok' : 'warn';
+  el.title = s === 100 ? '' : '합계가 100이 아니면 비율대로 자동 환산됩니다';
+}
+
+function renderMarble() {
+  const M = S.marble, md = M.mode === 'party' ? 'party' : 'solo', B = M[md], room = roomOn(), pl = activePlayers();
+  const playersHTML = room
+    ? `<div class="group"><div class="gh">합방 중 <small>코드 ${ROOM.code} · 참가자 목록·퇴장은 연동·합방 탭에서</small></div>
+        ${rowRange('marble.tokenScale', '말 크기', 0.6, 2, 0.1, M.tokenScale, '배')}</div>`
+    : `<div class="row"><span class="lbl">모드</span><div class="seg">
+        <button data-act="mode" data-v="solo" class="${md === 'solo' ? 'on' : ''}">🍶 혼자 마시기</button>
+        <button data-act="mode" data-v="party" class="${md === 'party' ? 'on' : ''}">🎉 파티 합방</button></div>
+        <small class="sub full">모드마다 말·칸 내용이 따로 저장돼요</small></div>
+      <div class="group"><div class="gh">말 설정
+        ${md === 'party' ? `<small><select data-change="pcount">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${n === M.party.count ? 'selected' : ''}>${n}명</option>`).join('')}</select></small>` : ''}</div>
+        ${pl.map((p, i) => `<div class="prow">
+          <div class="pav" style="--pc:${PCOL[i]}">${p.img ? `<img src="${esc(p.img)}">` : i + 1}</div>
+          <input class="pname" data-k="marble.${md}.players.${i}.name" value="${esc(p.name)}" placeholder="${i + 1}번말">
+          <label class="btn" title="JPG·PNG, 1:1로 자동 자르기">이미지<input type="file" hidden accept="image/png,image/jpeg" data-pimg="${i}"></label>
+          ${p.img ? `<button class="ic" data-act="pimgDel" data-i="${i}" title="이미지 삭제">×</button>` : ''}
+          ${md === 'party' ? `<input class="pch" data-k="marble.party.players.${i}.ch" value="${esc(p.ch)}" placeholder="채널 ID">` : ''}
+          <span class="sub ppos" data-pp="${i}">${posName(p.pos)}</span>
+          ${md === 'party' ? `<button class="btn danger" data-act="pOut" data-i="${i}" title="이 말을 판에서 빼기">퇴장</button>` : ''}</div>`).join('')}
+        ${rowRange('marble.tokenScale', '말 크기', 0.6, 2, 0.1, M.tokenScale, '배')}
+        <div class="row" style="border:0;padding-bottom:0"><span class="sub grow">이미지: JPG·PNG → 가운데 기준 1:1로 잘라 작게 줄여서 저장</span><button class="btn" data-act="resetPos">모든 말 출발로</button></div>
+        ${md === 'party' ? `<div class="sub" style="margin-top:6px">후원 API에 <b>player 번호</b>나 <b>채널 ID</b>가 오면 <b>그 말만</b> 움직여요.</div>
+          <label class="chk" style="margin-top:6px;font-size:12.5px"><input type="checkbox" data-k="marble.msgPick" ${M.msgPick ? 'checked' : ''}> 후원 메시지에 "3번"이나 말 이름이 있으면 그 말 이동</label>` : ''}
+      </div>`;
+  $('#tab-marble').innerHTML = `
+    ${rowChk('marble.enabled', '주류마블 사용', M.enabled)}
+    ${rowAmount('marble')}
+    <div class="group"><div class="gh">판 테마 <small>☆ 눌러 즐겨찾기 → 맨 앞으로</small></div>${themeGrid('board', THEMES, M.theme, 'theme')}</div>
+    ${fontPicker('marble.boardFont', '판 글씨체')}
+    ${rowRange('marble.boardScale', '판 글씨 크기', 0.7, 1.6, 0.05, M.boardScale, '배')}
+    ${rowRange('marble.cellW', '칸 가로 크기', 80, 270, 5, M.cellW, 'px')}
+    ${rowRange('marble.cellH', '칸 세로 크기', 80, 270, 5, M.cellH, 'px')}
+    <div class="row" style="border:0;padding-top:0"><span class="sub grow">1920×1080 기준. 너무 크게 하면 화면에 맞게 자동으로 줄어요.</span><button class="btn" data-act="cellSquare">정사각형 맞추기</button></div>
+    ${rowRange('marble.margin', '화면 끝 여백', 0, 80, 2, M.margin, 'px')}
+    ${resultGroup('marble')}
+    ${playersHTML}
+    ${camBlock()}
+    <div class="row"><span class="lbl">주사위</span><select data-k="marble.dice" data-num>
+      <option value="1" ${M.dice == 1 ? 'selected' : ''}>1개 (1~6칸)</option><option value="2" ${M.dice == 2 ? 'selected' : ''}>2개 (2~12칸)</option></select></div>
+    <div class="row"><span class="lbl">칸 수</span><input type="number" data-change="cellCount" value="${B.cells.length}" min="12" max="36" step="2"><span class="sub">짝수 12~36칸</span></div>
+    ${rowRange('marble.stepMs', '이동 속도', 150, 800, 10, M.stepMs, 'ms')}
+    ${rowRange('marble.glowSec', '도착 칸 빛남', 0.5, 6, 0.5, M.glowSec, '초')}
+    <div class="row"><span class="lbl">오버레이</span><label class="chk"><input type="checkbox" data-k="marble.alwaysShow" ${M.alwaysShow ? 'checked' : ''}> 판을 항상 화면에 표시</label></div>
+    ${rowText('marble.moveText', '이동 텍스트', M.moveText, '{칸수} = 이동 칸 수, {말} = 말 이름')}
+    ${rowText('marble.arriveText', '도착 텍스트', M.arriveText, '{도착} = 도착한 칸 내용 (결과 테마로 표시)')}
+    <div class="group"><div class="gh">칸 내용 (${md === 'party' ? '파티 합방' : '혼자 마시기'}) <small>출발 칸부터 화살표 방향으로 진행</small></div>
+      ${room ? `<div class="note">합방 중에는 방장이 보낸 칸 내용으로 진행돼요.${ROOM.role === 'host' ? ' 여기서 고친 뒤 연동·합방 탭의 "칸 내용 다시 보내기"를 누르세요.' : ''}</div>` : ''}
+      <div class="cells">${B.cells.map((c, i) => `<label class="cellin"><em>${i === 0 ? '출발' : i}</em><input data-k="marble.${md}.cells.${i}" value="${esc(c)}"></label>`).join('')}</div>
+      <details><summary>줄바꿈으로 한 번에 입력</summary><textarea id="bulk" rows="8">${esc(B.cells.join('\n'))}</textarea>
+        <button class="btn primary" data-act="bulk">적용</button></details>
+    </div>
+    ${soundBlock('marble')}`;
+  refreshTestPlayers();
+}
+function camBlock() {
+  const c = S.marble.cam, M = S.marble, room = roomOn();
+  const who = room ? '<span class="sub">합방에서는 <b>내 말</b>에 적용</span>'
+    : M.mode === 'party' ? `<select data-k="marble.cam.player" data-num>${activePlayers().map((p, i) => `<option value="${i + 1}" ${+c.player === i + 1 ? 'selected' : ''}>${esc(p.name || i + 1 + '번말')}</option>`).join('')}</select>`
+    : '<span class="sub">1번 말에 적용</span>';
+  return `<div class="group"><div class="gh">🎥 버추얼 말 (OBS 가상카메라 + 크로마키) <small>${CAM.stream ? '<b class="ok">켜짐</b>' : c.on ? '<b class="warn">카메라 연결 안 됨</b>' : '꺼짐'}</small></div>
+    <div class="row" style="padding-top:0"><span class="lbl">사용</span><label class="chk"><input type="checkbox" data-k="marble.cam.on" ${c.on ? 'checked' : ''}> 말 대신 가상카메라 속 버추얼을 말로 쓰기</label></div>
+    ${c.on ? `
+    ${CAM.err ? `<div class="note">${esc(CAM.err)}</div>` : ''}
+    <div class="row"><span class="lbl">카메라</span><select class="grow" data-change="camDev">${CAM.devices.length ? CAM.devices.map(d => `<option value="${esc(d.deviceId)}" ${d.deviceId === c.deviceId ? 'selected' : ''}>${esc(d.label || '카메라')}</option>`).join('') : '<option>카메라 목록 없음</option>'}</select><button class="btn" data-act="camRetry">다시 연결</button></div>
+    <div class="row"><span class="lbl">적용할 말</span>${who}</div>
+    <div class="row" style="align-items:flex-start"><span class="lbl">미리보기</span><div class="campv"><canvas class="camv" width="200" height="200"></canvas></div>
+      <div class="sub grow">초록 배경이 빠지고 버추얼만 남아야 해요.<br>안 빠지면 <b>크로마키 색</b>을 배경색에 맞추거나 <b>유사도</b>를 올려주세요.</div></div>
+    <div class="row"><span class="lbl">크로마키</span><label class="chk"><input type="checkbox" data-k="marble.cam.keyOn" ${c.keyOn ? 'checked' : ''}> 배경 빼기</label>
+      <input type="color" data-k="marble.cam.key" value="${esc(c.key)}" title="뺄 배경색"><span class="sub">뺄 배경색</span>
+      <label class="chk"><input type="checkbox" data-k="marble.cam.spill" ${c.spill ? 'checked' : ''}> 테두리 색 번짐 제거</label></div>
+    ${rowRange('marble.cam.sim', '유사도', 0.05, 0.8, 0.01, c.sim, '')}
+    ${rowRange('marble.cam.smooth', '부드럽게', 0.01, 0.4, 0.01, c.smooth, '')}
+    ${rowRange('marble.cam.zoom', '확대', 1, 5, 0.05, c.zoom, '배')}
+    ${rowRange('marble.cam.ox', '가로 위치', -50, 50, 1, c.ox, '')}
+    ${rowRange('marble.cam.oy', '세로 위치', -50, 50, 1, c.oy, '')}
+    ${rowRange('marble.cam.size', '버추얼 말 크기', 1, 4, 0.1, c.size, '배')}
+    <details><summary>OBS 설정 방법 (처음 한 번)</summary><div class="sub" style="margin-top:6px;line-height:1.7">
+      ① OBS에 <b>새 장면</b>(예: "버추얼말")을 만들고 버추얼(VTube Studio 등)만 넣은 뒤, 뒤에 <b>초록색 색상 소스</b>(#00B140)를 깔아요. 버추얼 프로그램에서 바로 초록 배경을 써도 돼요.<br>
+      ② OBS 오른쪽 아래 <b>가상 카메라 시작</b> 옆 ⚙ → 출력 유형 <b>장면</b> → "버추얼말" 선택 → 가상 카메라 시작.<br>
+      ③ OBS 바로가기 우클릭 → 속성 → 대상 맨 끝에 한 칸 띄우고 <code>--enable-media-stream</code> 붙인 뒤 OBS 다시 실행 (브라우저 소스가 카메라를 쓰려면 필요). 그래도 카메라가 안 잡히면 <code>--use-fake-ui-for-media-stream</code>도 붙여주세요.<br>
+      ④ 오버레이 브라우저 소스 → 상호작용 → F2 → 여기서 카메라를 <b>OBS Virtual Camera</b>로 고르고 확대·위치로 얼굴/몸이 칸에 맞게 조절.<br>
+      ⑤ 방송 장면에 원래 버추얼이 따로 보이면 그 소스는 숨겨도 돼요. 말이 버추얼 대신 움직여요.<br>
+      · 카메라는 하나라서 버추얼 말은 <b>한 명</b>만 가능해요. 합방에서는 다른 사람 화면에는 내 말이 이미지로 보이고, 각자 자기 화면에서 자기 버추얼이 보여요.</div></details>` : ''}
+  </div>`;
+}
+function refreshTestPlayers() {
+  const sel = $('#tPlayer'), pl = activePlayers(), v = sel.value;
+  sel.innerHTML = pl.map((p, i) => `<option value="${i + 1}">${esc(p.name || (i + 1) + '번말')}</option>`).join('');
+  if (+v >= 1 && +v <= pl.length) sel.value = v;
+  sel.style.display = S.marble.mode === 'party' && !roomOn() ? '' : 'none';
+}
+function refreshPosLabels() { activePlayers().forEach((p, i) => { panel.querySelectorAll(`[data-pp="${i}"]`).forEach(el => el.textContent = posName(p.pos)); }); refreshList(); }
+/* 파티(혼자 방송 화면) 모드: 말 퇴장 */
+function removePartyPlayer(i) {
+  const P = S.marble.party; if (P.count <= 1) return toast('마지막 한 명은 퇴장시킬 수 없어요.');
+  const [gone] = P.players.splice(i, 1); P.players.push(mkPlayer(P.players.length)); P.count--;
+  const c = S.marble.cam; if (c.player - 1 === i) c.player = 1; else if (c.player - 1 > i) c.player--;
+  save(); renderMarble(); if (!busy) renderBoard(); toast(`${gone.name || i + 1 + '번말'} 퇴장했어요.`);
+}
+
+function roomSection() {
+  const r = S.room, myName = r.name || S.marble.solo.players[0].name;
+  if (!ROOM) return `<div class="group"><div class="gh">🎲 1회용 합방 (주류마블)</div>
+      <div class="row" style="border:0;padding-top:0"><span class="lbl">내 말 이름</span><input class="grow" data-k="room.name" value="${esc(myName)}" placeholder="말 이름"></div>
+      <div class="sub">말 이미지는 주류마블 '혼자 마시기' 1번 말 이미지를 써요.</div>
+      <div class="row" style="border:0"><button class="btn primary" data-act="roomCreate">방 만들기</button><span class="sub">코드를 받아 참가자에게 알려주세요</span></div>
+      <div class="copyrow"><input id="roomCode" placeholder="참가 코드 6자리" maxlength="6" style="text-transform:uppercase;letter-spacing:3px;font-size:15px"><button class="btn primary" data-act="roomJoin">참가하기</button></div>
+      <details><summary>중계 서버 설정</summary><div class="copyrow" style="margin-top:6px"><input data-k="room.broker" value="${esc(r.broker)}"></div>
+        <div class="sub" style="margin-top:4px">기본값은 무료 공개 MQTT 서버(EMQX)예요. 코드를 아는 사람은 누구나 들어올 수 있으니 1회용으로 쓰고, 오래 쓸 거면 전용 서버 주소로 바꾸세요.</div></details></div>`;
+  const st = ROOM.state, host = ROOM.role === 'host', pl = st?.players || [];
+  return `<div class="group"><div class="gh">🎲 합방 ${host ? '방장' : '참가 중'} <small>상태: <b id="roomState">${esc(ROOM.status || '')}</b></small></div>
+    <div class="codebox"><span>${ROOM.code}</span><button class="btn primary" data-act="roomCopy">코드 복사</button></div>
+    <div class="sub" style="margin:8px 0">참가자 ${pl.length}/8 · 각자 자기 방송 후원이 들어오면 <b>자기 말만</b> 움직여요.</div>
+    ${pl.map((p, i) => `<div class="prow">${avHTML(p, i, true)}<b>${esc(p.name)}</b>${p.id === (st.hostId || pl[0]?.id) ? '<span class="sub" title="방장">👑</span>' : ''}${p.id === S.room.me ? '<span class="sub">(나)</span>' : ''}${p.off ? '<span class="warn" style="font-size:11.5px">💤 연결 끊김</span>' : ''}<span class="sub ppos" data-pp="${i}">${posName(p.pos)}</span>
+      ${p.id !== S.room.me ? `<button class="btn danger" data-act="roomKick" data-id="${esc(p.id)}" data-name="${esc(p.name)}">퇴장시키기</button>` : ''}</div>`).join('')}
+    <div class="sub" style="margin-top:4px">술 먹고 뻗은 사람이 있으면 <b>누구나</b> 퇴장시킬 수 있어요. <b>방장(👑)도</b> 퇴장시키면 다음 사람이 방장을 이어받아요.</div>
+    ${host ? `<div class="row"><span class="lbl">자동 퇴장</span><select data-k="marble.autoKick" data-num>${[[0, '끄기'], [1, '1분'], [3, '3분'], [5, '5분'], [10, '10분']].map(([v, l]) => `<option value="${v}" ${+S.marble.autoKick === v ? 'selected' : ''}>${l}</option>`).join('')}</select><span class="sub grow">OBS·인터넷이 꺼진 채 이 시간이 지나면 자동으로 빼요</span></div>` : ''}
+    <div class="row" style="border:0">${host ? `<button class="btn" data-act="roomCells">칸 내용 다시 보내기</button><button class="btn" data-act="roomReset">모든 말 출발로</button><span class="grow"></span><button class="btn" data-act="roomLeave">나가기 (방장 넘기기)</button><button class="btn danger" data-act="roomClose">방 닫기</button>`
+      : `<span class="grow"></span><button class="btn danger" data-act="roomLeave">나가기</button>`}</div>
+    ${host ? '<div class="sub">방장 화면이 꺼지거나 1분 넘게 끊기면 연결된 다른 참가자가 자동으로 방장을 이어받아요.</div>' : '<div class="sub">방장 화면이 1분 넘게 끊기면 연결된 참가자 중 한 명이 자동으로 방장을 이어받아요.</div>'}</div>`;
+}
+function renderLink() {
+  const ov = location.href.split(/[?#]/)[0] + '?overlay';
+  $('#tab-link').innerHTML = `${pvBar()}
+    <div class="group"><div class="gh">OBS 오버레이 주소 <small>1920×1080</small></div>
+      <div class="copyrow"><input id="ovUrl" readonly value="${esc(ov)}"><button class="btn primary" data-act="copy">복사</button></div>
+      <details><summary>OBS 넣는 방법</summary><div class="sub" style="margin-top:4px">브라우저 소스 → URL에 붙여넣기, 너비 1920 · 높이 1080. 배경은 투명.<br>OBS는 저장 공간이 따로라서 소스 우클릭 → <b>상호작용</b> → <b>F2</b>로 설정하세요.</div></details></div>
+    ${roomSection()}
+    <div class="group"><div class="gh">후원 API 연결 <small>상태: <span id="wsState">-</span></small></div>
+      <div class="copyrow"><input data-k="ws.url" value="${esc(S.ws.url)}" placeholder="ws://localhost:8080"><button class="btn primary" data-act="wsConnect">연결</button></div>
+      <details><summary>보내는 데이터 형식</summary>
+        <pre class="code">{ "nickname": "홍길동", "amount": 10000, "message": "", "player": 1 }</pre>
+        <div class="sub" style="margin-top:4px">파티 합방은 <b>player</b>(1~8) 또는 <b>channel</b>(말 설정의 채널 ID)로 움직일 말을 지정. 배열로 여러 건 가능.<br>페이지 안에서는 <code>donate({nickname, amount, player})</code> 직접 호출 가능.</div></details></div>
+    <div class="group"><div class="gh">금액 연결</div>
+      <div class="sub">🎡 룰렛 ${S.roulette.min.toLocaleString()}~${S.roulette.max.toLocaleString()}원 · 🎲 주류마블 ${S.marble.min.toLocaleString()}~${S.marble.max.toLocaleString()}원 (여러 건은 순서대로 대기)</div></div>`;
+  wsStatus();
+}
+
+/* ================= 프리셋 ================= */
+const loadPresets = () => { try { return JSON.parse(localStorage.getItem(PKEY) || '[]'); } catch { return []; } };
+const savePresets = l => { try { localStorage.setItem(PKEY, JSON.stringify(l)); return true; } catch (e) { alert('프리셋 저장 실패: ' + e.message); return false; } };
+const snapshot = () => JSON.parse(JSON.stringify({ roulette: S.roulette, marble: S.marble }));
+function applyPreset(data) {
+  const raw = JSON.parse(JSON.stringify(S)); raw.roulette = data.roulette; raw.marble = data.marble;
+  S = load(raw); save(); loadBlobs().then(() => { renderAll(); updateIdle(); });
+}
+function renderPreset() {
+  const list = loadPresets();
+  $('#tab-preset').innerHTML = `${pvBar()}
+    <div class="group"><div class="gh">프리셋 저장</div>
+      <div class="copyrow"><input id="psName" placeholder="예) 핑크 공주 세트"><button class="btn primary" data-act="psSave">현재 설정 저장</button></div>
+      <div class="sub" style="margin-top:6px">룰렛·주류마블의 테마, 글씨, 결과 위치, 칸 내용, 말, 알림음 설정을 통째로 저장해요. (업로드한 소리·영상 파일은 이 컴퓨터에서만 연결돼요)</div></div>
+    <div class="group"><div class="gh">저장된 프리셋 <small>${list.length}개</small></div>
+      ${list.length ? list.map((p, i) => `<div class="psrow"><div class="grow"><b>${esc(p.name)}</b><div class="sub">${new Date(p.at).toLocaleString()} · 판 ${esc(THEMES[p.data.marble?.theme]?.name || '-')} · 결과 ${esc(RESULT_THEMES[p.data.roulette?.resultTheme]?.name || '-')}</div></div>
+        <button class="btn primary" data-act="psLoad" data-i="${i}">불러오기</button><button class="btn" data-act="psOver" data-i="${i}">덮어쓰기</button><button class="ic" data-act="psDel" data-i="${i}" title="삭제">×</button></div>`).join('')
+        : '<div class="sub">아직 저장된 프리셋이 없어요.</div>'}</div>
+    <div class="group"><div class="gh">파일로 백업</div>
+      <button class="btn" data-act="export">전체 내보내기(JSON)</button>
+      <label class="btn">가져오기<input type="file" hidden accept=".json,application/json" data-change="import"></label>
+      <div class="sub" style="margin-top:6px">설정 + 프리셋 목록이 함께 저장돼요. OBS로 옮길 때 쓰세요.</div></div>`;
+}
+function renderAll() { renderRoulette(); renderMarble(); renderLink(); renderPreset(); }
+
+/* ---- panel events ---- */
+const panel = $('#panel');
+let curTab = 'roulette', pvView = 'marble';
+const pvBar = () => `<div class="group"><div class="gh">미리보기 <small>오른쪽 화면에 보여줄 것</small></div>
+  <div class="mbtns h"><button class="btn" data-act="pvView" data-v="roulette">🎡 룰렛</button><button class="btn" data-act="pvView" data-v="marble">🎲 주류마블</button>
+  <button class="btn" data-act="pvResult">🎀 결과</button><button class="btn" data-act="fullOpen">🖥 전체 화면</button></div></div>`;
+$('.tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  curTab = b.dataset.tab;
+  document.querySelectorAll('.tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x.id === 'tab-' + curTab));
+  if (curTab === 'link') renderLink();
+  if (curTab === 'preset') renderPreset();
+  updateIdle();
+});
+const renderSec = s => s === 'roulette' ? renderRoulette() : renderMarble();
+panel.addEventListener('toggle', e => { const k = e.target.dataset?.fp; if (k) e.target.open ? OPEN.add(k) : OPEN.delete(k); }, true);
+panel.addEventListener('input', e => {
+  const el = e.target;
+  if (el.dataset.motion) {
+    const k = el.dataset.motion, R = S.roulette;
+    R.motions = el.checked ? [...new Set([...R.motions, k])] : R.motions.filter(x => x !== k);
+    save(); return;
+  }
+  if (el.dataset.sk) { S[el.dataset.sk].sound.mode = el.value; save(); renderSec(el.dataset.sk); return; }
+  const k = el.dataset.k; if (!k) return;
+  const v = el.type === 'checkbox' ? el.checked
+    : (el.type === 'number' || el.type === 'range' || 'num' in el.dataset) ? (parseFloat(el.value) || 0) : el.value;
+  setPath(S, k, v); save();
+  const o = panel.querySelector(`output[data-o="${k}"]`); if (o) o.textContent = v + o.dataset.unit;
+  if (k.startsWith('roulette.items') || k === 'roulette.title' || k === 'roulette.footer') { refreshSum(); idleSoon(); }
+  if (k.includes('.players.')) refreshTestPlayers();
+  if (/\.(resultX|resultY|resultSize)$/.test(k)) previewResult(k.split('.')[0]);
+  if (k === 'marble.cam.on') { v ? camStart() : camStop(); return; }
+  if (k.startsWith('marble.cam.') && !/\.(size|player)$/.test(k)) return;   // 크로마키 조절은 다음 프레임에 바로 반영
+  if (k === 'marble.cam.player') renderMarble();
+  if (k.startsWith('marble.') && !k.startsWith('marble.sound') && !busy) renderBoard();
+});
+panel.addEventListener('change', async e => {
+  const el = e.target;
+  if (el.dataset.file) {
+    const f = el.files[0]; if (!f) return;
+    const key = el.dataset.file, [s, fld] = key.split('.');
+    try { await idb.set(key, f); } catch (err) { alert('파일 저장 실패: ' + err); }
+    if (URLS[key]) URL.revokeObjectURL(URLS[key]);
+    URLS[key] = URL.createObjectURL(f);
+    Object.assign(S[s][fld], { kind: 'file', mime: f.type, name: f.name, url: '' }); save();
+    renderSec(s);
+  }
+  if ('pimg' in el.dataset) {
+    const f = el.files[0]; if (!f) return;
+    if (!/^image\/(png|jpeg)$/.test(f.type)) return alert('JPG 또는 PNG 파일만 쓸 수 있어요.');
+    try { MB().players[+el.dataset.pimg].img = await squareImage(f, 128, f.type); save(); renderMarble(); if (!busy) renderBoard(); }
+    catch { alert('이미지를 읽을 수 없어요.'); }
+  }
+  if (el.dataset.change === 'camDev') { S.marble.cam.deviceId = el.value; save(); camStart(); }
+  if (el.dataset.change === 'pcount') {
+    S.marble.party.count = +el.value; save(); renderMarble(); if (!busy) renderBoard();
+  }
+  if (el.dataset.change === 'cellCount') {
+    const n = Math.max(12, Math.min(36, Math.round((+el.value || 20) / 2) * 2)), B = MB();
+    while (B.cells.length < n) B.cells.push('빈 칸'); B.cells.length = n;
+    B.players.forEach(p => p.pos %= n); save(); renderMarble(); if (!busy) renderBoard();
+  }
+  if (el.dataset.change === 'import') {
+    const f = el.files[0]; if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      if (Array.isArray(d.presets)) savePresets(d.presets);
+      const raw = d.settings || d; raw.room = S.room;
+      S = load(raw); save(); await loadBlobs(); renderAll(); updateIdle(); wsConnect(); toast('설정을 가져왔어요.');
+    } catch { alert('JSON 파일을 읽을 수 없어요.'); }
+  }
+});
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  const R = S.roulette, M = S.marble, i = +b.dataset.i;
+  switch (b.dataset.act) {
+    case 'itemAdd': R.items.push({ name: '새 항목', prob: 0 }); save(); renderRoulette(); idleSoon(); break;
+    case 'itemDel': R.items.splice(i, 1); save(); renderRoulette(); idleSoon(); break;
+    case 'itemUp': if (i > 0) { [R.items[i - 1], R.items[i]] = [R.items[i], R.items[i - 1]]; save(); renderRoulette(); idleSoon(); } break;
+    case 'sim': {
+      const N = Math.max(1, +$('#simN').value || 1000), cnt = R.items.map(() => 0);
+      for (let k = 0; k < N; k++) cnt[pickWeighted(R.items)]++;
+      cnt.forEach((c, k) => { const td = panel.querySelector(`[data-sim="${k}"]`); if (td) td.textContent = `${c}회 (${(c / N * 100).toFixed(1)}%)`; });
+      break;
+    }
+    case 'url': {
+      const [s, f] = b.dataset.mk.split('.');
+      const u = prompt('파일 주소(URL)를 입력하세요', S[s][f].url || 'https://'); if (!u || u === 'https://') return;
+      Object.assign(S[s][f], { kind: 'url', url: u.trim(), mime: '', name: '' }); save(); renderSec(s); break;
+    }
+    case 'clear': {
+      const key = b.dataset.mk, [s, f] = key.split('.');
+      Object.assign(S[s][f], NONE()); idb.del(key).catch(() => {}); save(); renderSec(s); break;
+    }
+    case 'play': playSound(b.dataset.sec); break;
+    case 'fav': {
+      const list = S.fav[b.dataset.kind], v = b.dataset.v, at = list.indexOf(v);
+      at >= 0 ? list.splice(at, 1) : list.push(v); save(); renderRoulette(); renderMarble(); break;
+    }
+    case 'theme': M.theme = b.dataset.v; save(); renderMarble(); if (!busy) renderBoard(); break;
+    case 'rtheme': S[b.dataset.sec].resultTheme = b.dataset.v; save(); renderSec(b.dataset.sec); previewResult(b.dataset.sec, true); break;
+    case 'rprev': previewResult(b.dataset.sec, true); break;
+    case 'font': {
+      const k = b.dataset.k; setPath(S, k, b.dataset.v); save();
+      const sec = k.split('.')[0]; renderSec(sec);
+      if (k.endsWith('resultFont')) previewResult(sec, true);
+      else if (k === 'marble.boardFont') fontLoad(fam(b.dataset.v)).then(() => !busy && renderBoard());
+      else idleSoon();
+      break;
+    }
+    case 'cellSquare': M.cellH = M.cellW; save(); renderMarble(); if (!busy) renderBoard(); break;
+    case 'fullOpen': fullPreview(true); break;
+    case 'pvView': pvView = b.dataset.v; updateIdle(); break;
+    case 'pvResult': previewResult(curTab === 'roulette' || curTab === 'marble' ? curTab : pvView, true); break;
+    case 'fullClose': fullPreview(false); break;
+    case 'fullBg': { const bs = ['chk', 'black', 'white', 'green']; const i2 = (bs.indexOf(document.body.dataset.bg || 'chk') + 1) % bs.length; document.body.dataset.bg = bs[i2]; break; }
+    case 'fullView': fullView(b.dataset.v); break;
+    case 'mode': if (busy) return; M.mode = b.dataset.v; save(); renderMarble(); renderBoard(); updateIdle(); break;
+    case 'pimgDel': MB().players[i].img = ''; save(); renderMarble(); if (!busy) renderBoard(); break;
+    case 'resetPos': if (busy) return; MB().players.forEach(p => p.pos = 0); save(); refreshPosLabels(); renderBoard(); break;
+    case 'bulk': {
+      const lines = $('#bulk').value.split('\n').map(x => x.trim()).filter(Boolean);
+      if (lines.length < 12) return alert('최소 12줄이 필요해요.');
+      if (lines.length % 2) lines.push('빈 칸');
+      const B = MB(); B.cells = lines.slice(0, 36); B.players.forEach(p => p.pos %= B.cells.length);
+      save(); renderMarble(); if (!busy) renderBoard(); break;
+    }
+    case 'copy': copyText($('#ovUrl').value, b); break;
+    case 'wsConnect': wsConnect(); break;
+    /* 프리셋 */
+    case 'psSave': {
+      const name = ($('#psName').value || '').trim() || `프리셋 ${loadPresets().length + 1}`;
+      const l = loadPresets(); l.unshift({ name, at: Date.now(), data: snapshot() });
+      if (savePresets(l)) { renderPreset(); toast(`"${name}" 저장했어요.`); } break;
+    }
+    case 'psLoad': { const p = loadPresets()[i]; if (p) { applyPreset(p.data); toast(`"${p.name}" 불러왔어요.`); } break; }
+    case 'psOver': { const l = loadPresets(); if (l[i] && confirm(`"${l[i].name}"에 현재 설정을 덮어쓸까요?`)) { l[i].data = snapshot(); l[i].at = Date.now(); savePresets(l); renderPreset(); toast('덮어썼어요.'); } break; }
+    case 'psDel': { const l = loadPresets(); if (l[i] && confirm(`"${l[i].name}" 프리셋을 지울까요?`)) { l.splice(i, 1); savePresets(l); renderPreset(); } break; }
+    case 'export': {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify({ settings: S, presets: loadPresets() }, null, 2)], { type: 'application/json' }));
+      a.download = 'donation-motion-backup.json'; a.click(); break;
+    }
+    /* 합방 */
+    case 'roomCreate': roomCreate(); break;
+    case 'roomJoin': {
+      const code = ($('#roomCode').value || '').trim().toUpperCase();
+      if (!/^[A-Z0-9]{6}$/.test(code)) return toast('코드 6자리를 입력해주세요.');
+      roomJoin(code); break;
+    }
+    case 'roomCopy': copyText(ROOM?.code || '', b); break;
+    case 'roomLeave': if (confirm(ROOM?.role === 'host' ? '방장을 다른 사람에게 넘기고 나갈까요?' : '방에서 나갈까요?')) roomLeave(); break;
+    case 'roomClose': if (confirm('방을 닫을까요? 참가자도 모두 나가게 돼요.')) roomClose(); break;
+    case 'roomKick': if (confirm(`${b.dataset.name || '이 참가자'}님을 퇴장시킬까요?`)) roomKick(b.dataset.id); break;
+    case 'pOut': { const p = S.marble.party.players[i]; if (confirm(`${p.name || i + 1 + '번말'}을(를) 퇴장시킬까요?`)) removePartyPlayer(i); break; }
+    case 'camRetry': camStart(); break;
+    case 'roomCells': hostResendCells(); break;
+    case 'roomReset': if (ROOM?.role === 'host' && confirm('모든 말을 출발로 돌릴까요?')) { S.room.hostState.players.forEach(p => p.pos = 0); hostPublish(); } break;
+    /* 테스트 */
+    case 'testDonate': {
+      const d = { nickname: $('#tNick').value, amount: +$('#tAmt').value, message: $('#tMsg').value };
+      if (M.mode === 'party' && !ROOM) d.player = +$('#tPlayer').value;
+      if (!donate(d)) toast('이 금액에 연결된 모션이 없어요. (룰렛/주류마블 금액 범위를 확인하세요)');
+      break;
+    }
+    case 'testR': enqueue({ type: 'roulette', nickname: $('#tNick').value, amount: R.min, message: $('#tMsg').value }); break;
+    case 'testM': {
+      const d = { nickname: $('#tNick').value, amount: M.min, message: $('#tMsg').value };
+      if (ROOM) { donate(d); break; }
+      enqueue({ ...d, type: 'marble', pi: M.mode === 'party' ? +$('#tPlayer').value - 1 : 0 }); break;
+    }
+  }
+});
+function copyText(text, btn) {
+  const done = () => { const o = btn.textContent; btn.textContent = '복사됨 ✓'; setTimeout(() => btn.textContent = o, 1500); };
+  const fallback = () => { const t = document.createElement('textarea'); t.value = text; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done(); };
+  navigator.clipboard ? navigator.clipboard.writeText(text).then(done, fallback) : fallback();
+}
+
+/* ================= donation queue ================= */
+const queue = []; let busy = false;
+function route(amount) {
+  const a = +amount, R = S.roulette, M = S.marble;
+  if (R.enabled && a >= R.min && a <= R.max) return 'roulette';
+  if (M.enabled && a >= M.min && a <= M.max) return 'marble';
+  return null;
+}
+function donate(d) {
+  const type = route(d.amount);
+  if (!type) { console.log('[donate] 해당 금액에 연결된 모션 없음', d); return false; }
+  if (type === 'marble' && ROOM) {   // 합방 중: 내 후원 → 내 말만 (방장이 주사위를 굴려 모두에게 전달)
+    const req = { from: S.room.me, nickname: d.nickname, amount: d.amount, message: d.message || '' };
+    if (ROOM.role === 'host') hostHandleReq(req); else roomPub('req', req);
+    return true;
+  }
+  if (type === 'marble') {
+    const pi = pickPlayer(d);
+    if (pi < 0) { console.log('[donate] 움직일 말을 찾지 못함 (player / channel 확인)', d); return false; }
+    d = { ...d, pi };
+  }
+  enqueue({ ...d, type }); return true;
+}
+window.donate = donate;
+function enqueue(d) { queue.push(d); pump(); }
+async function pump() {
+  if (busy) return; const d = queue.shift(); if (!d) return;
+  busy = true;
+  if (prevEl) { prevEl.remove(); prevEl = null; }
+  try { d.type === 'roulette' ? await runRoulette(d) : await runMarble(d); } catch (e) { console.error(e); }
+  busy = false;
+  if (ROOM?.pending) { const st = ROOM.pending; ROOM.pending = null; applyRoomState(st); }
+  updateIdle(); pump();
+}
+/* ---- 알림음 ---- */
+let actx;
+function chime(snd) {   // 기본 알림음 파일이 없을 때 임시 효과음
+  try {
+    actx ||= new (window.AudioContext || window.webkitAudioContext)();
+    const v = snd.volume / 100, r = snd.rate || 1, t0 = actx.currentTime + .02;
+    [[880, 0], [1175, .12], [1568, .24]].forEach(([f, dt]) => {
+      const o = actx.createOscillator(), g = actx.createGain(), s = t0 + dt / r;
+      o.type = 'triangle'; o.frequency.value = f * r;
+      g.gain.setValueAtTime(0, s); g.gain.linearRampToValueAtTime(.35 * v + .0001, s + .01); g.gain.exponentialRampToValueAtTime(.0001, s + .5 / r);
+      o.connect(g).connect(actx.destination); o.start(s); o.stop(s + .55 / r);
+    });
+  } catch {}
+}
+function playSound(sec) {
+  const snd = S[sec].sound; if (snd.mode === 'none') return;
+  const src = snd.mode === 'default' ? DEFAULT_SOUND[sec] : srcOf(sec, 'sound');
+  if (!src) { if (snd.mode === 'default') chime(snd); return; }
+  const a = new Audio(src); a.volume = snd.volume / 100; a.playbackRate = snd.rate; a.preservesPitch = false;
+  a.play().catch(() => { if (snd.mode === 'default') chime(snd); });
+}
+function showAlert(sec, d, el) {
+  const src = srcOf(sec, 'media');
+  el.innerHTML = (src ? (mimeOf(sec, 'media') === 'video' ? `<video src="${esc(src)}" autoplay playsinline></video>` : `<img src="${esc(src)}">`) : '')
+    + `<div class="atext">${esc(fill(S[sec].text, d))}</div>` + (d.message ? `<div class="amsg">${esc(d.message)}</div>` : '');
+  playSound(sec);
+}
+
+/* ================= roulette ================= */
+const rwFrame = inner => `<div class="rw">
+  <i class="dz" style="left:50%;top:-44px;width:36px;margin-left:-18px">${SVG.pixHeart('#cdb6f5')}</i>
+  <i class="dz" style="left:-78px;top:-30px;width:118px">${SVG.cloud()}</i>
+  <i class="dz" style="right:-72px;top:-20px;width:100px">${SVG.cloud()}</i>
+  <i class="dz" style="left:-64px;bottom:-14px;width:112px">${SVG.cloud()}</i>
+  <i class="dz" style="left:-46px;top:38%;width:30px">${SVG.sparkle('#fbe9a0', '#5b6b9a')}</i>
+  <i class="dz" style="right:-48px;top:30%;width:36px">${SVG.sparkle('#fbe9a0', '#5b6b9a')}</i>
+  <i class="dz" style="right:-42px;bottom:20%;width:30px">${SVG.pixHeart('#f9c6de')}</i>
+  <i class="dz" style="left:-40px;top:64%;width:26px">${SVG.pixHeart('#f9c6de')}</i>
+  <i class="dz" style="right:-30px;bottom:-26px;width:26px">${SVG.sparkle('#fbe9a0', '#5b6b9a')}</i>
+  <div class="rw-head">${esc(S.roulette.title)}</div><div class="rw-body">${inner}</div><div class="rw-foot">${esc(S.roulette.footer)}</div></div>`;
+const WHEEL = 290;
+function wheelHTML(size) { return `<div class="wheel"><div class="pin">${SVG.pin()}</div><canvas width="${size * 2}" height="${size * 2}" style="width:${size}px;height:${size}px"></canvas><div class="hub">${SVG.hubHeart()}</div></div>`; }
+function drawWheel(cv, items, size) {
+  const ctx = cv.getContext('2d'); ctx.setTransform(2, 0, 0, 2, 0, 0);
+  const n = Math.max(1, items.length), r = size / 2, seg = 2 * Math.PI / n;
+  const fs = Math.max(12, Math.min(20, 160 / n + 8));
+  ctx.clearRect(0, 0, size, size);
+  items.forEach((it, i) => {
+    const st = -Math.PI / 2 + i * seg;
+    ctx.beginPath(); ctx.moveTo(r, r); ctx.arc(r, r, r, st, st + seg); ctx.closePath();
+    ctx.fillStyle = RCOL[i % RCOL.length]; ctx.fill(); ctx.strokeStyle = '#5b6b9a'; ctx.lineWidth = 2.5; ctx.stroke();
+    ctx.save(); ctx.translate(r, r); ctx.rotate(st + seg / 2);
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#4a4a7a'; ctx.font = `800 ${fs}px ${fam(S.roulette.labelFont)}`;
+    let t = it.name; while (ctx.measureText(t).width > r - 46 && t.length > 1) t = t.slice(0, -1);
+    ctx.fillText(t === it.name ? t : t + '…', r - 14, 0); ctx.restore();
+  });
+}
+const MOTIONS = {
+  async wheel(box, items, wi, dur) {
+    box.innerHTML = rwFrame(wheelHTML(WHEEL));
+    const cv = box.querySelector('canvas'); drawWheel(cv, items, WHEEL);
+    const segDeg = 360 / items.length, jitter = (Math.random() - .5) * segDeg * .7;
+    const target = 360 * (4 + Math.round(dur / 1000)) - ((wi + .5) * segDeg + jitter);
+    await sleep(50);
+    cv.style.transition = `transform ${dur}ms cubic-bezier(.12,.7,.1,1)`;
+    cv.style.transform = `rotate(${target}deg)`;
+    await sleep(dur + 150);
+  },
+  async slot(box, items, wi, dur) {
+    const h = 100, L = 40 + Math.round(dur / 200), rows = [];
+    for (let k = 0; k < L; k++) rows.push(items[rand(items.length)].name);
+    rows.push(items[wi].name, items[rand(items.length)].name, items[rand(items.length)].name);
+    box.innerHTML = rwFrame(`<div class="slot"><div class="slot-win"><div class="reel">${rows.map((t, k) => `<div class="srow${k === L ? ' wtarget' : ''}">${esc(t)}</div>`).join('')}</div></div><div class="slot-line"></div></div>`);
+    const reel = box.querySelector('.reel'); await sleep(50);
+    reel.style.transition = `transform ${dur}ms cubic-bezier(.2,.75,.15,1)`;
+    reel.style.transform = `translateY(${-(L - 1) * h}px)`;
+    await sleep(dur + 100); box.querySelector('.wtarget').classList.add('win');
+  },
+  async scroll(box, items, wi, dur) {
+    const cw = 170, L = 50 + Math.round(dur / 150), cards = [];
+    for (let k = 0; k < L + 6; k++) cards.push(k === L ? wi : rand(items.length));
+    box.innerHTML = rwFrame(`<div class="case"><div class="marker"></div><div class="strip">${cards.map((ix, k) => `<div class="ccard${k === L ? ' wtarget' : ''}" style="--c:${RCOL[ix % RCOL.length]}">${esc(items[ix].name)}</div>`).join('')}</div></div>`);
+    const strip = box.querySelector('.strip'); await sleep(50);
+    const tx = 497 - (L * cw + 80) + (Math.random() - .5) * 120;
+    strip.style.transition = `transform ${dur}ms cubic-bezier(.1,.7,.12,1)`;
+    strip.style.transform = `translateX(${tx}px)`;
+    await sleep(dur + 100); box.querySelector('.wtarget').classList.add('win');
+  },
+  async card(box, items, wi, dur) {
+    box.innerHTML = rwFrame(`<div class="cardstage"><div class="bigcard">?</div></div>`);
+    const c = box.querySelector('.bigcard'), end = performance.now() + dur - 700;
+    let t = 70, last = -1;
+    while (performance.now() < end) {
+      let k; do { k = rand(items.length); } while (items.length > 1 && k === last); last = k;
+      c.textContent = items[k].name; c.style.background = RCOL[k % RCOL.length];
+      c.animate([{ transform: 'rotateY(90deg)' }, { transform: 'rotateY(0)' }], { duration: Math.min(t, 320), easing: 'ease-out' });
+      await sleep(t); t = Math.min(t * 1.13, 650);
+    }
+    c.textContent = items[wi].name; c.style.background = RCOL[wi % RCOL.length];
+    c.animate([{ transform: 'rotateY(0) scale(1)' }, { transform: 'rotateY(180deg) scale(1.12)' }, { transform: 'rotateY(360deg) scale(1)' }], { duration: 700, easing: 'ease-in-out' });
+    await sleep(700);
+    c.classList.add('final');
+  }
+};
+async function runRoulette(d) {
+  const R = S.roulette, items = R.items.filter(i => String(i.name).trim());
+  if (!items.length) return;
+  const wi = pickWeighted(items);
+  const ms = R.motions.length ? R.motions : ['wheel'];
+  const motion = ms[rand(ms.length)];
+  await fontLoad(fam(R.labelFont));
+  $('#mLayer').classList.remove('show');
+  const layer = $('#rLayer'), box = $('#rBox');
+  box.style.setProperty('--lf', fam(R.labelFont));
+  box.innerHTML = ''; showAlert('roulette', d, $('#rAlert')); layer.classList.add('show');
+  await sleep(1200);
+  await MOTIONS[motion](box, items, wi, R.spinSec * 1000);
+  const res = await showResult('roulette', fill(R.resultText, { ...d, result: items[wi].name }));
+  await sleep(R.resultSec * 1000);
+  await hideResult(res);
+  layer.classList.remove('show'); await sleep(400);
+  $('#rAlert').innerHTML = ''; box.innerHTML = '';
+}
+
+/* ================= 주류마블 ================= */
+let geom = null, cellEls = [], tokEls = [];
+function loopPath(w, h) {   // 오른쪽 아래(출발)부터 → 왼쪽, 위, 오른쪽
+  const p = [];
+  for (let c = w - 1; c >= 0; c--) p.push([c, h - 1]);
+  for (let r = h - 2; r >= 0; r--) p.push([0, r]);
+  for (let c = 1; c < w; c++) p.push([c, 0]);
+  for (let r = 1; r < h - 1; r++) p.push([w - 1, r]);
+  return p;
+}
+function renderBoard() {
+  const M = S.marble, cells = boardCells(), n = cells.length, half = (n + 4) / 2, h = Math.floor(half / 2) - 1, w = half - h;
+  // 모든 칸 같은 네모(가로 cw × 세로 ch, 설정값). 화면 끝까지 고르게 띄워서 배치
+  const mg = (+M.margin || 0) / 1.5, BW = 1280 - 2 * mg, BH = 720 - 2 * mg, P = loopPath(w, h);
+  const cw = Math.min((+M.cellW || 190) / 1.5, BW / w), ch = Math.min((+M.cellH || 190) / 1.5, BH / h);
+  const gx = (BW - w * cw) / (w - 1), gy = (BH - h * ch) / (h - 1);
+  const X = c => c * (cw + gx), Wd = () => cw;
+  const Y = r => r * (ch + gy), Ht = () => ch;
+  const fs = Math.max(11, Math.min(22, Math.min(cw, ch * 1.3) / 7)) * (+M.boardScale || 1);
+  const theme = THEMES[M.theme] ? M.theme : 'princess', TH = THEMES[theme];
+  const corners = [[w - 1, h - 1], [0, h - 1], [0, 0], [w - 1, 0]];
+  const b = $('#board'); b.className = 'th-' + theme; b.innerHTML = '';
+  b.style.left = b.style.top = mg + 'px'; b.style.width = BW + 'px'; b.style.height = BH + 'px';
+  const rects = P.map(([c, r]) => ({ x: X(c), y: Y(r), w: Wd(c), h: Ht(r) }));
+  b.style.setProperty('--bf', fam(M.boardFont));
+  cellEls = P.map(([c, r], i) => {
+    const el = document.createElement('div');
+    el.className = 'cell' + (i === 0 ? ' start' : '');
+    const q = rects[i];
+    el.style.cssText = `left:${q.x}px;top:${q.y}px;width:${q.w}px;height:${q.h}px;--c:${i === 0 ? '#e03131' : COLORS[i % COLORS.length]};--fs:${fs}px`;
+    el.innerHTML = `<div><span>${i === 0 ? '<i class="arrow" title="진행 방향">◀</i>' : ''}${esc(cells[i])}</span></div>`;
+    const ci = corners.findIndex(([x, y]) => x === c && y === r);
+    if (ci >= 0 && TH.deco[ci]) el.insertAdjacentHTML('beforeend', `<i class="deco${TH.svg ? ' svg' : ''}${c === w - 1 ? ' r' : ''}">${TH.deco[ci]}</i>`);
+    b.appendChild(el); return el;
+  });
+  const ct = document.createElement('div'); ct.className = 'center';
+  ct.style.cssText = `left:${cw}px;top:${ch}px;width:${BW - 2 * cw}px;height:${BH - 2 * ch}px`;
+  ct.innerHTML = `<div id="mTurn"></div><div id="mDice"></div><div id="mMsg" class="ol"></div>`;
+  b.appendChild(ct);
+  b.style.setProperty('--cz', +M.cam.size || 1.8);
+  tokEls = activePlayers().map((p, i) => {
+    const t = document.createElement('div'); t.className = 'token';
+    t.innerHTML = `<div class="tk">${avHTML(p, i)}<div class="nm" style="--pc:${PCOL[i % 8]}">${esc(p.name || (i + 1) + '번말')}</div></div>`;
+    b.appendChild(t); return t;
+  });
+  geom = { P, rects };
+  layoutTokens(-1, false, true);
+}
+/* 같은 칸에 여러 말이 있으면 작게 줄여서 나란히 배치 (말 크기 설정 반영) */
+function layoutTokens(moving = -1, hop = false, instant = false) {
+  if (!geom) return;
+  const pl = activePlayers(), groups = {}, dur = Math.max(120, S.marble.stepMs * .75), ts = +S.marble.tokenScale || 1;
+  pl.forEach((p, i) => (groups[p.pos % geom.P.length] ||= []).push(i));
+  for (const pos in groups) {
+    const idxs = groups[pos], m = idxs.length, q = geom.rects[pos];
+    const cols = Math.min(m, q.w < 90 ? 2 : 4), rows = Math.ceil(m / cols);
+    const fit = Math.min(1, q.h / 100, q.w / 80);
+    const sc = (m === 1 ? .95 : m === 2 ? .8 : m <= 4 ? .64 : .54) * ts * fit;
+    const sx = Math.min(q.w / cols, 64 * sc), sy = Math.min(58 * sc, q.h / rows);
+    idxs.forEach((pi, k) => {
+      const t = tokEls[pi]; if (!t) return; const col = k % cols, row = Math.floor(k / cols);
+      t.style.transition = instant ? 'none' : hop && pi === moving ? `left ${dur}ms ease-in-out, top ${dur}ms ease-in-out, transform .25s` : 'left .3s, top .3s, transform .3s';
+      t.style.left = q.x + q.w / 2 + (col - (cols - 1) / 2) * sx + 'px';
+      t.style.top = q.y + q.h * .42 + (row - (rows - 1) / 2) * sy + 'px';
+      t.style.setProperty('--sc', sc);
+      t.classList.toggle('moving', pi === moving);
+      if (hop && pi === moving) t.firstChild.animate([{ transform: 'translateY(0)' }, { transform: 'translateY(-36px) scale(1.15)' }, { transform: 'translateY(0)' }], { duration: dur, easing: 'ease-out' });
+    });
+  }
+}
+const PIPS = { 1: [4], 2: [0, 8], 3: [0, 4, 8], 4: [0, 2, 6, 8], 5: [0, 2, 4, 6, 8], 6: [0, 2, 3, 5, 6, 8] };
+const dieInner = v => [...Array(9)].map((_, i) => `<i class="${PIPS[v].includes(i) ? 'on' : ''}"></i>`).join('');
+const FACE_ROT = { 1: [0, 0], 2: [90, 0], 3: [0, -90], 4: [0, 90], 5: [-90, 0], 6: [0, 180] };   // 해당 눈이 앞을 보게 하는 회전
+const popIn = el => el.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1.12)', opacity: 1 }, { transform: 'scale(1)' }], { duration: 500, easing: 'ease-out' });
+const popOut = el => el.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.12)', opacity: 1, offset: .35 }, { transform: 'scale(.1)', opacity: 0 }], { duration: 420, easing: 'ease-in', fill: 'forwards' });
+
+async function runMarble(d) {
+  const M = S.marble;
+  await fontLoad(fam(M.boardFont));
+  renderBoard();
+  const cells = boardCells(), n = cells.length, pl = activePlayers();
+  let pi, vals;
+  if (d.ev) {   // 합방: 방장이 정한 주사위 결과
+    pi = pl.findIndex(p => p.id === d.ev.id); if (pi < 0) return;
+    vals = d.ev.vals; pl[pi].pos = (d.ev.from || 0) % n; layoutTokens(-1, false, true);
+  } else {
+    pi = d.pi ?? pickPlayer(d); if (pi < 0 || !pl[pi]) return;
+    vals = Array.from({ length: M.dice == 2 ? 2 : 1 }, () => 1 + rand(6));
+  }
+  const P = pl[pi], dd = { ...d, pname: P.name || `${pi + 1}번말` };
+  $('#rLayer').classList.remove('show'); $('#mLayer').classList.add('show');
+  playSound('marble');
+  // ① 맨 위: 이번에 움직이는 말
+  const turn = $('#mTurn'), dEl = $('#mDice'), msg = $('#mMsg');
+  turn.innerHTML = `${avHTML(P, pi)}<div class="tn" style="--pc:${PCOL[pi % 8]}">${esc(dd.pname)}</div>`;
+  popIn(turn);
+  await sleep(700);
+  // ② 그 아래: 주사위가 제자리에서 2초 회전
+  dEl.innerHTML = vals.map(() => `<div class="cube-wrap"><div class="cube">${[1, 2, 3, 4, 5, 6].map(v => `<div class="face f${v}">${dieInner(v)}</div>`).join('')}</div></div>`).join('');
+  dEl.querySelectorAll('.cube').forEach((c, i) => {
+    const [fx, fy] = FACE_ROT[vals[i]], end = `rotateX(${1080 + fx}deg) rotateY(${1440 + 360 * i + fy}deg)`;
+    c.style.transform = end;
+    c.animate([{ transform: 'rotateX(0deg) rotateY(0deg)' }, { transform: end }], { duration: 2000, easing: 'cubic-bezier(.2,.55,.25,1)' });
+  });
+  await sleep(2050);
+  dEl.querySelectorAll('.cube-wrap').forEach(x => x.classList.add('final'));
+  // ③ 이동 칸 수
+  const steps = vals.reduce((a, b) => a + b, 0);
+  msg.innerHTML = esc(fill(M.moveText, { ...dd, steps })).replace(new RegExp(`(^|\\D)${steps}칸`), `$1<b>${steps}</b>칸`);
+  popIn(msg);
+  await sleep(1000);
+  // 이동 (이 말만)
+  for (let s = 0; s < steps; s++) {
+    P.pos = (P.pos + 1) % n; layoutTokens(pi, true);
+    const c = cellEls[P.pos]; if (s < steps - 1) { c.classList.add('pass'); setTimeout(() => c.classList.remove('pass'), M.stepMs); }
+    await sleep(M.stepMs);
+  }
+  if (!roomOn()) save();
+  refreshPosLabels();
+  // 도착 → 칸 빛나기, 1초 뒤 가운데 메시지 사라짐 → 결과 배너
+  await sleep(200);
+  const cell = cellEls[P.pos]; cell.classList.add('glow');
+  setTimeout(() => cell.classList.remove('glow'), M.glowSec * 1000);
+  await sleep(1000);
+  [turn, dEl, msg].forEach(el => el.innerHTML && popOut(el));
+  await sleep(430);
+  turn.innerHTML = ''; dEl.innerHTML = ''; msg.innerHTML = '';
+  [turn, dEl, msg].forEach(el => el.getAnimations().forEach(a => a.cancel()));
+  const res = await showResult('marble', fill(M.arriveText, { ...dd, cell: cells[P.pos] }));
+  await sleep(M.resultSec * 1000);
+  await hideResult(res);
+  cell.classList.remove('glow');
+  if (!(M.alwaysShow || (!OVERLAY && curTab === 'marble'))) { $('#mLayer').classList.remove('show'); await sleep(400); }
+  tokEls[pi]?.classList.remove('moving');
+}
+
+/* ================= 버추얼 말: OBS 가상카메라 → 크로마키 ================= */
+const CAM = { stream: null, video: null, src: null, raf: 0, last: 0, err: '', devices: [] };
+async function camDevices() {
+  try { CAM.devices = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'videoinput'); } catch { CAM.devices = []; }
+}
+function camStop(keepOn = false) {
+  cancelAnimationFrame(CAM.raf); CAM.stream?.getTracks().forEach(t => t.stop());
+  CAM.stream = null; CAM.video = null;
+  if (!keepOn) { S.marble.cam.on = false; save(); renderMarble(); if (!busy) renderBoard(); }
+}
+/* stream을 주면(테스트용) 그걸 쓰고, 아니면 고른 카메라(없으면 OBS Virtual Camera 자동 선택) */
+async function camStart(stream) {
+  camStop(true);
+  const c = S.marble.cam; c.on = true; save();
+  try {
+    if (!stream) {
+      if (!navigator.mediaDevices?.getUserMedia) throw new Error('이 화면에서는 카메라를 쓸 수 없어요. OBS는 --enable-media-stream 옵션으로 실행해주세요.');
+      stream = await navigator.mediaDevices.getUserMedia({ audio: false, video: c.deviceId ? { deviceId: { exact: c.deviceId }, width: 1280, height: 720 } : { width: 1280, height: 720 } });
+      await camDevices();
+      const obs = CAM.devices.find(d => /obs/i.test(d.label));
+      if (!c.deviceId && obs && stream.getVideoTracks()[0]?.getSettings().deviceId !== obs.deviceId) {
+        stream.getTracks().forEach(t => t.stop()); c.deviceId = obs.deviceId; save(); return camStart();
+      }
+      if (!c.deviceId) { c.deviceId = stream.getVideoTracks()[0]?.getSettings().deviceId || ''; save(); }
+    }
+    CAM.err = '';
+  } catch (e) {
+    CAM.err = e.name === 'NotAllowedError' ? '카메라 권한이 막혀 있어요. 브라우저/OBS에서 카메라를 허용해주세요.'
+      : e.name === 'NotFoundError' || e.name === 'OverconstrainedError' ? '카메라를 찾을 수 없어요. OBS에서 가상 카메라를 시작했는지 확인해주세요.'
+      : e.name === 'NotReadableError' ? '다른 프로그램이 카메라를 쓰고 있어서 열 수 없어요.' : (e.message || String(e));
+    renderMarble(); if (!busy) renderBoard(); return false;
+  }
+  CAM.stream = stream;
+  const v = CAM.video = document.createElement('video'); v.muted = true; v.playsInline = true; v.srcObject = stream; v.play().catch(() => {});
+  CAM.src ||= Object.assign(document.createElement('canvas'), { width: 256, height: 256 });
+  renderMarble(); if (!busy) renderBoard();
+  CAM.raf = requestAnimationFrame(camFrame);
+  return true;
+}
+const hexRGB = h => { const n = parseInt(String(h).replace('#', ''), 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
+function camFrame(t) {
+  CAM.raf = requestAnimationFrame(camFrame);
+  if (t - CAM.last < 30) return; CAM.last = t;                          // 약 30fps
+  const v = CAM.video, cv = CAM.src; if (!v || v.readyState < 2 || !v.videoWidth) return;
+  const c = S.marble.cam, vw = v.videoWidth, vh = v.videoHeight, N = cv.width;
+  const side = Math.min(vw, vh) / Math.max(1, +c.zoom || 1);
+  const sx = Math.max(0, Math.min(vw - side, vw * (.5 + (+c.ox || 0) / 100) - side / 2));
+  const sy = Math.max(0, Math.min(vh - side, vh * (.5 + (+c.oy || 0) / 100) - side / 2));
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.clearRect(0, 0, N, N); ctx.drawImage(v, sx, sy, side, side, 0, 0, N, N);
+  if (c.keyOn) {
+    const im = ctx.getImageData(0, 0, N, N), d = im.data, [kr, kg, kb] = hexRGB(c.key);
+    const kcb = -.169 * kr - .331 * kg + .5 * kb, kcr = .5 * kr - .419 * kg - .081 * kb;
+    const sim = +c.sim || .35, sm = Math.max(.005, +c.smooth || .1);
+    const gKey = kg >= kr && kg >= kb, bKey = kb > kr && kb > kg;
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      const cb = -.169 * r - .331 * g + .5 * b, cr = .5 * r - .419 * g - .081 * b;
+      const dist = Math.hypot(cb - kcb, cr - kcr) / 127.5;
+      const a = dist <= sim ? 0 : dist >= sim + sm ? 1 : (dist - sim) / sm;
+      d[i + 3] = d[i + 3] * a;
+      if (c.spill && a > 0) {                                           // 가장자리 초록/파랑 번짐 줄이기
+        if (gKey) { const m = Math.max(r, b); if (g > m) d[i + 1] = m + (g - m) * .25; }
+        else if (bKey) { const m = Math.max(r, g); if (b > m) d[i + 2] = m + (b - m) * .25; }
+      }
+    }
+    ctx.putImageData(im, 0, 0);
+  }
+  document.querySelectorAll('canvas.camv').forEach(o => { const x = o.getContext('2d'); x.clearRect(0, 0, o.width, o.height); x.drawImage(cv, 0, 0, o.width, o.height); });
+}
+
+/* ================= 1회용 합방 (MQTT 중계) ================= */
+let ROOM = null, mqttLib = null;
+const ROOM_PREFIX = 'jumarble/v1/';
+const genCode = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[rand(31)]).join('');
+function loadMqtt() {
+  return mqttLib ||= new Promise((res, rej) => {
+    if (window.mqtt) return res(window.mqtt);
+    const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/mqtt@5/dist/mqtt.min.js';
+    s.onload = () => res(window.mqtt); s.onerror = () => { mqttLib = null; rej(new Error('합방 기능을 불러오지 못했어요. 인터넷 연결을 확인해주세요.')); };
+    document.head.appendChild(s);
+  });
+}
+function roomStatus(t) { if (ROOM) ROOM.status = t; const el = $('#roomState'); if (el) el.textContent = t; }
+const roomPub = (sub, obj, retain = false) => ROOM?.client?.publish(ROOM.base + '/' + sub, obj == null ? '' : JSON.stringify(obj), { qos: 1, retain });
+async function myIdentity() {
+  const p = S.marble.solo.players[0];
+  let img = ''; if (p.img) { try { img = await squareImage(p.img, 72, 'image/jpeg'); } catch {} }
+  return { id: S.room.me, name: (S.room.name || p.name || '참가자').slice(0, 12), img };
+}
+async function roomConnect(code, role) {
+  let mq; try { mq = await loadMqtt(); } catch (e) { toast(e.message); S.room.role = null; save(); return; }
+  const client = mq.connect(S.room.broker, { clientId: 'jm_' + S.room.me + '_' + Math.random().toString(36).slice(2, 6), clean: true, reconnectPeriod: 3000, connectTimeout: 10000 });
+  ROOM = { role, code, client, base: ROOM_PREFIX + code, state: null, pending: null, joined: false, status: '서버 연결 중…', seen: {}, hostSeen: Date.now() };
+  ROOM.hbTimer = setInterval(roomHeartbeat, HB_MS);
+  renderLink();
+  client.on('connect', () => {
+    roomStatus('연결됨');
+    client.subscribe(ROOM.base + '/#', { qos: 1 }, () => {
+      if (ROOM?.client !== client) return;
+      // 방장: 저장된 최신 상태를 먼저 받아보고(그사이 다른 사람이 방장을 이어받았을 수 있음) 그래도 방장이면 내 상태를 보냄
+      if (ROOM.role === 'host') setTimeout(() => { if (ROOM?.client === client && ROOM.role === 'host') hostPublish(); }, 1500);
+      else guestJoin();
+    });
+  });
+  client.on('reconnect', () => roomStatus('다시 연결 중…'));
+  client.on('offline', () => roomStatus('연결 끊김'));
+  client.on('error', e => roomStatus('오류: ' + e.message));
+  client.on('message', (topic, payload) => { if (ROOM?.client === client) roomOnMessage(topic.slice(ROOM.base.length + 1), new TextDecoder().decode(payload)); });
+}
+function roomOnMessage(sub, txt) {
+  let m = {}; if (txt) { try { m = JSON.parse(txt); } catch { return; } }
+  const me = S.room.me;
+  switch (sub) {
+    case 'state': {
+      if (!txt) return;
+      if (m.closed) { if (ROOM.role === 'guest') roomExit('방장이 방을 닫았어요.'); return; }
+      m.hostId ||= m.players[0]?.id;
+      if (m.hostId === me && ROOM.role !== 'host') becomeHost(m);                 // 방장을 넘겨받음
+      else if (ROOM.role === 'host' && m.hostId !== me) {                          // 다른 사람이 방장이 됨
+        ROOM.role = 'guest'; S.room.role = 'guest'; S.room.hostState = null; save();
+      }
+      if (ROOM.role === 'guest') {
+        if (m.players.some(p => p.id === me)) ROOM.joined = true;
+        else if (ROOM.joined) { roomExit('방에서 나가졌어요.'); return; }
+      }
+      ROOM.hostSeen = Date.now();
+      busy ? (ROOM.pending = m) : applyRoomState(m); break;
+    }
+    case 'join': if (ROOM.role === 'host') hostJoin(m); break;
+    case 'full': if (ROOM.role === 'guest' && m.id === me) roomExit('방이 꽉 찼어요 (최대 8명).'); break;
+    case 'leave': if (ROOM.role === 'host' && m.id !== me) hostKick(m.id); break;
+    case 'req': if (ROOM.role === 'host') hostHandleReq(m); break;
+    case 'hb':
+      (ROOM.seen ||= {})[m.id] = Date.now();
+      if (m.id === ROOM.state?.hostId) ROOM.hostSeen = Date.now();
+      break;
+    case 'kick':
+      if (ROOM.role !== 'host' || !S.room.hostState.players.some(p => p.id === m.by)) break;
+      if (m.id === me) { hostHandOver(); toast('다른 참가자가 나를 퇴장시켜서 방장을 넘겼어요.'); }   // 방장도 퇴장 가능
+      else hostKick(m.id);
+      break;
+    case 'ev': enqueue({ type: 'marble', ev: m, nickname: m.nickname, amount: m.amount, message: m.message }); break;
+  }
+}
+function applyRoomState(st) {
+  const first = !ROOM.state; ROOM.state = st;
+  renderMarble(); if (curTab === 'link') renderLink();
+  if (!busy) { renderBoard(); updateIdle(); }
+  if (first) toast(`합방 ${ROOM.code} ${ROOM.role === 'host' ? '방을 만들었어요' : '방에 들어왔어요'}.`);
+}
+/* 방장 */
+async function roomCreate() {
+  if (ROOM) return;
+  const me = await myIdentity(), code = genCode();
+  S.room.role = 'host'; S.room.code = code;
+  S.room.hostState = { code, hostId: me.id, players: [{ ...me, pos: 0 }], cells: [...MB().cells], closed: false };
+  save(); roomConnect(code, 'host');
+}
+function hostPublish() { if (ROOM?.role !== 'host') return; S.room.hostState.hostId = S.room.me; roomPub('state', S.room.hostState, true); save(); }
+function hostJoin(m) {
+  const st = S.room.hostState, ex = st.players.find(p => p.id === m.id);
+  (ROOM.seen ||= {})[m.id] = Date.now();
+  if (ex) { ex.name = String(m.name || ex.name).slice(0, 12); ex.img = m.img || ''; ex.off = false; }
+  else if (st.players.length < 8) st.players.push({ id: m.id, name: String(m.name || '참가자').slice(0, 12), img: m.img || '', pos: 0 });
+  else { roomPub('full', { id: m.id }); return; }
+  hostPublish();
+}
+function hostHandleReq(m) {
+  const st = S.room.hostState, n = st.cells.length, p = st.players.find(x => x.id === m.from); if (!p) return;
+  const vals = Array.from({ length: S.marble.dice == 2 ? 2 : 1 }, () => 1 + rand(6)), from = p.pos;
+  p.pos = (from + vals.reduce((a, b) => a + b, 0)) % n;
+  roomPub('ev', { id: p.id, from, vals, nickname: m.nickname, amount: m.amount, message: m.message, t: Date.now() });
+  hostPublish();
+}
+function hostKick(id) {
+  if (ROOM?.role !== 'host') return;
+  if (id === S.room.me) return hostHandOver();
+  const st = S.room.hostState; st.players = st.players.filter(p => p.id !== id); delete ROOM.seen?.[id]; hostPublish();
+}
+/* 방장이 빠짐: 남은 사람 중 연결된 사람에게 방장을 넘기고 나는 나감. 아무도 없으면 방 닫기 */
+function hostHandOver() {
+  if (ROOM?.role !== 'host') return;
+  const st = S.room.hostState, others = st.players.filter(p => p.id !== S.room.me);
+  if (!others.length) return roomClose();
+  const next = others.find(p => !p.off) || others[0];
+  roomPub('state', { ...st, players: others, hostId: next.id }, true);
+  ROOM.role = 'guest'; setTimeout(roomCleanup, 400);
+}
+/* 내가 방장이 됨 (방장이 넘겨줬거나, 방장이 끊겨서 이어받음) */
+function becomeHost(st) {
+  ROOM.role = 'host'; S.room.role = 'host';
+  S.room.hostState = JSON.parse(JSON.stringify({ ...st, hostId: S.room.me }));
+  ROOM.seen ||= {}; const now = Date.now(); S.room.hostState.players.forEach(p => ROOM.seen[p.id] ||= now);
+  save(); toast('이제 내가 방장이에요. 👑'); renderLink();
+}
+/* 누구나 퇴장시키기(방장 포함): 방장이면 바로, 참가자면 방장에게 요청. 방장이 응답 없으면 내가 방장을 이어받아 처리 */
+function roomKick(id) {
+  if (!ROOM) return;
+  if (ROOM.role === 'host') return hostKick(id);
+  roomPub('kick', { id, by: S.room.me });
+  const r = ROOM;
+  if (id === r.state?.hostId) setTimeout(() => {
+    if (ROOM !== r || ROOM.role === 'host' || ROOM.state?.hostId !== id) return;
+    takeOver(id);                                                            // 방장이 뻗어서 응답이 없음
+  }, 5000);
+}
+function takeOver(oldHost) {
+  const st = JSON.parse(JSON.stringify(ROOM.state));
+  st.players = st.players.filter(p => p.id !== oldHost); st.hostId = S.room.me;
+  becomeHost(st); hostPublish(); applyRoomState(S.room.hostState);
+}
+/* 살아있음 신호(15초마다): 끊긴 사람 표시 · 자동 퇴장 · 방장 끊기면 자동으로 이어받기 */
+const HB_MS = 15000;
+function roomHeartbeat() {
+  if (!ROOM) return;
+  const now = Date.now(), seen = ROOM.seen ||= {};
+  seen[S.room.me] = now;
+  roomPub('hb', { id: S.room.me });
+  if (ROOM.role === 'host') {
+    const st = S.room.hostState, ak = (+S.marble.autoKick || 0) * 60000; let changed = false;
+    st.players = st.players.filter(p => {
+      const last = seen[p.id] ||= now, off = now - last > HB_MS * 3;
+      if (p.id !== S.room.me && ak && now - last > ak) { changed = true; toast(`${p.name}님이 연결이 끊겨 자동 퇴장됐어요.`); return false; }
+      if (!!p.off !== off) { p.off = off; changed = true; }
+      return true;
+    });
+    if (changed) hostPublish();
+  } else if (ROOM.joined && ROOM.state && now - (ROOM.hostSeen || now) > 60000) {
+    // 방장이 1분 넘게 끊김 → 연결돼 있는 참가자 중 목록 순서상 첫 번째가 방장을 이어받음
+    const st = ROOM.state, alive = st.players.filter(p => p.id !== st.hostId && (p.id === S.room.me || now - (seen[p.id] || 0) < HB_MS * 3));
+    if (alive[0]?.id === S.room.me) { takeOver(st.hostId); toast('방장 연결이 끊겨서 내가 방장을 이어받았어요. 👑'); }
+  }
+}
+function hostResendCells() {
+  if (ROOM?.role !== 'host') return; const st = S.room.hostState; st.cells = [...MB().cells];
+  st.players.forEach(p => p.pos %= st.cells.length); hostPublish(); toast('칸 내용을 다시 보냈어요.');
+}
+/* 참가자 */
+async function roomJoin(code) { if (ROOM) return; S.room.role = 'guest'; S.room.code = code; save(); roomConnect(code, 'guest'); }
+async function guestJoin() {
+  roomPub('join', await myIdentity());
+  const r = ROOM; setTimeout(() => { if (ROOM === r && !r.joined) roomExit(r.state ? '방이 꽉 찼거나 방장이 응답하지 않아요.' : '방을 찾을 수 없어요. 코드를 확인해주세요.'); }, 8000);
+}
+/* 나가기 / 닫기 */
+function roomCleanup() {
+  clearInterval(ROOM?.hbTimer);
+  try { ROOM?.client?.end(true); } catch {}
+  ROOM = null; S.room.role = null; S.room.code = ''; S.room.hostState = null; save();
+  renderAll(); if (!busy) { renderBoard(); updateIdle(); }
+}
+function roomClose() {   // 방 닫기: 모두 나가게 됨
+  if (!ROOM) return;
+  roomPub('state', { closed: true }, true); const c = ROOM.client, base = ROOM.base;
+  setTimeout(() => { try { c.publish(base + '/state', '', { qos: 1, retain: true }); } catch {} }, 300); setTimeout(roomCleanup, 700);
+  toast('방을 닫았어요.');
+}
+function roomLeave() {   // 나가기: 방장이면 다른 사람에게 방장을 넘기고 나감
+  if (!ROOM) return;
+  if (ROOM.role === 'host') { hostHandOver(); toast('방장을 넘기고 나왔어요.'); }
+  else { roomPub('leave', { id: S.room.me }); setTimeout(roomCleanup, 300); toast('방에서 나왔어요.'); }
+}
+function roomExit(msg) { roomCleanup(); toast(msg); }
+
+/* ================= idle preview ================= */
+let idleT;
+const idleSoon = () => { clearTimeout(idleT); idleT = setTimeout(updateIdle, 200); };
+function updateIdle() {
+  if (busy) return;
+  const r = $('#rLayer'), m = $('#mLayer');
+  if (OVERLAY) { r.classList.remove('show'); renderBoard(); m.classList.toggle('show', !!S.marble.alwaysShow); return; }
+  $('#rAlert').innerHTML = '';
+  // 룰렛·마블 탭은 그 화면, 연동·프리셋 탭은 고른 미리보기(합방 중이면 마블)
+  if (curTab === 'roulette' || curTab === 'marble') pvView = curTab;
+  const view = curTab === 'roulette' || curTab === 'marble' ? curTab : pvView;
+  document.querySelectorAll('[data-act=pvView]').forEach(x => x.classList.toggle('primary', x.dataset.v === view));
+  if (view === 'roulette') {
+    const items = S.roulette.items.filter(i => String(i.name).trim());
+    $('#rBox').innerHTML = rwFrame(wheelHTML(WHEEL));
+    const draw = () => { const cv = $('#rBox canvas'); if (cv && items.length) drawWheel(cv, items, WHEEL); };
+    draw(); fontLoad(fam(S.roulette.labelFont)).then(draw);
+    m.classList.remove('show'); r.classList.add('show');
+  } else {
+    renderBoard(); r.classList.remove('show'); m.classList.add('show');
+  }
+}
+
+/* ================= WebSocket 연동 ================= */
+let ws = null, wsTimer = null;
+function wsStatus(t) { if (t !== undefined) wsStatus.t = t; const el = $('#wsState'); if (el) el.textContent = wsStatus.t || '미연결'; }
+function wsConnect() {
+  clearTimeout(wsTimer);
+  if (ws) { ws.onclose = null; ws.close(); ws = null; }
+  const url = (S.ws.url || '').trim(); if (!url) { wsStatus('미연결'); return; }
+  try { ws = new WebSocket(url); } catch { wsStatus('주소 오류'); return; }
+  wsStatus('연결 중…');
+  ws.onopen = () => wsStatus('연결됨 ✅');
+  ws.onclose = () => { wsStatus('끊김 – 3초 후 재시도'); wsTimer = setTimeout(wsConnect, 3000); };
+  ws.onmessage = e => {
+    try {
+      const data = JSON.parse(e.data);
+      (Array.isArray(data) ? data : [data]).forEach(x => donate({
+        nickname: x.nickname ?? x.nick ?? x.name ?? x.userName ?? '익명',
+        amount: +(x.amount ?? x.payAmount ?? x.price ?? 0),
+        message: x.message ?? x.msg ?? '',
+        player: x.player ?? x.playerNo,
+        channel: x.channel ?? x.channelId ?? x.streamer
+      }));
+    } catch (err) { console.warn('알 수 없는 메시지', e.data); }
+  };
+}
+
+/* ================= layout / boot ================= */
+/* 새 버전 자동 반영: 인터넷 주소로 열었을 때 1분마다 version.txt 확인 → 바뀌었으면
+   후원 연출이 없는 틈에 새로고침 (설정·합방은 저장돼 있어서 그대로 이어짐) */
+const APP_VERSION = '20261214-024423';
+function autoUpdate() {
+  if (!/^https?:$/.test(location.protocol) || APP_VERSION.startsWith('__')) return;
+  let pending = false;
+  const tryReload = () => {
+    const editing = !document.body.classList.contains('hidepanel') && document.activeElement?.matches?.('input,textarea,select');
+    if (!busy && !queue.length && !editing) location.reload(); else setTimeout(tryReload, 3000);
+  };
+  setInterval(async () => {
+    if (pending) return;
+    try {
+      const r = await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
+      const v = (await r.text()).trim();
+      if (v && v !== APP_VERSION) { pending = true; toast('새 버전이 나와서 곧 새로고침해요.'); setTimeout(tryReload, 2000); }
+    } catch {}
+  }, 60000);
+}
+/* 전체 화면 미리보기: 패널 없이 방송 화면(1920×1080) 그대로 */
+let idleBarT;
+function fullPreview(on) {
+  document.body.classList.toggle('fullprev', on);
+  document.body.classList.remove('idle');
+  if (on) { document.documentElement.requestFullscreen?.().catch(() => {}); wakeBar(); }
+  else { if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}); delete document.body.dataset.bg; }
+  setTimeout(fit, 60); fit(); if (!busy) updateIdle();
+}
+function fullView(v) {
+  if (v === 'result') { previewResult(curTab === 'roulette' ? 'roulette' : 'marble', true); return; }
+  document.querySelector(`.tabs [data-tab=${v}]`)?.click();
+}
+function wakeBar() {
+  document.body.classList.remove('idle'); clearTimeout(idleBarT);
+  idleBarT = setTimeout(() => document.body.classList.contains('fullprev') && document.body.classList.add('idle'), 2500);
+}
+addEventListener('mousemove', () => document.body.classList.contains('fullprev') && wakeBar());
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && document.body.classList.contains('fullprev')) fullPreview(false); else fit(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && document.body.classList.contains('fullprev')) fullPreview(false); });
+function fit() {
+  const w = $('#wrap'), pad = OVERLAY || document.body.classList.contains('fullprev') ? 0 : 40;
+  const s = Math.min((w.clientWidth - pad) / 1920, (w.clientHeight - pad) / 1080);
+  const z = $('#sizer'); z.style.width = 1920 * s + 'px'; z.style.height = 1080 * s + 'px';
+  $('#stage').style.transform = `scale(${s})`;
+}
+addEventListener('resize', fit);
+addEventListener('keydown', e => { if (e.key === 'F2') { e.preventDefault(); document.body.classList.toggle('hidepanel'); fit(); } });
+addEventListener('storage', async e => {
+  if (e.key !== KEY || busy) return;
+  const prevUrl = S.ws.url, room = S.room; S = load(); S.room = room; await loadBlobs(); renderAll(); updateIdle();
+  if (S.ws.url !== prevUrl) wsConnect();
+});
+if (OVERLAY) document.body.classList.add('overlay', 'hidepanel');
+(async () => {
+  await loadBlobs(); renderAll(); fit(); updateIdle(); wsConnect();
+  if (S.marble.cam.on) camStart();   // 버추얼 말 켜져 있었으면 다시 연결
+  autoUpdate();
+  if (S.room.role && S.room.code) roomConnect(S.room.code, S.room.role);   // 새로고침해도 합방 유지
+  document.fonts?.ready.then(() => { if (!busy) updateIdle(); });
+})();
+</script>
+</body>
+</html>
