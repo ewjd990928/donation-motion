@@ -122,7 +122,10 @@ pre.code{background:#1e2230;color:#d6e2ff;border-radius:8px;padding:8px 10px;fon
 body.overlay,body.overlay #wrap{background:transparent}
 body.overlay #sizer{outline:0}
 body.overlay #hint{display:none}
-body.overlay #panel{position:fixed;left:0;top:0;z-index:50;box-shadow:0 0 30px rgba(0,0,0,.4)}
+body.overlay #panel{position:fixed;left:0;top:0;z-index:50;box-shadow:0 0 30px rgba(0,0,0,.4);
+  /* OBS 상호작용 창은 1920×1080을 작게 줄여 보여주므로 패널을 크게 확대 */
+  transform:scale(var(--ps,2));transform-origin:0 0;height:calc(100% / var(--ps,2))}
+.pszoom{display:none}body.overlay .pszoom{display:inline-flex;gap:3px;margin-right:6px}
 body.hidepanel #panel{display:none}
 /* 전체 화면 미리보기 */
 #fullbar{display:none;position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:200;background:rgba(255,255,255,.96);border-radius:12px;padding:8px 12px;gap:6px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.45);font-size:13px;white-space:nowrap;transition:opacity .4s}
@@ -359,7 +362,7 @@ i.dz svg{width:100%;height:auto}
 </head>
 <body>
 <aside id="panel">
-  <header><b>🎛️ 후원 모션 스튜디오</b><span title="F2 · Ctrl+Shift+S · 왼쪽 위 구석 더블클릭">패널 닫기 <button class="btn sm" data-act="panelClose">✕</button></span></header>
+  <header><b>🎛️ 후원 모션 스튜디오</b><span title="F2 · Ctrl+Shift+S · 화면 더블클릭"><span class="pszoom">크기 <button class="btn sm" data-act="psDown">−</button><button class="btn sm" data-act="psUp">+</button></span>패널 닫기 <button class="btn sm" data-act="panelClose">✕</button></span></header>
   <nav class="tabs">
     <button data-tab="roulette" class="on">🎡 룰렛</button>
     <button data-tab="marble">🎲 주류마블</button>
@@ -1164,6 +1167,7 @@ document.addEventListener('click', e => {
     case 'copy': copyText($('#ovUrl').value, b); break;
     case 'wsConnect': wsConnect(); break;
     case 'panelClose': togglePanel(); break;
+    case 'psUp': case 'psDown': setPanelScale(panelScale() + (b.dataset.act === 'psUp' ? 0.25 : -0.25)); break;
     case 'czLogin': czLogin(false); break;
     case 'czOwner': czLogin(true); break;
     case 'czLogout': if (confirm('치지직 로그아웃할까요? 다시 로그인하기 전까지 사용할 수 없어요.')) { localStorage.removeItem(TKEY); CZ.ok = false; CZ.me = null; CZ.reason = 'login'; czConnect(); czGate(); renderLink(); } break;
@@ -1962,7 +1966,7 @@ async function czBoot() {
 /* ================= layout / boot ================= */
 /* 새 버전 자동 반영: 인터넷 주소로 열었을 때 1분마다 version.txt 확인 → 바뀌었으면
    후원 연출이 없는 틈에 새로고침 (설정·합방은 저장돼 있어서 그대로 이어짐) */
-const APP_VERSION = '20261214-050509';
+const APP_VERSION = '20261214-051939';
 function autoUpdate() {
   if (!/^https?:$/.test(location.protocol) || APP_VERSION.startsWith('__')) return;
   let pending = false;
@@ -2006,6 +2010,13 @@ function fit() {
   $('#stage').style.transform = `scale(${s})`;
 }
 addEventListener('resize', fit);
+/* OBS에서 패널 크기 (이 컴퓨터에 저장) */
+const panelScale = () => +localStorage.getItem('donation-motion-panel-scale') || 2;
+function setPanelScale(v) {
+  v = Math.max(1, Math.min(3.5, v)); localStorage.setItem('donation-motion-panel-scale', v);
+  document.documentElement.style.setProperty('--ps', v);
+}
+setPanelScale(panelScale());
 function togglePanel() { document.body.classList.toggle('hidepanel'); fit(); }
 addEventListener('keydown', e => {
   // F2 또는 Ctrl+Shift+S (F2를 다른 프로그램 단축키로 쓰는 경우)
