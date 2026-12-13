@@ -427,6 +427,10 @@ ol.steps{margin:8px 0;padding-left:20px;font-size:12.5px;line-height:1.75}
 .ppage .codebox span{word-break:break-all}
 #panel header .guidebtn{margin-left:8px;text-decoration:none}
 .czcard a.btn{text-decoration:none}
+/* 주류마블 맨 위 혼자/합방 스위치 */
+#panel .modebar{display:flex;gap:4px;padding:4px;margin-bottom:10px;border-radius:14px;background:#ece7fb}
+#panel .modebar button{flex:1;border:0;background:transparent;border-radius:10px;padding:11px 8px;font:inherit;font-size:14.5px;font-weight:800;color:#7a6fa0;cursor:pointer;transition:.15s}
+#panel .modebar button.on{background:#fff;color:#5b3cc4;box-shadow:0 2px 8px rgba(91,60,196,.18)}
 .czpass{margin:6px 0 4px;padding:12px;border-radius:12px;background:#f6f2ff;border:1px solid #e2d8ff;text-align:left}
 .czpass-t{font-weight:800;font-size:13.5px;margin-bottom:8px;color:#5b3cc4}
 /* 이용권 관리 페이지 (?pass) */
@@ -651,7 +655,7 @@ const DEF = () => ({
   marble: {
     enabled: true, min: 10000, max: 10000, mode: 'solo', theme: 'princess', dice: 1,
     stepMs: 380, glowSec: 2, resultSec: 3, alwaysShow: false, msgPick: false, tokenScale: 1,
-    showList: true, autoKick: 3,
+    showList: true, autoKick: 3, roomMode: false,
     cam: { on: false, deviceId: '', player: 1, keyOn: true, key: '#00b140', sim: 0.35, smooth: 0.12, spill: true, zoom: 1, ox: 0, oy: 0, size: 1.8 },
     boardFont: 'pretendard', boardScale: 1, cellW: 190, cellH: 190, margin: 12,
     resultTheme: 'auto', resultFont: 'bmjua', resultSize: 40, resultX: 50, resultY: 50,
@@ -800,9 +804,12 @@ async function previewResult(sec, fresh = false) {
 
 /* ================= 주류마블 데이터 (합방 중이면 방 데이터) ================= */
 const MB = () => S.marble[S.marble.mode === 'party' ? 'party' : 'solo'];
-const roomOn = () => !!(ROOM && ROOM.state);
-const boardCells = () => roomOn() ? ROOM.state.cells : MB().cells;
-const activePlayers = () => roomOn() ? ROOM.state.players : S.marble.mode === 'party' ? S.marble.party.players.slice(0, S.marble.party.count) : S.marble.solo.players.slice(0, 1);
+/* 합방 판 상태: OBS(또는 리모컨 없이 쓰는 화면)는 직접 가진 방, 크롬 리모컨은 OBS가 보내준 방을 그대로 그림 */
+const roomSt = () => (ROOM && ROOM.state) || (!OVERLAY && !ROOM && typeof rcOnline === 'function' && rcOnline() && RC.st?.room?.state) || null;
+const roomMeId = () => ROOM ? S.room.me : RC.st?.room?.me || RC.st?.me;
+const roomOn = () => !!roomSt();
+const boardCells = () => roomOn() ? (roomSt().cells?.length ? roomSt().cells : MB().cells) : MB().cells;
+const activePlayers = () => roomOn() ? roomSt().players :S.marble.mode === 'party' ? S.marble.party.players.slice(0, S.marble.party.count) : S.marble.solo.players.slice(0, 1);
 const posName = p => p === 0 ? '출발' : p + '번 칸';
 const avHTML = (p, i, noCam = false) => !noCam && camFor(p, i)
   ? `<div class="av cam" style="--pc:${PCOL[i % 8]}"><canvas class="camv" width="200" height="200"></canvas></div>`
@@ -810,7 +817,7 @@ const avHTML = (p, i, noCam = false) => !noCam && camFor(p, i)
 /* 이 말을 가상카메라 버추얼로 보여줄지 */
 function camFor(p, i) {
   const c = S.marble.cam; if (!c.on || !CAM.stream) return false;
-  if (roomOn()) return p.id === S.room.me;
+  if (roomOn()) return p.id === roomMeId();
   return S.marble.mode === 'party' ? i === (+c.player || 1) - 1 : i === 0;
 }
 /* 화면 참가자 목록 */
@@ -975,16 +982,21 @@ function refreshSum() {
 
 function renderMarble() {
   const M = S.marble, md = M.mode === 'party' ? 'party' : 'solo', B = M[md], RV = roomView(), room = !!RV, pl = activePlayers();
-  const modeSeg = room ? `<div class="amt">🎲 합방 중 · 코드 <b>${esc(RV.code)}</b> (참가자·퇴장은 연동·합방 탭)</div>`
+  const collab = room || !!M.roomMode;   // 맨 위 스위치: 혼자 방송 / 합방
+  const modeBar = `<div class="modebar"><button data-act="roomModeSet" data-v="0" class="${collab ? '' : 'on'}">🍶 혼자 방송</button><button data-act="roomModeSet" data-v="1" class="${collab ? 'on' : ''}">🤝 합방</button></div>`;
+  const modeSeg = collab ? `<div class="amt">${room ? `🤝 합방 중 · 코드 <b>${esc(RV.code)}</b> · ${(RV.state?.players || []).length}명` : '🤝 합방 모드 · 아래에서 방을 만들거나 참가하세요'}</div>`
     : `<div class="seg" style="margin-top:8px"><button data-act="mode" data-v="solo" class="${md === 'solo' ? 'on' : ''}">🍶 혼자 마시기</button>
         <button data-act="mode" data-v="party" class="${md === 'party' ? 'on' : ''}">🎉 파티 (여러 말)</button></div>`;
-  const playersHTML = room
-    ? card('m-players', '🐴 말', (() => { const p = M.solo.players[0]; return `<div class="prow">
+  const myName = myHorseName(), auto = S.room.nameAuto !== false && !!CZ.me?.name;
+  const playersHTML = collab
+    ? card('m-players', '🐴 내 말', (() => { const p = M.solo.players[0]; return `<div class="prow">
           <div class="pav" style="--pc:${PCOL[0]}">${p.img ? `<img src="${esc(p.img)}">` : '나'}</div>
-          <span class="grow"><b>내 말</b> <span class="sub">합방에서 내 말로 보여요 (이름은 연동·합방 탭)</span></span>
+          <input class="pname grow" data-k="room.name" value="${esc(myName)}" placeholder="합방에서 보일 내 말 이름" maxlength="12">
           <label class="btn" title="JPG·PNG, 1:1로 자동 자르기">이미지<input type="file" hidden accept="image/png,image/jpeg" data-pimg="0" data-solo="1"></label>
           ${p.img ? `<button class="ic" data-act="pimgDel" data-i="0" data-solo="1" title="이미지 삭제">×</button>` : ''}</div>
-        ${rowRange('marble.tokenScale', '말 크기', 0.6, 2, 0.1, M.tokenScale, '배')}`; })(), '합방 중')
+        <div class="sub" style="margin:4px 0 8px">${auto ? '🔗 치지직 채널 이름을 자동으로 써요. 직접 고치면 그 이름으로 바뀌어요.'
+          : CZ.me?.name ? `직접 정한 이름이에요. <button class="btn sm" data-act="nameAuto">치지직 이름(${esc(CZ.me.name)})으로</button>` : ''} 이름·이미지를 바꾸면 합방 중인 모든 화면에 바로 바뀌어요.</div>
+        ${rowRange('marble.tokenScale', '말 크기', 0.6, 2, 0.1, M.tokenScale, '배')}`; })(), esc(myName) || '내 말')
     : card('m-players', '🐴 말', `
         ${md === 'party' ? `<div class="row"><span class="lbl">말 수</span><select data-change="pcount">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${n === M.party.count ? 'selected' : ''}>${n}명</option>`).join('')}</select><span class="sub">모드마다 말·칸 내용이 따로 저장돼요</span></div>` : ''}
         ${pl.map((p, i) => `<div class="prow">
@@ -1001,9 +1013,11 @@ function renderMarble() {
           <label class="chk" style="margin-top:6px;font-size:12.5px"><input type="checkbox" data-k="marble.msgPick" ${M.msgPick ? 'checked' : ''}> 후원 메시지에 "3번"이나 말 이름이 있으면 그 말 이동</label>` : ''}`,
       pl.map(p => esc(p.name || '')).filter(Boolean).join(' · ') || `${pl.length}마리`);
   $('#tab-marble').innerHTML = `
+    ${modeBar}
     ${heroCard('marble', '🎲', '주류마블', modeSeg)}
-    ${logGroup('marble')}
+    ${collab ? roomSection() : ''}
     ${playersHTML}
+    ${logGroup('marble')}
     ${camBlock()}
     ${card('m-cells', '🗺 칸 내용', `
       <div class="sub" style="margin:8px 0">${md === 'party' ? '파티' : '혼자 마시기'} 모드 칸 · 출발 칸부터 화살표 방향으로 진행</div>
@@ -1013,6 +1027,7 @@ function renderMarble() {
       <details><summary>줄바꿈으로 한 번에 입력</summary><textarea id="bulk" rows="8">${esc(B.cells.join('\n'))}</textarea>
         <button class="btn primary" data-act="bulk">적용</button></details>`, `${B.cells.length}칸`)}
     ${card('m-board', '🎨 판 꾸미기', `
+      ${collab ? '<div class="note" style="margin-top:8px">🤝 합방 중에도 테마·글씨체·글씨 크기·칸 크기는 <b>각자 자기 화면에만</b>적용돼요. 칸 내용과 말 위치만 같이 맞춰져요.</div>' : ''}
       <div class="gh" style="margin-top:10px">판 테마 <small>☆ 눌러 즐겨찾기 → 맨 앞으로</small></div>${themeGrid('board', THEMES, M.theme, 'theme')}
       ${fontPicker('marble.boardFont', '판 글씨체')}
       ${rowRange('marble.boardScale', '판 글씨 크기', 0.7, 1.6, 0.05, M.boardScale, '배')}
@@ -1091,8 +1106,7 @@ function removePartyPlayer(i) {
 function roomSection() {
   const r = S.room, myName = r.name || S.marble.solo.players[0].name, RV = roomView(), me = rcOnline() ? RC.st.me : S.room.me;
   if (!RV) return `<div class="group"><div class="gh">🎲 1회용 합방 (주류마블)</div>${rcOnline() ? '<div class="sub" style="margin-bottom:6px">📡 방 만들기·참가는 <b>OBS 화면에서</b> 진행돼요.</div>' : ''}
-      <div class="row" style="border:0;padding-top:0"><span class="lbl">내 말 이름</span><input class="grow" data-k="room.name" value="${esc(myName)}" placeholder="말 이름"></div>
-      <div class="sub">말 이미지는 주류마블 '혼자 마시기' 1번 말 이미지를 써요.</div>
+      <div class="sub">내 말 이름·이미지는 아래 <b>🐴 내 말</b>에서 정해요.</div>
       <div class="row" style="border:0"><button class="btn primary" data-act="roomCreate">방 만들기</button><span class="sub">코드를 받아 참가자에게 알려주세요</span></div>
       <div class="copyrow"><input id="roomCode" placeholder="참가 코드 6자리" maxlength="6" style="text-transform:uppercase;letter-spacing:3px;font-size:15px"><button class="btn primary" data-act="roomJoin">참가하기</button></div>
       <details><summary>중계 서버 설정</summary><div class="copyrow" style="margin-top:6px"><input data-k="room.broker" value="${esc(r.broker)}"></div>
@@ -1119,7 +1133,8 @@ function renderLink() {
         <div class="sub" style="margin-top:4px">📡 이 주소를 OBS에 넣으면 <b>이 크롬 창이 OBS 리모컨</b>이 돼요. 여기서 바꾼 설정·올린 파일이 OBS에 바로 반영되고, 테스트·합방 버튼도 OBS에서 실행돼요. (OBS 상호작용 창 필요 없음)<br>상태: <b>${rcOnline() ? '✅ OBS 연결됨' : '⏳ OBS 대기 중 – OBS 브라우저 소스 주소를 이걸로 바꿔 주세요'}</b></div>` : GATE ? '<div class="sub" style="margin-top:4px">치지직 로그인 후 복사하면 OBS에서 따로 로그인할 필요가 없어요.</div>' : ''}
       <details><summary>OBS 넣는 방법</summary><div class="sub" style="margin-top:4px">브라우저 소스 → URL에 붙여넣기, 너비 1920 · 높이 1080. 배경은 투명.<br>치지직 로그인 후 복사한 주소면 <b>이 크롬 창에서 설정·테스트</b>하면 OBS에 바로 반영돼요. (OBS 안에서 직접 열고 싶으면 소스 우클릭 → 상호작용 → 화면 더블클릭)</div></details></div>
     ${czSection()}
-    ${roomSection()}
+    <div class="group"><div class="gh">🤝 합방</div><div class="sub" style="margin-bottom:8px">합방(방 만들기·참가·퇴장)은 <b>🎲 주류마블 탭 맨 위 "🤝 합방"</b> 스위치에서 해요.${roomView() ? ` 지금 합방 중 · 코드 <b>${esc(roomView().code)}</b>` : ''}</div>
+      <button class="btn primary" data-act="goRoom">주류마블 합방 열기</button></div>
     <div class="group"><div class="gh">다른 후원 API 연결 <small>상태: <span id="wsState">-</span></small></div>
       <div class="copyrow"><input data-k="ws.url" value="${esc(S.ws.url)}" placeholder="ws://localhost:8080"><button class="btn primary" data-act="wsConnect">연결</button></div>
       <details><summary>보내는 데이터 형식</summary>
@@ -1187,7 +1202,9 @@ panel.addEventListener('input', e => {
   const k = el.dataset.k; if (!k) return;
   const v = el.type === 'checkbox' ? el.checked
     : (el.type === 'number' || el.type === 'range' || 'num' in el.dataset) ? (parseFloat(el.value) || 0) : el.value;
+  if (k === 'room.name') S.room.nameAuto = !String(v).trim();   // 직접 고치면 자동 이름 끔 (비우면 다시 치지직 이름)
   setPath(S, k, v); save();
+  if (k === 'room.name' && ROOM) { clearTimeout(roomRefreshMe.t); roomRefreshMe.t = setTimeout(roomRefreshMe, 600); }   // 합방 중 이름 바꾸면 방에 바로 반영
   const o = panel.querySelector(`output[data-o="${k}"]`); if (o) o.textContent = v + o.dataset.unit;
   if (k.startsWith('roulette.items') || k === 'roulette.title' || k === 'roulette.footer') { refreshSum(); idleSoon(); }
   if (k.includes('.players.')) refreshTestPlayers();
@@ -1280,6 +1297,17 @@ document.addEventListener('click', async e => {
     case 'fullClose': fullPreview(false); break;
     case 'fullBg': { const bs = ['chk', 'black', 'white', 'green']; const i2 = (bs.indexOf(document.body.dataset.bg || 'chk') + 1) % bs.length; document.body.dataset.bg = bs[i2]; break; }
     case 'fullView': fullView(b.dataset.v); break;
+    case 'roomModeSet': {
+      const on = b.dataset.v === '1', RV = roomView();
+      if (!on && RV) {
+        if (!confirm(RV.role === 'host' ? '합방을 끝내고 혼자 방송으로 바꿀까요?\n(방장이라 방이 닫히고 참가자도 모두 나가요)' : '합방에서 나가고 혼자 방송으로 바꿀까요?')) return;
+        rcOr(RV.role === 'host' ? 'roomClose' : 'roomLeave');
+      }
+      M.roomMode = on; save(); renderMarble(); refreshTestPlayers(); if (!busy) { renderBoard(); updateIdle(); }
+      break;
+    }
+    case 'nameAuto': S.room.nameAuto = true; S.room.name = ''; save(); renderMarble(); if (ROOM) roomRefreshMe(); break;
+    case 'goRoom': M.roomMode = true; save(); document.querySelector('[data-tab=marble]')?.click(); renderMarble(); break;
     case 'mode': if (busy) return; M.mode = b.dataset.v; save(); renderMarble(); renderBoard(); updateIdle(); break;
     case 'pimgDel': (b.dataset.solo ? S.marble.solo : MB()).players[i].img = ''; save(); renderMarble(); if (!busy) renderBoard(); if (b.dataset.solo) roomRefreshMe(); break;
     case 'resetPos': if (busy) return; MB().players.forEach(p => p.pos = 0); S.marble.posAt = Date.now(); save(); refreshPosLabels(); renderBoard(); break;
@@ -1778,7 +1806,13 @@ const roomPub = (sub, obj, retain = false) => ROOM?.client?.publish(ROOM.base + 
 async function myIdentity() {
   const p = S.marble.solo.players[0];
   let img = ''; if (p.img) { try { img = await squareImage(p.img, 72, 'image/jpeg'); } catch {} }
-  return { id: S.room.me, name: (S.room.name || p.name || '참가자').slice(0, 12), img, tk: localStorage.getItem(TKEY) || '' };
+  return { id: S.room.me, name: myHorseName().slice(0, 12), img, tk: localStorage.getItem(TKEY) || '' };
+}
+/* 합방 내 말 이름: 기본은 치지직 로그인한 채널 이름 (직접 바꾸면 그 이름) */
+function myHorseName() {
+  const cz = CZ.me?.name || (localStorage.getItem(TKEY) && tkDecode(localStorage.getItem(TKEY))?.name) || '';
+  if (S.room.nameAuto !== false && cz) return cz;
+  return S.room.name || cz || S.marble.solo.players[0].name || '참가자';
 }
 /* 합방 중에 내 말 이름·이미지를 바꾸면 방에 바로 다시 알림 (방장은 직접 반영, 참가자는 join 재전송 → 방장이 갱신) */
 async function roomRefreshMe() {
@@ -1843,6 +1877,7 @@ function roomOnMessage(sub, txt) {
 }
 function applyRoomState(st) {
   const first = !ROOM.state; ROOM.state = st;
+  if (first && !S.marble.roomMode) { S.marble.roomMode = true; save(); }
   renderMarble(); if (curTab === 'link') renderLink();
   if (!busy) { renderBoard(); updateIdle(); }
   if (first) toast(`합방 ${ROOM.code} ${ROOM.role === 'host' ? '방을 만들었어요' : '방에 들어왔어요'}.`);
@@ -2046,7 +2081,10 @@ async function czCheck() {
   if (!GATE) return;
   const t = localStorage.getItem(TKEY), r = await czVerify(t);
   CZ.checked = true;
-  if (r.ok) { CZ.ok = true; CZ.me = r; CZ.reason = ''; CZ.msg = ''; localStorage.setItem(TKEY, r.ticket); }
+  if (r.ok) {
+    const was = CZ.me?.name; CZ.ok = true; CZ.me = r; CZ.reason = ''; CZ.msg = ''; localStorage.setItem(TKEY, r.ticket);
+    if (was !== r.name) { if (ROOM) roomRefreshMe(); if ($('#tab-marble')) renderMarble(); }   // 치지직 이름이 바뀌면 합방 말 이름도
+  }
   else if (r.reason === 'net') {   // 서버 연결이 잠깐 안 될 때: 아직 기한이 남은 사용권이면 그대로 사용
     const p = t && tkDecode(t);
     CZ.ok = !!(p && p.exp > Date.now()); CZ.reason = CZ.ok ? '' : 'net';
@@ -2352,7 +2390,7 @@ function rcSettingsSoon() { if (OVERLAY || RC.applying || !RC.client) return; cl
 function rcSettingsNow() {
   if (OVERLAY || !RC.client) return;
   const s = JSON.parse(JSON.stringify(S)); delete s.room; delete s.chzzk; delete s.ws;
-  const p = { t: Date.now(), s, roomName: S.room.name || '' }, n = JSON.stringify(p).length;
+  const p = { t: Date.now(), s, roomName: S.room.name || '', roomNameAuto: S.room.nameAuto !== false }, n = JSON.stringify(p).length;
   if (n > 900000) { if (!rcSettingsNow.warned) { rcSettingsNow.warned = 1; toast('설정이 너무 커서 OBS로 못 보냈어요. 말 이미지를 줄여 주세요.'); } return; }
   rcPub('set', p, true);
 }
@@ -2391,19 +2429,32 @@ function rcGotStatus(m) {
   const prevRoom = JSON.stringify(RC.st?.room || null);
   RC.ds[m.id] = m;
   const p = rcPrimary(); RC.st = p;
-  if (!p || p.id !== m.id) { rcTick(); if (prevRoom !== JSON.stringify(RC.st?.room || null) && curTab === 'link') renderLink(); return; }
+  if (!p || p.id !== m.id) { rcTick(); if (prevRoom !== JSON.stringify(RC.st?.room || null)) rcRoomChanged(prevRoom); return; }
   const M = S.marble;
   if ((+m.posAt || 0) > (+M.posAt || 0) && m.pos) {   // OBS에서 말이 움직였으면 여기도 같은 위치로
     for (const k of ['solo', 'party']) (m.pos[k] || []).forEach((v, i) => { if (M[k].players[i]) M[k].players[i].pos = v; });
     M.posAt = m.posAt; RC.applying = true; save(); RC.applying = false;
     refreshPosLabels(); if (!busy) renderBoard();
   }
-  if (prevRoom !== JSON.stringify(m.room || null) && curTab === 'link') renderLink();
+  if (prevRoom !== JSON.stringify(m.room || null)) rcRoomChanged(prevRoom);
   const cam = m.cam || {}, c = S.marble.cam;
   if ((+cam.keyAt || 0) > (+c.keyAt || 0)) { c.key = cam.key; c.keyOn = true; c.keyAt = cam.keyAt; save(); }   // OBS가 자동으로 맞춘 배경색
   const camSig = JSON.stringify([cam.ok, cam.err, cam.label, (cam.devices || []).length, cam.key]);
   if (camSig !== RC.camSig) { RC.camSig = camSig; if (curTab === 'marble') renderMarble(); }
   rcTick();
+}
+/* OBS의 합방 상태가 바뀌면 크롬 미리보기 판·말·설정창도 같이 바꿈 */
+function rcRoomChanged(prev) {
+  if (OVERLAY || ROOM) return;
+  const r = RC.st?.room, was = prev && prev !== 'null';
+  if (r && !was) S.marble.roomMode = true;   // OBS에서 방이 생기면 합방 스위치도 켜짐
+  if (curTab === 'link') renderLink();
+  // 말 위치만 바뀐 거면 글자만 갱신 (입력 중인 칸이 지워지지 않게)
+  const sig = x => JSON.stringify(x && { c: x.code, r: x.role, s: x.status, p: (x.state?.players || []).map(p => [p.id, p.name, p.img, p.off]) });
+  let pv = null; try { pv = JSON.parse(prev || 'null'); } catch {}
+  if (sig(pv) !== sig(r) || !document.activeElement?.closest?.('#tab-marble')) renderMarble(); else refreshPosLabels();
+  refreshTestPlayers();
+  if (!busy) { renderBoard(); updateIdle(); }
 }
 function rcGotLog(e) {
   if (!e?.t || LOG.some(x => x.t === e.t && x.nick === e.nick && x.result === e.result)) return;
@@ -2460,10 +2511,10 @@ async function rcApply(m) {
   if (inc.marble?.cam && (+inc.marble.cam.keyAt || 0) < (+M0.cam.keyAt || 0)) {   // 방금 자동으로 맞춘 배경색 유지
     Object.assign(inc.marble.cam, { key: M0.cam.key, keyOn: M0.cam.keyOn, keyAt: M0.cam.keyAt });
   }
-  const meBefore = JSON.stringify([S.marble.solo.players[0]?.img, S.marble.solo.players[0]?.name, S.room.name]);
+  const meBefore = JSON.stringify([S.marble.solo.players[0]?.img, myHorseName()]);
   const raw = { ...JSON.parse(JSON.stringify(S)), ...inc };
-  raw.room = { ...S.room, name: m.roomName ?? S.room.name };
-  setTimeout(() => { if (JSON.stringify([S.marble.solo.players[0]?.img, S.marble.solo.players[0]?.name, S.room.name]) !== meBefore) roomRefreshMe(); }, 0);
+  raw.room = { ...S.room, name: m.roomName ?? S.room.name, nameAuto: m.roomNameAuto ?? S.room.nameAuto };
+  setTimeout(() => { if (JSON.stringify([S.marble.solo.players[0]?.img, myHorseName()]) !== meBefore) roomRefreshMe(); }, 0);
   S = load(raw); S.marble.cam.deviceId = camDev || S.marble.cam.deviceId;
   save();
   await rcFetchFiles(); await loadBlobs();
@@ -2493,14 +2544,14 @@ function rcStatus() {
     cam: { ok: !!CAM.stream, err: CAM.err || '', label: CAM.devices.find(d => d.deviceId === M.cam.deviceId)?.label || '', devices: CAM.devices.map(d => ({ id: d.deviceId, label: d.label })), key: M.cam.key, keyAt: M.cam.keyAt || 0 },
     t: Date.now(), me: S.room.me, busy, posAt: +M.posAt || 0,
     pos: { solo: M.solo.players.map(p => p.pos), party: M.party.players.map(p => p.pos) },
-    room: ROOM ? { code: ROOM.code, role: ROOM.role, status: ROOM.status, state: ROOM.state && { hostId: ROOM.state.hostId, players: ROOM.state.players.map(p => ({ id: p.id, name: p.name, img: p.img, pos: p.pos, off: p.off })) } } : null
+    room: ROOM ? { code: ROOM.code, role: ROOM.role, status: ROOM.status, me: S.room.me, state: ROOM.state && { hostId: ROOM.state.hostId, cells: ROOM.state.cells, players: ROOM.state.players.map(p => ({ id: p.id, name: p.name, img: p.img, pos: p.pos, off: p.off })) } } : null
   }, true);
 }
 
 /* ================= layout / boot ================= */
 /* 새 버전 자동 반영: 인터넷 주소로 열었을 때 1분마다 version.txt 확인 → 바뀌었으면
    후원 연출이 없는 틈에 새로고침 (설정·합방은 저장돼 있어서 그대로 이어짐) */
-const APP_VERSION = '20261214-065130';
+const APP_VERSION = '20261214-070455';
 function autoUpdate() {
   if (!/^https?:$/.test(location.protocol) || APP_VERSION.startsWith('__')) return;
   let pending = false;
