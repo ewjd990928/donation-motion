@@ -44,6 +44,7 @@ input[type=range]{accent-color:var(--blue)}
 .gh{font-weight:700;font-size:13px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .gh small{font-weight:400;color:var(--sub)}
 .btn.sm{padding:3px 8px;font-size:11px}
+body.overlay.hidepanel #czLock{display:none}  /* 방송 화면에는 잠금 창을 띄우지 않음 (F2로 패널 열면 보임) */
 #czLock{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(20,18,40,.72);backdrop-filter:blur(6px)}
 .czcard{width:min(420px,90vw);background:#fff;border-radius:18px;padding:28px 26px;text-align:center;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.35);font-family:inherit}
 .czcard .czic{font-size:40px}.czcard h2{margin:0;font-size:20px}.czcard p{margin:0 0 6px;color:#555;font-size:14px;line-height:1.5;word-break:keep-all}
@@ -985,10 +986,12 @@ function roomSection() {
     ${host ? '<div class="sub">방장 화면이 꺼지거나 1분 넘게 끊기면 연결된 다른 참가자가 자동으로 방장을 이어받아요.</div>' : '<div class="sub">방장 화면이 1분 넘게 끊기면 연결된 참가자 중 한 명이 자동으로 방장을 이어받아요.</div>'}</div>`;
 }
 function renderLink() {
-  const ov = location.href.split(/[?#]/)[0] + '?overlay';
+  const tk = GATE && CZ.ok && localStorage.getItem(TKEY);
+  const ov = location.href.split(/[?#]/)[0] + '?overlay' + (tk ? '#ticket=' + tk : '');
   $('#tab-link').innerHTML = `${pvBar()}
     <div class="group"><div class="gh">OBS 오버레이 주소 <small>1920×1080</small></div>
       <div class="copyrow"><input id="ovUrl" readonly value="${esc(ov)}"><button class="btn primary" data-act="copy">복사</button></div>
+      ${tk ? '<div class="sub" style="margin-top:4px">🔑 내 로그인이 들어있는 주소라 OBS에서 따로 로그인할 필요 없어요. <b>다른 사람에게 공유하지 마세요.</b></div>' : GATE ? '<div class="sub" style="margin-top:4px">치지직 로그인 후 복사하면 OBS에서 따로 로그인할 필요가 없어요.</div>' : ''}
       <details><summary>OBS 넣는 방법</summary><div class="sub" style="margin-top:4px">브라우저 소스 → URL에 붙여넣기, 너비 1920 · 높이 1080. 배경은 투명.<br>OBS는 저장 공간이 따로라서 소스 우클릭 → <b>상호작용</b> → <b>F2</b>로 설정하세요.</div></details></div>
     ${czSection()}
     ${roomSection()}
@@ -1845,7 +1848,10 @@ function tkDecode(t) {
 function czReadHash() {
   if (!location.hash) return;
   const h = new URLSearchParams(location.hash.slice(1)), tk = h.get('ticket'), er = h.get('error');
-  if (tk) localStorage.setItem(TKEY, tk);
+  if (tk) {   // OBS 주소에 들어있는 사용권은 저장된 것보다 새것일 때만 사용
+    const cur = localStorage.getItem(TKEY), a = tkDecode(tk), b = cur && tkDecode(cur);
+    if (!b || (a && a.exp > b.exp)) localStorage.setItem(TKEY, tk);
+  }
   if (er) CZ.msg = er;
   if (tk || er) history.replaceState(null, '', location.pathname + location.search);
 }
@@ -1952,7 +1958,7 @@ async function czBoot() {
 /* ================= layout / boot ================= */
 /* 새 버전 자동 반영: 인터넷 주소로 열었을 때 1분마다 version.txt 확인 → 바뀌었으면
    후원 연출이 없는 틈에 새로고침 (설정·합방은 저장돼 있어서 그대로 이어짐) */
-const APP_VERSION = '20261214-041046';
+const APP_VERSION = '20261214-043951';
 function autoUpdate() {
   if (!/^https?:$/.test(location.protocol) || APP_VERSION.startsWith('__')) return;
   let pending = false;
