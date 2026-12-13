@@ -415,30 +415,42 @@ i.dz svg{width:100%;height:auto}
 ol.steps{margin:8px 0;padding-left:20px;font-size:12.5px;line-height:1.75}
 .redeem{display:flex;gap:6px}.redeem input{flex:1;font-size:16px;letter-spacing:2px;text-transform:uppercase;text-align:center;padding:10px}
 #czCodeMsg,.codemsg{min-height:16px;margin-top:4px}#czCodeMsg.err,.codemsg.err{color:#d6336c}
+/* 사용법 페이지 (?guide) */
+.ppage .gsec{padding:0}.ppage .gsec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:16px 20px;font-weight:800;font-size:16px}
+.ppage .gsec>summary::-webkit-details-marker{display:none}.ppage .gsec>summary::after{content:'▾';margin-left:auto;color:#9a90c0;transition:transform .2s}
+.ppage .gsec:not([open])>summary::after{transform:rotate(-90deg)}
+.ppage .gnum{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#7c4dff;color:#fff;font-size:13px}
+.ppage .gbody{padding:0 20px 16px;font-size:14px;line-height:1.75}.ppage .gbody .steps{font-size:14px;margin:4px 0}
+.ppage .gtip,.ppage .gwarn{margin-top:8px;padding:10px 12px;border-radius:10px;font-size:13.5px;line-height:1.6;background:#f1ecff}
+.ppage .gwarn{background:#fff1ee;color:#b33a1f}
+.ppage .btn{text-decoration:none}.ppage .btn.big{padding:10px 18px;font-size:14px}
+.ppage .codebox span{word-break:break-all}
+#panel header .guidebtn{margin-left:8px;text-decoration:none}
+.czcard a.btn{text-decoration:none}
 .czpass{margin:6px 0 4px;padding:12px;border-radius:12px;background:#f6f2ff;border:1px solid #e2d8ff;text-align:left}
 .czpass-t{font-weight:800;font-size:13.5px;margin-bottom:8px;color:#5b3cc4}
 /* 이용권 관리 페이지 (?pass) */
-#passPage{position:fixed;inset:0;z-index:100000;overflow:auto;background:#f3f1fb;color:#2b2540;font-family:inherit}
-#passPage .pp{max-width:760px;margin:0 auto;padding:24px 16px 40px}
-#passPage .pp-head{display:flex;align-items:baseline;gap:10px;padding:18px 22px;border-radius:16px;color:#fff;font-size:22px;font-weight:800;background:linear-gradient(135deg,#7c4dff,#b14dff);margin-bottom:14px}
-#passPage .pp-head small{font-size:13px;font-weight:600;opacity:.85}
-#passPage .pp-card{background:#fff;border-radius:16px;padding:18px 20px;margin-bottom:14px;box-shadow:0 2px 10px rgba(60,30,120,.08)}
-#passPage h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:17px}#passPage h3 small{font-weight:600;color:#7c4dff}
-#passPage .grow{flex:1}#passPage .sub{color:#6b6480;font-size:13px}
-#passPage .copyrow{display:flex;gap:8px}#passPage .copyrow input{flex:1}
-#passPage select,#passPage input{padding:9px 10px;border:1px solid #d9d3ee;border-radius:10px;font:inherit}
-#passPage .pp-tb{width:100%;border-collapse:collapse;font-size:14px}
-#passPage .pp-tb th{text-align:left;font-size:12px;color:#8a83a0;font-weight:600;padding:6px 8px;border-bottom:1px solid #eee}
-#passPage .pp-tb td{padding:10px 8px;border-bottom:1px solid #f1eef8}
-#passPage .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:700;background:#e8f8ee;color:#1d8a4a}
-#passPage .pill.warn{background:#fff1e6;color:#d35400}
-#passPage .psrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f1eef8}
-#passPage a{color:#7c4dff}
+.ppage{position:fixed;inset:0;z-index:100000;overflow:auto;background:#f3f1fb;color:#2b2540;font-family:inherit}
+.ppage .pp{max-width:760px;margin:0 auto;padding:24px 16px 40px}
+.ppage .pp-head{display:flex;align-items:baseline;gap:10px;padding:18px 22px;border-radius:16px;color:#fff;font-size:22px;font-weight:800;background:linear-gradient(135deg,#7c4dff,#b14dff);margin-bottom:14px}
+.ppage .pp-head small{font-size:13px;font-weight:600;opacity:.85}
+.ppage .pp-card{background:#fff;border-radius:16px;padding:18px 20px;margin-bottom:14px;box-shadow:0 2px 10px rgba(60,30,120,.08)}
+.ppage h3{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:17px}.ppage h3 small{font-weight:600;color:#7c4dff}
+.ppage .grow{flex:1}.ppage .sub{color:#6b6480;font-size:13px}
+.ppage .copyrow{display:flex;gap:8px}.ppage .copyrow input{flex:1}
+.ppage select,.ppage input{padding:9px 10px;border:1px solid #d9d3ee;border-radius:10px;font:inherit}
+.ppage .pp-tb{width:100%;border-collapse:collapse;font-size:14px}
+.ppage .pp-tb th{text-align:left;font-size:12px;color:#8a83a0;font-weight:600;padding:6px 8px;border-bottom:1px solid #eee}
+.ppage .pp-tb td{padding:10px 8px;border-bottom:1px solid #f1eef8}
+.ppage .pill{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12.5px;font-weight:700;background:#e8f8ee;color:#1d8a4a}
+.ppage .pill.warn{background:#fff1e6;color:#d35400}
+.ppage .psrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f1eef8}
+.ppage a{color:#7c4dff}
 </style>
 </head>
 <body>
 <aside id="panel">
-  <header><b>🎛️ 후원 모션 스튜디오</b><span title="F2 · Ctrl+Shift+S · 화면 더블클릭"><span class="pszoom">크기 <button class="btn sm" data-act="psDown">−</button><button class="btn sm" data-act="psUp">+</button></span>패널 닫기 <button class="btn sm" data-act="panelClose">✕</button></span></header>
+  <header><b>🎛️ 후원 모션 스튜디오</b><a class="btn sm guidebtn" href="?guide" target="_blank" rel="noopener" title="처음 쓰는 방법">📖 사용법</a><span title="F2 · Ctrl+Shift+S · 화면 더블클릭"><span class="pszoom">크기 <button class="btn sm" data-act="psDown">−</button><button class="btn sm" data-act="psUp">+</button></span>패널 닫기 <button class="btn sm" data-act="panelClose">✕</button></span></header>
   <nav class="tabs">
     <button data-tab="roulette" class="on">🎡 룰렛</button>
     <button data-tab="marble">🎲 주류마블</button>
@@ -1284,6 +1296,8 @@ document.addEventListener('click', async e => {
     case 'psUp': case 'psDown': setPanelScale(panelScale() + (b.dataset.act === 'psUp' ? 0.25 : -0.25)); break;
     case 'czLogin': czLogin(false); break;
     case 'czRedeem': czRedeem(); break;
+    case 'guideCopy': copyText(location.href.split(/[?#]/)[0], b); break;
+    case 'guideCopyFlags': copyText('--enable-media-stream --use-fake-ui-for-media-stream', b); break;
     case 'czRedeemTab': czRedeem(b.parentElement.querySelector('.passin')); break;
     case 'passNew': {
       const r = await passApi('/api/pass/new', { days: $('#passDays').value, memo: $('#passMemo').value });
@@ -2075,7 +2089,7 @@ function czGate() {
     ${logged ? '<button class="btn sm" data-act="czLogin">다른 치지직 계정으로 로그인</button>' : ''}
     ${CZ.reason === 'owner' || /방송 주인이 등록/.test(CZ.msg) ? '<button class="btn big" data-act="czOwner">방송 주인으로 등록 (처음 한 번)</button>' : ''}
     <button class="btn" data-act="czRe">다시 확인</button>
-    ${OVERLAY ? '<button class="btn" data-act="panelClose">패널 닫기 (방송 화면으로)</button>' : ''}
+    ${OVERLAY ? '<button class="btn" data-act="panelClose">패널 닫기 (방송 화면으로)</button>' : `<a class="btn" href="${esc(guideHref())}" target="_blank" rel="noopener">📖 처음이라면? 사용법 보기</a>`}
     <small>OBS 안에서는 소스 우클릭 → 상호작용 창에서 로그인하세요.</small></div>`;
 }
 function czSection() {
@@ -2106,7 +2120,7 @@ function leftText(ms) {
 function passPage() {
   if (!PASSPAGE) return;
   let el = $('#passPage');
-  if (!el) { el = document.createElement('div'); el.id = 'passPage'; document.body.appendChild(el); document.title = '이용권 관리 – 후원 모션'; }
+  if (!el) { el = document.createElement('div'); el.id = 'passPage'; el.className = 'ppage'; document.body.appendChild(el); document.title = '이용권 관리 – 후원 모션'; }
   const head = `<div class="pp-head"><span>🎟 이용권 관리</span><small>방송 주인 전용</small></div>`;
   if (!CZ.checked) { el.innerHTML = `<div class="pp">${head}<div class="pp-card">확인 중…</div></div>`; return; }
   if (!CZ.me?.owner || PASS.denied) {   // 일반 유저: 아무 정보도 안 보여줌
@@ -2141,6 +2155,75 @@ function passPage() {
     </div>
     <p style="text-align:center"><a href="${esc(location.pathname)}">← 후원 모션 설정으로</a></p></div>`;
 }
+/* ---- 사용법 페이지 (주소 ?guide): 로그인 없이 누구나 볼 수 있음. 이용권 관리(?pass)는 여기 적지 않음 ---- */
+const GUIDEPAGE = new URLSearchParams(location.search).has('guide') && !OVERLAY;
+const guideHref = () => location.pathname + '?guide';
+function guidePage() {
+  if (!GUIDEPAGE || $('#guidePage')) return;
+  const site = location.href.split(/[?#]/)[0];
+  const el = document.createElement('div'); el.id = 'guidePage'; el.className = 'ppage'; document.title = '사용법 – 후원 모션 (룰렛 · 주류마블)';
+  const sec = (n, t, body, open) => `<details class="pp-card gsec" ${open ? 'open' : ''}><summary><span class="gnum">${n}</span>${t}</summary><div class="gbody">${body}</div></details>`;
+  el.innerHTML = `<div class="pp">
+    <div class="pp-head"><span>📖 후원 모션 사용법</span><small>룰렛 · 주류마블</small></div>
+    <div class="pp-card"><b>🔗 사이트 주소</b>
+      <div class="codebox" style="margin-top:8px"><span style="font-size:15px;letter-spacing:0;font-family:inherit">${esc(site)}</span><button class="btn primary" data-act="guideCopy">복사</button></div>
+      <div class="sub" style="margin-top:6px">크롬에서 여세요. <b>꼼지 KKOMJI 구독자</b>이거나 <b>이용권 코드</b>가 있어야 쓸 수 있어요. 아래 항목을 눌러 펼쳐 보세요.</div>
+      <a class="btn primary big" style="margin-top:10px;display:inline-block" href="${esc(location.pathname)}">후원 모션 열기 →</a></div>
+    ${sec(1, '로그인 (처음 한 번)', `<ol class="steps">
+      <li>사이트를 열면 <b>"구독자 전용"</b> 화면이 나와요.</li>
+      <li><b>치지직으로 로그인</b> → 네이버 로그인 → 권한 <b>동의</b>.</li>
+      <li>꼼지 KKOMJI 구독자면 바로 열려요.</li></ol>
+      <div class="gtip">🎟 <b>이용권 코드를 받았다면</b> "이용권 코드가 있나요?" 칸에 코드를 넣고 <b>로그인하고 등록</b>을 누르세요. 코드는 한 번만 쓸 수 있고, 기간이 끝나면 자동으로 잠겨요. 남은 기간은 <b>🔌 연동·합방 → 내 이용권</b>에서 볼 수 있어요.</div>`, true)}
+    ${sec(2, '치지직 후원 연동', `<ol class="steps">
+      <li>위쪽 <b>🔌 연동·합방</b> 탭을 눌러요.</li>
+      <li><b>"내 치지직 후원을 바로 받기"</b>에 체크해요.</li>
+      <li>상태가 <b>"연결됨 ✅ 치지직 후원 대기 중"</b>이 되면 끝! 따로 API 주소는 필요 없어요.</li></ol>`)}
+    ${sec(3, 'OBS에 넣기', `<ol class="steps">
+      <li><b>🔌 연동·합방</b> 탭 맨 위 <b>"OBS 오버레이 주소"</b>에서 <b>복사</b>를 눌러요.</li>
+      <li>OBS → 소스 <b>+</b> → <b>브라우저</b> → 이름 아무거나 → 확인.</li>
+      <li><b>URL</b>에 붙여 넣고 <b>너비 1920 / 높이 1080</b> → 확인.</li>
+      <li>사이트로 돌아와서 상태가 <b>"✅ OBS 연결됨"</b>인지 확인해요.</li></ol>
+      <div class="gwarn">⚠️ OBS 주소에는 <b>내 로그인</b>이 들어 있어요. <b>다른 사람에게 절대 공유하지 마세요.</b> 사람마다 자기 화면에서 따로 복사해야 해요.</div>
+      <div class="gtip">이제 <b>크롬 사이트가 리모컨</b>이에요. 여기서 바꾼 설정·테스트가 OBS에 바로 반영돼요. OBS 상호작용 창은 열 필요 없어요.</div>`)}
+    ${sec(4, '테스트해 보기', `<ul class="steps">
+      <li>사이트 아래 테스트 줄의 <b>🎡 룰렛 테스트 / 🎲 마블 테스트</b> → OBS 화면에서 바로 실행돼요.</li>
+      <li>닉네임·금액을 적고 <b>후원 보내기</b> → 실제 후원이 온 것처럼 시험할 수 있어요.</li></ul>`)}
+    ${sec(5, '🎡 룰렛 설정', `<ul class="steps">
+      <li>맨 위 스위치로 켜고 끄고, <b>몇 원 후원이 오면 실행할지</b> 정해요. (기본 5,000원)</li>
+      <li><b>🎯 룰렛 항목</b>: 벌칙 이름과 확률. 합계가 100이 아니면 비율대로 맞춰 줘요.</li>
+      <li><b>🎨 룰렛 모양</b>: 원판 / 슬롯머신 / 가로 스크롤 / 카드 뒤집기.</li>
+      <li><b>💬 화면 문구</b>, <b>🖼 이미지 · 🔔 소리</b>: 알림 문구, 이미지·영상, 효과음.</li>
+      <li><b>🧾 결과 기록</b>: 지금까지 나온 결과가 쌓여요.</li></ul>`)}
+    ${sec(6, '🎲 주류마블 설정', `<ul class="steps">
+      <li>기본은 <b>10,000원 후원이 오면 주사위</b>를 굴려요. (금액 변경 가능)</li>
+      <li><b>🍶 혼자 마시기</b>: 내 말 하나 · <b>🎉 파티</b>: 말 여러 마리(최대 8).</li>
+      <li><b>🐴 말</b>: 이름을 적고 <b>이미지</b> 버튼으로 내 사진·캐릭터를 넣어요. (JPG·PNG, 정사각형으로 자동 자르기)</li>
+      <li><b>칸 내용</b>: 판 위 칸마다 벌칙을 적어요.</li>
+      <li><b>판 꾸미기 / 주사위·속도 / 화면 문구 / 소리</b>로 모양을 바꿔요.</li>
+      <li><b>모든 말 출발로</b>: 말 위치를 처음으로 되돌려요.</li></ul>`)}
+    ${sec(7, '합방 (여러 스트리머가 한 판에서)', `<ul class="steps">
+      <li><b>방장</b>: <b>🔌 연동·합방 → 방 만들기</b> → 나온 <b>6자리 코드</b>를 참가자에게 알려 줘요.</li>
+      <li><b>참가자</b>: 같은 곳에 코드를 넣고 <b>참가하기</b>.</li>
+      <li>참가자도 구독자이거나 이용권이 있어야 해요. 최대 8명.</li>
+      <li>각자 받은 후원으로 자기 말이 움직여요. 말 이미지는 <b>🎲 주류마블 → 🐴 말 → 이미지</b>.</li></ul>`)}
+    ${sec(8, '🎥 버추얼 말 (선택 · 버튜버용)', `<div class="sub" style="margin-bottom:6px">내 버추얼 캐릭터가 말 대신 판 위를 움직여요.</div><ol class="steps">
+      <li>OBS를 <b>완전히 꺼요</b>.</li>
+      <li>OBS 바로가기 우클릭 → <b>속성</b> → <b>대상</b> 맨 끝에 한 칸 띄우고 아래를 붙여 넣고 확인.
+        <div class="codebox" style="margin:6px 0"><span style="font-size:13px;letter-spacing:0">--enable-media-stream --use-fake-ui-for-media-stream</span><button class="btn" data-act="guideCopyFlags">복사</button></div></li>
+      <li>그 바로가기로 OBS를 켜고, <b>캐릭터만 보이는 장면</b>(배경은 초록색 등 단색)을 만들어요.</li>
+      <li>OBS 오른쪽 아래 <b>가상 카메라 시작</b> (출력: 위에서 만든 "장면").</li>
+      <li>사이트 <b>🎲 주류마블 → 🎥 버추얼 말 켜기</b> → 미리보기를 보며 크기·위치를 맞춰요. 배경색은 자동으로 빠져요.</li></ol>
+      <div class="gtip">안 되면 카드에 원인과 해결 방법이 떠요.</div>`)}
+    ${sec('?', '문제가 생기면', `<ul class="steps">
+      <li>화면이 이상하면 크롬에서 <b>Ctrl+F5</b>.</li>
+      <li>OBS가 안 바뀌면 브라우저 소스 속성 → <b>"현재 페이지의 캐시 새로 고침"</b>.</li>
+      <li>"OBS 대기 중"이 계속 뜨면 OBS 주소를 다시 복사해서 브라우저 소스 URL에 넣어요.</li>
+      <li>잠금 화면이 뜨면 구독이나 이용권 기간을 확인하고 <b>다시 확인</b>.</li>
+      <li>설정은 <b>각자 컴퓨터의 크롬에 저장</b>돼요. 다른 컴퓨터에서는 다시 설정해야 해요.</li></ul>`)}
+    <p style="text-align:center"><a href="${esc(location.pathname)}">← 후원 모션으로</a></p></div>`;
+  document.body.appendChild(el);
+}
+guidePage();
 if (PASSPAGE) setInterval(() => { if ($('#passPage .pp-tb')) passPage(); }, 60e3);   // 남은 시간 1분마다 갱신
 const PENDKEY = 'donation-motion-passcode';   // 로그인 전에 넣은 코드 (로그인 후 자동 등록)
 async function czRedeem(input) {
@@ -2417,7 +2500,7 @@ function rcStatus() {
 /* ================= layout / boot ================= */
 /* 새 버전 자동 반영: 인터넷 주소로 열었을 때 1분마다 version.txt 확인 → 바뀌었으면
    후원 연출이 없는 틈에 새로고침 (설정·합방은 저장돼 있어서 그대로 이어짐) */
-const APP_VERSION = '20261214-064621';
+const APP_VERSION = '20261214-065130';
 function autoUpdate() {
   if (!/^https?:$/.test(location.protocol) || APP_VERSION.startsWith('__')) return;
   let pending = false;
