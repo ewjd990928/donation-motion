@@ -43,6 +43,19 @@ input[type=range]{accent-color:var(--blue)}
 .group{padding:12px 0;border-bottom:1px solid var(--line)}
 .gh{font-weight:700;font-size:13px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .gh small{font-weight:400;color:var(--sub)}
+.btn.sm{padding:3px 8px;font-size:11px}
+#czLock{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(20,18,40,.72);backdrop-filter:blur(6px)}
+.czcard{width:min(420px,90vw);background:#fff;border-radius:18px;padding:28px 26px;text-align:center;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.35);font-family:inherit}
+.czcard .czic{font-size:40px}.czcard h2{margin:0;font-size:20px}.czcard p{margin:0 0 6px;color:#555;font-size:14px;line-height:1.5;word-break:keep-all}
+.czcard small{color:#888;font-size:11px}.btn.big{padding:11px 14px;font-size:14px}
+.tag{display:inline-block;padding:1px 7px;border-radius:99px;background:#eafbf3;color:#0a8a5a;font-size:11px;margin-left:4px}
+.loglist{max-height:180px;overflow:auto;border:1px solid var(--line,#e3e6ee);border-radius:8px;background:#fff}
+.logrow{display:grid;grid-template-columns:44px minmax(0,1fr) auto minmax(0,1.3fr);gap:8px;align-items:center;padding:6px 10px;font-size:12px;border-bottom:1px solid #f0f1f5}
+.logrow:last-child{border-bottom:0}
+.logrow.new{background:#fff4fa}
+.logrow .lt{color:var(--sub)}.logrow .ln,.logrow .lr{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.logrow .la{color:var(--sub);font-size:11px}.logrow .lr{color:#d6407f;text-align:right}
+.logempty{padding:12px;font-size:12px;color:var(--sub);text-align:center}
 .ok{color:#2b8a3e}.warn{color:#e03131}
 table.items{width:100%;border-collapse:collapse;font-size:12.5px;background:#fafbfd;border:1px solid var(--line);border-radius:8px}
 table.items th{font-weight:600;color:#555;padding:7px 4px;border-bottom:1px solid var(--line)}
@@ -553,6 +566,7 @@ const DEF = () => ({
     sound: SOUND()
   },
   ws: { url: '' },
+  chzzk: { on: true },
   fav: { board: [], result: [] },
   room: { broker: 'wss://broker.emqx.io:8084/mqtt', me: Math.random().toString(36).slice(2, 10), name: '', role: null, code: '', hostState: null }
 });
@@ -793,11 +807,30 @@ function soundBlock(sec) {
   </div>`;
 }
 
+/* 결과 기록: 누가 언제 뭐가 나왔는지 (이 컴퓨터에만 최근 100개 저장) */
+const LOG_KEY = 'donation-motion-log';
+let LOG = []; try { LOG = JSON.parse(localStorage.getItem(LOG_KEY)) || []; } catch {}
+function addLog(sec, d, result) {
+  LOG.unshift({ sec, t: Date.now(), nick: d.nickname || '익명', amt: +d.amount || 0, result });
+  LOG = LOG.slice(0, 100); try { localStorage.setItem(LOG_KEY, JSON.stringify(LOG)); } catch {}
+  const el = $(`#log-${sec}`); if (el) el.outerHTML = logList(sec);
+}
+function logList(sec) {
+  const rows = LOG.filter(x => x.sec === sec);
+  const hm = t => new Date(t).toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
+  return `<div class="loglist" id="log-${sec}">${rows.length ? rows.map((x, i) => `<div class="logrow${i ? '' : ' new'}">
+    <span class="lt">${hm(x.t)}</span><span class="ln">${esc(x.nick)}</span><span class="la">${x.amt.toLocaleString()}원</span><b class="lr">${esc(x.result)}</b></div>`).join('')
+    : '<div class="logempty">아직 결과가 없어요. 후원이 들어오거나 아래 테스트를 돌리면 여기 쌓여요.</div>'}</div>`;
+}
+function logGroup(sec) {
+  return `<div class="group"><div class="gh">🧾 ${sec === 'roulette' ? '룰렛' : '주류마블'} 결과 기록 <small><button class="btn sm" data-act="logClear" data-sec="${sec}">기록 지우기</button></small></div>${logList(sec)}</div>`;
+}
 function renderRoulette() {
   const R = S.roulette;
   $('#tab-roulette').innerHTML = `
     ${rowChk('roulette.enabled', '룰렛 사용', R.enabled)}
     ${rowAmount('roulette')}
+    ${logGroup('roulette')}
     <div class="group"><div class="gh">룰렛 항목 (이름 · 확률) <small>확률 합계 <b id="sum"></b></small></div>
       <table class="items"><thead><tr><th>룰렛 값</th><th>룰렛 확률</th><th>시뮬 결과</th><th></th></tr></thead><tbody>
       ${R.items.map((it, i) => `<tr><td><input data-k="roulette.items.${i}.name" value="${esc(it.name)}"></td>
@@ -856,6 +889,7 @@ function renderMarble() {
   $('#tab-marble').innerHTML = `
     ${rowChk('marble.enabled', '주류마블 사용', M.enabled)}
     ${rowAmount('marble')}
+    ${logGroup('marble')}
     <div class="group"><div class="gh">판 테마 <small>☆ 눌러 즐겨찾기 → 맨 앞으로</small></div>${themeGrid('board', THEMES, M.theme, 'theme')}</div>
     ${fontPicker('marble.boardFont', '판 글씨체')}
     ${rowRange('marble.boardScale', '판 글씨 크기', 0.7, 1.6, 0.05, M.boardScale, '배')}
@@ -956,8 +990,9 @@ function renderLink() {
     <div class="group"><div class="gh">OBS 오버레이 주소 <small>1920×1080</small></div>
       <div class="copyrow"><input id="ovUrl" readonly value="${esc(ov)}"><button class="btn primary" data-act="copy">복사</button></div>
       <details><summary>OBS 넣는 방법</summary><div class="sub" style="margin-top:4px">브라우저 소스 → URL에 붙여넣기, 너비 1920 · 높이 1080. 배경은 투명.<br>OBS는 저장 공간이 따로라서 소스 우클릭 → <b>상호작용</b> → <b>F2</b>로 설정하세요.</div></details></div>
+    ${czSection()}
     ${roomSection()}
-    <div class="group"><div class="gh">후원 API 연결 <small>상태: <span id="wsState">-</span></small></div>
+    <div class="group"><div class="gh">다른 후원 API 연결 <small>상태: <span id="wsState">-</span></small></div>
       <div class="copyrow"><input data-k="ws.url" value="${esc(S.ws.url)}" placeholder="ws://localhost:8080"><button class="btn primary" data-act="wsConnect">연결</button></div>
       <details><summary>보내는 데이터 형식</summary>
         <pre class="code">{ "nickname": "홍길동", "amount": 10000, "message": "", "player": 1 }</pre>
@@ -1123,6 +1158,11 @@ document.addEventListener('click', e => {
     }
     case 'copy': copyText($('#ovUrl').value, b); break;
     case 'wsConnect': wsConnect(); break;
+    case 'czLogin': czLogin(false); break;
+    case 'czOwner': czLogin(true); break;
+    case 'czLogout': if (confirm('치지직 로그아웃할까요? 다시 로그인하기 전까지 사용할 수 없어요.')) { localStorage.removeItem(TKEY); CZ.ok = false; CZ.me = null; CZ.reason = 'login'; czConnect(); czGate(); renderLink(); } break;
+    case 'czToggle': S.chzzk.on = !S.chzzk.on; save(); czConnect(); renderLink(); break;
+    case 'czRe':czCheck().then(() => { czConnect(); renderLink(); }); break;
     /* 프리셋 */
     case 'psSave': {
       const name = ($('#psName').value || '').trim() || `프리셋 ${loadPresets().length + 1}`;
@@ -1152,6 +1192,7 @@ document.addEventListener('click', e => {
     case 'camRetry': camStart(); break;
     case 'roomCells': hostResendCells(); break;
     case 'roomReset': if (ROOM?.role === 'host' && confirm('모든 말을 출발로 돌릴까요?')) { S.room.hostState.players.forEach(p => p.pos = 0); hostPublish(); } break;
+    case 'logClear': if (confirm('결과 기록을 지울까요?')) { LOG = LOG.filter(x => x.sec !== b.dataset.sec); localStorage.setItem(LOG_KEY, JSON.stringify(LOG)); $(`#log-${b.dataset.sec}`).outerHTML = logList(b.dataset.sec); } break;
     /* 테스트 */
     case 'testDonate': {
       const d = { nickname: $('#tNick').value, amount: +$('#tAmt').value, message: $('#tMsg').value };
@@ -1197,7 +1238,10 @@ function donate(d) {
   enqueue({ ...d, type }); return true;
 }
 window.donate = donate;
-function enqueue(d) { queue.push(d); pump(); }
+function enqueue(d) {
+  if (GATE && !CZ.ok) { console.log('[donate] 치지직 로그인(구독 확인) 전이라 실행하지 않음', d); czGate(); return; }
+  queue.push(d); pump();
+}
 async function pump() {
   if (busy) return; const d = queue.shift(); if (!d) return;
   busy = true;
@@ -1324,6 +1368,7 @@ async function runRoulette(d) {
   box.innerHTML = ''; showAlert('roulette', d, $('#rAlert')); layer.classList.add('show');
   await sleep(1200);
   await MOTIONS[motion](box, items, wi, R.spinSec * 1000);
+  addLog('roulette', d, items[wi].name);
   const res = await showResult('roulette', fill(R.resultText, { ...d, result: items[wi].name }));
   await sleep(R.resultSec * 1000);
   await hideResult(res);
@@ -1459,6 +1504,7 @@ async function runMarble(d) {
   await sleep(430);
   turn.innerHTML = ''; dEl.innerHTML = ''; msg.innerHTML = '';
   [turn, dEl, msg].forEach(el => el.getAnimations().forEach(a => a.cancel()));
+  addLog('marble', dd, `${dd.pname} → ${cells[P.pos]}`);
   const res = await showResult('marble', fill(M.arriveText, { ...dd, cell: cells[P.pos] }));
   await sleep(M.resultSec * 1000);
   await hideResult(res);
@@ -1555,7 +1601,7 @@ const roomPub = (sub, obj, retain = false) => ROOM?.client?.publish(ROOM.base + 
 async function myIdentity() {
   const p = S.marble.solo.players[0];
   let img = ''; if (p.img) { try { img = await squareImage(p.img, 72, 'image/jpeg'); } catch {} }
-  return { id: S.room.me, name: (S.room.name || p.name || '참가자').slice(0, 12), img };
+  return { id: S.room.me, name: (S.room.name || p.name || '참가자').slice(0, 12), img, tk: localStorage.getItem(TKEY) || '' };
 }
 async function roomConnect(code, role) {
   let mq; try { mq = await loadMqtt(); } catch (e) { toast(e.message); S.room.role = null; save(); return; }
@@ -1597,7 +1643,7 @@ function roomOnMessage(sub, txt) {
       busy ? (ROOM.pending = m) : applyRoomState(m); break;
     }
     case 'join': if (ROOM.role === 'host') hostJoin(m); break;
-    case 'full': if (ROOM.role === 'guest' && m.id === me) roomExit('방이 꽉 찼어요 (최대 8명).'); break;
+    case 'full': if (ROOM.role === 'guest' && m.id === me) roomExit(m.reason || '방이 꽉 찼어요 (최대 8명).'); break;
     case 'leave': if (ROOM.role === 'host' && m.id !== me) hostKick(m.id); break;
     case 'req': if (ROOM.role === 'host') hostHandleReq(m); break;
     case 'hb':
@@ -1627,7 +1673,14 @@ async function roomCreate() {
   save(); roomConnect(code, 'host');
 }
 function hostPublish() { if (ROOM?.role !== 'host') return; S.room.hostState.hostId = S.room.me; roomPub('state', S.room.hostState, true); save(); }
-function hostJoin(m) {
+async function hostJoin(m) {
+  // 구독자 확인: 참가자의 치지직 사용권을 서버에 물어봄 (확인된 사람은 기억)
+  if (GATE && m.id !== S.room.me && !(ROOM.okIds ||= {})[m.id]) {
+    const r = await czVerify(m.tk);
+    if (!r.ok) { roomPub('full', { id: m.id, reason: r.reason === 'net' ? '구독 확인 서버에 연결하지 못했어요. 잠시 후 다시 참가해 주세요.' : '구독자만 합방에 참가할 수 있어요. 치지직 로그인과 구독을 확인해 주세요.' }); return; }
+    ROOM.okIds[m.id] = true;
+    if (ROOM?.role !== 'host') return;
+  }
   const st = S.room.hostState, ex = st.players.find(p => p.id === m.id);
   (ROOM.seen ||= {})[m.id] = Date.now();
   if (ex) { ex.name = String(m.name || ex.name).slice(0, 12); ex.img = m.img || ''; ex.off = false; }
@@ -1779,10 +1832,127 @@ function wsConnect() {
   };
 }
 
+/* ================= 치지직: 로그인 · 구독자 확인 · 후원 바로 받기 =================
+   중간 서버(Cloudflare Worker)가 치지직 로그인과 "방송 주인 채널 구독자인지"를 확인하고
+   사용권(티켓)을 줌. 티켓이 없거나 구독을 끊으면 잠금 화면. 30분마다 다시 확인. */
+const API_BASE = 'https://donation-motion-api.ewjd990928.workers.dev';
+const TKEY = 'donation-motion-ticket';
+const GATE = /^https?:$/.test(location.protocol);
+const CZ = { ok: !GATE, me: null, reason: '', msg: '', sock: null, state: '-', retry: null, checked: false };
+function tkDecode(t) {
+  try { const s = t.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'); return JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(s + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0)))); } catch { return null; }
+}
+function czReadHash() {
+  if (!location.hash) return;
+  const h = new URLSearchParams(location.hash.slice(1)), tk = h.get('ticket'), er = h.get('error');
+  if (tk) localStorage.setItem(TKEY, tk);
+  if (er) CZ.msg = er;
+  if (tk || er) history.replaceState(null, '', location.pathname + location.search);
+}
+async function czVerify(t) {
+  if (!t) return { ok: false, reason: 'login' };
+  try { return await (await fetch(API_BASE + '/api/me?t=' + encodeURIComponent(t), { cache: 'no-store' })).json(); }
+  catch { return { ok: false, reason: 'net' }; }
+}
+async function czCheck() {
+  if (!GATE) return;
+  const t = localStorage.getItem(TKEY), r = await czVerify(t);
+  CZ.checked = true;
+  if (r.ok) { CZ.ok = true; CZ.me = r; CZ.reason = ''; CZ.msg = ''; localStorage.setItem(TKEY, r.ticket); }
+  else if (r.reason === 'net') {   // 서버 연결이 잠깐 안 될 때: 아직 기한이 남은 사용권이면 그대로 사용
+    const p = t && tkDecode(t);
+    CZ.ok = !!(p && p.exp > Date.now()); CZ.reason = CZ.ok ? '' : 'net';
+    if (CZ.ok) CZ.me ||= { name: p.name, ch: p.ch, owner: p.owner };
+  } else {
+    CZ.ok = false; CZ.me = null; CZ.reason = r.reason;
+    if (r.reason === 'unsub') CZ.msg = `${r.name}님은 ${r.ownerName} 채널 구독자가 아니에요. 구독한 뒤 다시 확인을 눌러 주세요.`;
+    if (r.reason === 'login' && t) localStorage.removeItem(TKEY);
+    if (r.reason === 'login') {   // 아직 방송 주인이 없으면 "방송 주인으로 등록" 버튼을 보여줌
+      try { const h = await (await fetch(API_BASE + '/', { cache: 'no-store' })).json(); if (!h.owner) CZ.reason = 'owner'; } catch {}
+    }
+  }
+  czGate();
+}
+function czLogin(owner) {
+  location.href = API_BASE + '/login?ret=' + encodeURIComponent(location.href.split('#')[0]) + (owner ? '&owner=1' : '');
+}
+function czGate() {
+  let el = $('#czLock');
+  if (CZ.ok || !CZ.checked) { el?.remove(); return; }
+  if (!el) { el = document.createElement('div'); el.id = 'czLock'; document.body.appendChild(el); }
+  const txt = { login: '치지직으로 로그인하면 구독 여부를 확인하고 바로 쓸 수 있어요.', owner: '처음 한 번, 방송 주인이 "방송 주인으로 등록"을 눌러 로그인해 주세요.', net: '구독 확인 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 확인을 눌러 주세요.' }[CZ.reason] || '';
+  el.innerHTML = `<div class="czcard"><div class="czic">🔒</div><h2>구독자 전용</h2>
+    <p>${esc(CZ.msg || txt)}</p>
+    <button class="btn primary big" data-act="czLogin">치지직으로 로그인</button>
+    ${CZ.reason === 'owner' || /방송 주인이 등록/.test(CZ.msg) ? '<button class="btn big" data-act="czOwner">방송 주인으로 등록 (처음 한 번)</button>' : ''}
+    <button class="btn" data-act="czRe">다시 확인</button>
+    <small>OBS 안에서는 소스 우클릭 → 상호작용 창에서 로그인하세요.</small></div>`;
+}
+function czSection() {
+  if (!GATE) return `<div class="group"><div class="gh">치지직 연결</div><div class="sub">인터넷 주소(github.io)로 열었을 때만 치지직 로그인을 쓸 수 있어요.</div></div>`;
+  const me = CZ.me;
+  return `<div class="group"><div class="gh">치지직 연결 <small>후원: <span id="czState">${esc(CZ.state)}</span></small></div>
+    ${me ? `<div class="row" style="border:0"><span>👤 <b>${esc(me.name || '')}</b> ${me.owner ? '<span class="tag">방송 주인</span>' : '<span class="tag">구독자 ✓</span>'}</span><span class="grow"></span>
+      <button class="btn sm" data-act="czRe">구독 다시 확인</button> <button class="btn sm" data-act="czLogout">로그아웃</button></div>
+      <label class="chk"><input type="checkbox" data-act="czToggle" ${S.chzzk.on ? 'checked' : ''}> 내 치지직 후원을 바로 받기 (따로 API 주소 필요 없음)</label>
+      <div class="sub" style="margin-top:4px">구독은 30분마다 자동으로 다시 확인해요. 구독을 끊으면 이용이 멈춰요.</div>`
+    : `<button class="btn primary" data-act="czLogin">치지직으로 로그인</button>`}</div>`;
+}
+let czIoP;
+const czIo = () => czIoP ||= new Promise((res, rej) => {
+  const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/socket.io-client@2.0.3/dist/socket.io.js';
+  s.onload = () => res(window.io); s.onerror = () => { czIoP = null; rej(new Error('socket.io 불러오기 실패')); }; document.head.appendChild(s);
+});
+function czStatus(t) { if (t !== undefined) CZ.state = t; const el = $('#czState'); if (el) el.textContent = CZ.state; }
+async function czConnect() {
+  clearTimeout(CZ.retry);
+  if (CZ.sock) { const s = CZ.sock; CZ.sock = null; try { s.disconnect(); } catch {} }
+  if (!GATE) return;
+  if (!S.chzzk?.on) return czStatus('꺼짐');
+  if (!CZ.ok || !CZ.me) return czStatus('로그인 필요');
+  czStatus('연결 중…');
+  const again = (ms, why) => { czStatus(`${why} – ${ms / 1000}초 후 다시 연결`); CZ.retry = setTimeout(czConnect, ms); };
+  try {
+    const io = await czIo();
+    const tk = () => encodeURIComponent(localStorage.getItem(TKEY) || '');
+    const r = await (await fetch(API_BASE + '/api/session?t=' + tk(), { cache: 'no-store' })).json();
+    if (!r.ok) { if (r.reason && r.reason !== 'net') { await czCheck(); } return again(15000, '세션 실패 ' + (r.error || r.reason)); }
+    const sock = io.connect(r.url, { reconnection: false, 'force new connection': true, 'connect timeout': 3000, transports: ['websocket'] });
+    CZ.sock = sock;
+    const P = x => { try { return typeof x === 'string' ? JSON.parse(x) : x; } catch { return {}; } };
+    sock.on('SYSTEM', async raw => {
+      const m = P(raw);
+      if (m.type === 'connected') {
+        const s = await (await fetch(API_BASE + '/api/subscribe?t=' + tk() + '&sessionKey=' + encodeURIComponent(m.data?.sessionKey || ''), { cache: 'no-store' })).json().catch(() => ({}));
+        czStatus(s.ok ? '연결됨 ✅ 치지직 후원 대기 중' : '후원 구독 실패 ' + (s.error || s.reason || ''));
+      }
+      if (m.type === 'revoked') czStatus('치지직 권한이 해제됐어요 – 다시 로그인해 주세요');
+    });
+    sock.on('DONATION', raw => {
+      const d = P(raw);
+      console.log('[chzzk] 후원', d);
+      donate({ nickname: d.donatorNickname || '익명', amount: +d.payAmount || 0, message: d.donationText || '' });
+    });
+    const lost = () => { if (CZ.sock === sock) { CZ.sock = null; again(5000, '끊김'); } };
+    sock.on('disconnect', lost); sock.on('connect_error', lost); sock.on('connect_timeout', lost);
+  } catch (e) { again(10000, '연결 실패'); }
+}
+async function czBoot() {
+  if (!GATE) return;
+  czReadHash();
+  await czCheck();
+  if ($('#tab-link')) renderLink();
+  czConnect();
+  setInterval(async () => {
+    const was = CZ.ok; await czCheck();
+    if (was !== CZ.ok) { renderLink(); czConnect(); }
+  }, 30 * 60e3);
+}
+
 /* ================= layout / boot ================= */
 /* 새 버전 자동 반영: 인터넷 주소로 열었을 때 1분마다 version.txt 확인 → 바뀌었으면
    후원 연출이 없는 틈에 새로고침 (설정·합방은 저장돼 있어서 그대로 이어짐) */
-const APP_VERSION = '20261214-024423';
+const APP_VERSION = '20261214-041046';
 function autoUpdate() {
   if (!/^https?:$/.test(location.protocol) || APP_VERSION.startsWith('__')) return;
   let pending = false;
@@ -1837,6 +2007,7 @@ if (OVERLAY) document.body.classList.add('overlay', 'hidepanel');
   await loadBlobs(); renderAll(); fit(); updateIdle(); wsConnect();
   if (S.marble.cam.on) camStart();   // 버추얼 말 켜져 있었으면 다시 연결
   autoUpdate();
+  await czBoot();
   if (S.room.role && S.room.code) roomConnect(S.room.code, S.room.role);   // 새로고침해도 합방 유지
   document.fonts?.ready.then(() => { if (!busy) updateIdle(); });
 })();
