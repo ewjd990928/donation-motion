@@ -414,7 +414,9 @@ i.dz svg{width:100%;height:auto}
 #panel details.adv{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
 ol.steps{margin:8px 0;padding-left:20px;font-size:12.5px;line-height:1.75}
 .redeem{display:flex;gap:6px}.redeem input{flex:1;font-size:16px;letter-spacing:2px;text-transform:uppercase;text-align:center;padding:10px}
-#czCodeMsg{min-height:16px;color:#d6336c}
+#czCodeMsg,.codemsg{min-height:16px;margin-top:4px}#czCodeMsg.err,.codemsg.err{color:#d6336c}
+.czpass{margin:6px 0 4px;padding:12px;border-radius:12px;background:#f6f2ff;border:1px solid #e2d8ff;text-align:left}
+.czpass-t{font-weight:800;font-size:13.5px;margin-bottom:8px;color:#5b3cc4}
 /* 이용권 관리 페이지 (?pass) */
 #passPage{position:fixed;inset:0;z-index:100000;overflow:auto;background:#f3f1fb;color:#2b2540;font-family:inherit}
 #passPage .pp{max-width:760px;margin:0 auto;padding:24px 16px 40px}
@@ -1282,6 +1284,7 @@ document.addEventListener('click', async e => {
     case 'psUp': case 'psDown': setPanelScale(panelScale() + (b.dataset.act === 'psUp' ? 0.25 : -0.25)); break;
     case 'czLogin': czLogin(false); break;
     case 'czRedeem': czRedeem(); break;
+    case 'czRedeemTab': czRedeem(b.parentElement.querySelector('.passin')); break;
     case 'passNew': {
       const r = await passApi('/api/pass/new', { days: $('#passDays').value, memo: $('#passMemo').value });
       if (!r.ok) return toast('코드를 못 만들었어요: ' + (r.error || r.reason || ''));
@@ -2045,7 +2048,13 @@ async function czCheck() {
       try { const h = await (await fetch(API_BASE + '/', { cache: 'no-store' })).json(); if (!h.owner) CZ.reason = 'owner'; } catch {}
     }
   }
-  czGate(); passPage();
+  czGate(); passPage(); passExpiryTimer();
+  // 로그인 전에 넣어 둔 이용권 코드 → 로그인 직후 자동 등록
+  const pend = localStorage.getItem(PENDKEY);
+  if (pend && !PASSPAGE) {
+    if (CZ.ok) localStorage.removeItem(PENDKEY);   // 이미 쓸 수 있으면 코드는 아껴 둠 (설정 → 내 이용권에서 등록 가능)
+    else if (CZ.reason === 'unsub') { const i = $('#czCode'); if (i) { i.value = pend; czRedeem(i); } }
+  }
 }
 function czLogin(owner) {
   location.href = API_BASE + '/login?ret=' + encodeURIComponent(location.href.split('#')[0]) + (owner ? '&owner=1' : '');
@@ -2055,10 +2064,15 @@ function czGate() {
   if (CZ.ok || !CZ.checked) { el?.remove(); return; }
   if (!el) { el = document.createElement('div'); el.id = 'czLock'; document.body.appendChild(el); }
   const txt = { login: '치지직으로 로그인하면 구독 여부를 확인하고 바로 쓸 수 있어요.', owner: '처음 한 번, 방송 주인이 "방송 주인으로 등록"을 눌러 로그인해 주세요.', net: '구독 확인 서버에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 확인을 눌러 주세요.' }[CZ.reason] || '';
+  const logged = CZ.reason === 'unsub';   // 로그인은 됐지만 구독자가 아님
   el.innerHTML = `<div class="czcard"><div class="czic">🔒</div><h2>구독자 전용</h2>
     <p>${esc(CZ.msg || txt)}</p>
-    ${CZ.reason === 'unsub' ? `<div class="redeem"><input id="czCode" placeholder="이용권 코드 (예: AB12-CD34)" maxlength="9" autocomplete="off"><button class="btn primary" data-act="czRedeem">이용권 사용</button></div>
-      <div id="czCodeMsg" class="sub"></div><button class="btn sm" data-act="czLogin">다른 치지직 계정으로 로그인</button>` :'<button class="btn primary big" data-act="czLogin">치지직으로 로그인</button>'}
+    ${logged ? '' : '<button class="btn primary big" data-act="czLogin">치지직으로 로그인 (구독 확인)</button>'}
+    ${CZ.reason !== 'net' ? `<div class="czpass"><div class="czpass-t">🎟 이용권 코드가 있나요?</div>
+      <div class="redeem"><input id="czCode" placeholder="AB12-CD34" maxlength="9" autocomplete="off" value="${esc(localStorage.getItem(PENDKEY) || '')}">
+        <button class="btn primary" data-act="czRedeem">${logged ? '이용권 등록' : '로그인하고 등록'}</button></div>
+      <div id="czCodeMsg" class="sub">${logged ? '코드를 등록하면 정해진 기간 동안 쓸 수 있고, 기간이 끝나면 다시 잠겨요.' : '코드를 넣고 누르면 치지직 로그인 후 자동으로 등록돼요.'}</div></div>` : ''}
+    ${logged ? '<button class="btn sm" data-act="czLogin">다른 치지직 계정으로 로그인</button>' : ''}
     ${CZ.reason === 'owner' || /방송 주인이 등록/.test(CZ.msg) ? '<button class="btn big" data-act="czOwner">방송 주인으로 등록 (처음 한 번)</button>' : ''}
     <button class="btn" data-act="czRe">다시 확인</button>
     ${OVERLAY ? '<button class="btn" data-act="panelClose">패널 닫기 (방송 화면으로)</button>' : ''}
@@ -2075,7 +2089,7 @@ function czSection() {
     : `<button class="btn primary" data-act="czLogin">치지직으로 로그인</button>`}</div>
     ${me?.owner ? `<div class="group"><div class="gh">🎟 이용권 관리 <small>방송 주인에게만 보여요</small></div>
       <div class="sub" style="margin-bottom:8px">구독 안 한 사람에게 1회용 이용권 코드를 만들어 주고, 누가 쓰고 있는지·며칠 남았는지 볼 수 있어요.</div>
-      <a class="btn primary" href="${esc(location.pathname)}?pass" target="_blank" rel="noopener">이용권 관리 페이지 열기 ↗</a></div>` : ''}`;
+      <a class="btn primary" href="${esc(location.pathname)}?pass" target="_blank" rel="noopener">이용권 관리 페이지 열기 ↗</a></div>` : myPassSection()}`;
 }
 /* ---- 이용권 관리 (방송 주인만): 코드 만들기 → 상대에게 보내기 → 상대가 로그인 후 입력 ---- */
 const fmtDay = t => new Date(t).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false });
@@ -2128,15 +2142,36 @@ function passPage() {
     <p style="text-align:center"><a href="${esc(location.pathname)}">← 후원 모션 설정으로</a></p></div>`;
 }
 if (PASSPAGE) setInterval(() => { if ($('#passPage .pp-tb')) passPage(); }, 60e3);   // 남은 시간 1분마다 갱신
-async function czRedeem() {
-  const code = ($('#czCode')?.value || '').trim(), msg = $('#czCodeMsg');
-  if (code.replace(/[^A-Za-z0-9]/g, '').length !== 8) { if (msg) msg.textContent = '코드 8자리를 넣어 주세요.'; return; }
-  if (msg) msg.textContent = '확인 중…';
+const PENDKEY = 'donation-motion-passcode';   // 로그인 전에 넣은 코드 (로그인 후 자동 등록)
+async function czRedeem(input) {
+  const box = input || $('#czCode'), msgEl = box?.closest('.czpass,.group')?.querySelector('.codemsg,#czCodeMsg');
+  const say = t => { if (msgEl) { msgEl.textContent = t; msgEl.classList.add('err'); } };
+  const code = (box?.value || '').trim();
+  if (code.replace(/[^A-Za-z0-9]/g, '').length !== 8) return say('코드 8자리를 넣어 주세요.');
+  if (!localStorage.getItem(TKEY)) { localStorage.setItem(PENDKEY, code); return czLogin(false); }   // 먼저 로그인
+  say('확인 중…');
   const r = await passApi('/api/redeem', { code });
+  localStorage.removeItem(PENDKEY);
   if (r.ticket) localStorage.setItem(TKEY, r.ticket);
-  if (!r.ok) { if (msg) msg.textContent = r.error || '이용권을 쓸 수 없어요.'; return; }
-  toast(`🎟 이용권 사용 완료! ${fmtDay(r.pass)}까지 쓸 수 있어요.`);
+  if (!r.ok) return say(r.reason === 'login' ? '로그인이 만료됐어요. 다시 로그인해 주세요.' : (r.error || '이용권을 쓸 수 없어요.'));
+  toast(`🎟 이용권 등록 완료! ${fmtDay(r.pass)}까지 쓸 수 있어요.`);
   await czCheck(); renderLink(); czConnect(); rcBoot();
+}
+/* 이용권이 끝나는 순간 바로 다시 확인해서 잠금 */
+function passExpiryTimer() {
+  clearTimeout(CZ.passT);
+  const end = CZ.ok && CZ.me?.pass; if (!end) return;
+  const ms = end - Date.now() + 3000;
+  if (ms < 2 ** 31 - 1) CZ.passT = setTimeout(async () => { await czCheck(); renderLink(); czConnect(); }, Math.max(1000, ms));
+}
+function myPassSection() {   // 구독자가 아닌 일반 유저: 내 이용권 상태 + 코드 추가 등록(연장)
+  const me = CZ.me; if (!me || me.owner) return '';
+  return `<div class="group"><div class="gh">🎟 내 이용권</div>
+    ${me.pass ? `<div class="row" style="border:0"><span class="grow"><b>${fmtDay(me.pass)}</b>까지 · <span class="pill on">${leftText(me.pass - Date.now())}</span></span></div>
+      <div class="sub">기간이 끝나면 자동으로 잠겨요. 새 코드를 등록하면 남은 기간에 이어서 늘어나요.</div>`
+      : '<div class="sub">구독자로 쓰고 있어요. 받은 이용권 코드가 있으면 아래에 등록해 두세요.</div>'}
+    <div class="redeem" style="margin-top:8px"><input class="passin" placeholder="AB12-CD34" maxlength="9" autocomplete="off"><button class="btn primary" data-act="czRedeemTab">코드 등록</button></div>
+    <div class="sub codemsg"></div></div>`;
 }
 let czIoP;
 const czIo = () => czIoP ||= new Promise((res, rej) => {
@@ -2382,7 +2417,7 @@ function rcStatus() {
 /* ================= layout / boot ================= */
 /* 새 버전 자동 반영: 인터넷 주소로 열었을 때 1분마다 version.txt 확인 → 바뀌었으면
    후원 연출이 없는 틈에 새로고침 (설정·합방은 저장돼 있어서 그대로 이어짐) */
-const APP_VERSION = '20261214-064116';
+const APP_VERSION = '20261214-064621';
 function autoUpdate() {
   if (!/^https?:$/.test(location.protocol) || APP_VERSION.startsWith('__')) return;
   let pending = false;
