@@ -427,6 +427,11 @@ ol.steps{margin:8px 0;padding-left:20px;font-size:12.5px;line-height:1.75}
 .ppage .codebox span{word-break:break-all}
 #panel header .guidebtn{margin-left:8px;text-decoration:none}
 .czcard a.btn{text-decoration:none}
+/* OBS 도크 모드 */
+body.dock #wrap{display:none}
+body.dock #panel{width:100%;border-right:0}
+body.dock #panel header>span,body.dock [data-act=fullOpen]{display:none}
+body.dock #panel .testbar{flex-wrap:wrap}
 /* 주류마블 맨 위 혼자/합방 스위치 */
 #panel .modebar{display:flex;gap:4px;padding:4px;margin-bottom:10px;border-radius:14px;background:#ece7fb}
 #panel .modebar button{flex:1;border:0;background:transparent;border-radius:10px;padding:11px 8px;font:inherit;font-size:14.5px;font-weight:800;color:#7a6fa0;cursor:pointer;transition:.15s}
@@ -517,6 +522,8 @@ const RCOL = ['#b9f0da','#f9c6de','#fbefa8','#d9c8f5','#c6def9','#fde0b8','#c8f2
 const PCOL = ['#ff6b6b','#4dabf7','#69db7c','#ffd43b','#da77f2','#ffa94d','#38d9a9','#f783ac'];
 const MOTION_NAMES = { wheel: '원판 룰렛', slot: '슬롯머신', scroll: '가로 스크롤(케이스)', card: '카드 뒤집기' };
 const OVERLAY = new URLSearchParams(location.search).has('overlay');
+/* OBS 도크(?dock): OBS 안에 붙이는 리모컨 패널. 방송 화면에는 절대 안 나감 → 미리보기 없이 패널만 꽉 차게 */
+const DOCK = new URLSearchParams(location.search).has('dock') && !OVERLAY;
 const KEY = 'donation-motion-v1', PKEY = 'donation-motion-presets';
 
 /* ---- 글씨체 (fonts 폴더 + 윈도우 기본 글꼴) ---- */
@@ -1088,11 +1095,16 @@ function camBlock() {
     </ol><div class="sub">그다음 위의 <b>버추얼 말 켜기</b>만 누르면 OBS 가상 카메라를 알아서 찾고 배경색도 자동으로 맞춰요. 방송 장면에 원래 버추얼이 따로 보이면 그 소스는 숨겨도 돼요.</div></details>
   </div>`;
 }
+/* 테스트 줄의 "누구 말을 움직일지" 선택: 파티 모드는 말 번호, 합방은 참가자 */
 function refreshTestPlayers() {
-  const sel = $('#tPlayer'), pl = activePlayers(), v = sel.value;
-  sel.innerHTML = pl.map((p, i) => `<option value="${i + 1}">${esc(p.name || (i + 1) + '번말')}</option>`).join('');
-  if (+v >= 1 && +v <= pl.length) sel.value = v;
-  sel.style.display = S.marble.mode === 'party' && !roomOn() ? '' : 'none';
+  const sel = $('#tPlayer'), pl = activePlayers(), v = sel.value, room = roomOn(), me = roomMeId();
+  sel.innerHTML = room
+    ? pl.map(p => `<option value="id:${esc(p.id)}">🐴 ${esc(p.name || '참가자')}${p.id === me ? ' (나)' : ''}</option>`).join('')
+    : pl.map((p, i) => `<option value="${i + 1}">🐴 ${esc(p.name || (i + 1) + '번말')}</option>`).join('');
+  if ([...sel.options].some(o => o.value === v)) sel.value = v;
+  else if (room) sel.value = 'id:' + me;
+  sel.title = '마블 테스트 때 움직일 말';
+  sel.style.display = room ? (pl.length ? '' : 'none') : S.marble.mode === 'party' ? '' : 'none';
 }
 function refreshPosLabels() { activePlayers().forEach((p, i) => { panel.querySelectorAll(`[data-pp="${i}"]`).forEach(el => el.textContent = posName(p.pos)); }); refreshList(); }
 /* 파티(혼자 방송 화면) 모드: 말 퇴장 */
@@ -1131,7 +1143,15 @@ function renderLink() {
       <div class="copyrow"><input id="ovUrl" readonly value="${esc(ov)}"><button class="btn primary" data-act="copy">복사</button></div>
       ${tk ? `<div class="sub" style="margin-top:4px">🔑 내 로그인이 들어있는 주소라 OBS에서 따로 로그인할 필요 없어요. <b>다른 사람에게 공유하지 마세요.</b></div>
         <div class="sub" style="margin-top:4px">📡 이 주소를 OBS에 넣으면 <b>이 크롬 창이 OBS 리모컨</b>이 돼요. 여기서 바꾼 설정·올린 파일이 OBS에 바로 반영되고, 테스트·합방 버튼도 OBS에서 실행돼요. (OBS 상호작용 창 필요 없음)<br>상태: <b>${rcOnline() ? '✅ OBS 연결됨' : '⏳ OBS 대기 중 – OBS 브라우저 소스 주소를 이걸로 바꿔 주세요'}</b></div>` : GATE ? '<div class="sub" style="margin-top:4px">치지직 로그인 후 복사하면 OBS에서 따로 로그인할 필요가 없어요.</div>' : ''}
-      <details><summary>OBS 넣는 방법</summary><div class="sub" style="margin-top:4px">브라우저 소스 → URL에 붙여넣기, 너비 1920 · 높이 1080. 배경은 투명.<br>치지직 로그인 후 복사한 주소면 <b>이 크롬 창에서 설정·테스트</b>하면 OBS에 바로 반영돼요. (OBS 안에서 직접 열고 싶으면 소스 우클릭 → 상호작용 → 화면 더블클릭)</div></details></div>
+      <details><summary>OBS 넣는 방법</summary><div class="sub" style="margin-top:4px">브라우저 소스 → URL에 붙여넣기, 너비 1920 · 높이 1080. 배경은 투명.<br>치지직 로그인 후 복사한 주소면 <b>이 크롬 창이나 아래 OBS 도크에서 설정·테스트</b>하면 OBS에 바로 반영돼요. 방송 화면에는 리모컨이 절대 안 나와요.</div></details></div>
+    ${tk && !DOCK ? `<div class="group"><div class="gh">🎛 OBS 안에 리모컨 붙이기 (도크) <small>방송엔 안 나와요</small></div>
+      <div class="sub" style="margin-bottom:8px">OBS 상호작용 창은 방송 화면과 똑같이 송출돼서 리모컨을 띄우면 방송에도 나와요. 대신 <b>OBS 도크</b>로 붙이면 OBS 안에서 리모컨을 쓰면서 <b>방송엔 절대 안 나와요.</b></div>
+      <div class="copyrow"><input id="dockUrl" readonly value="${esc(location.href.split(/[?#]/)[0] + '?dock#ticket=' + tk + '&rc=' + rcKey(true))}"><button class="btn primary" data-act="copyDock">복사</button></div>
+      <ol class="steps"><li>위 <b>도크 주소</b> 복사</li>
+        <li>OBS 맨 위 메뉴 <b>도크(D) → 사용자 지정 브라우저 도크</b> (예전 버전: 보기 → 도크 → 사용자 지정 브라우저 도크)</li>
+        <li>도크 이름에 <b>후원모션</b>, URL에 붙여넣기 → <b>적용</b></li>
+        <li>생긴 창을 OBS 옆에 끌어다 붙이면 끝. 이 창이 리모컨이에요.</li></ol>
+      <div class="sub">🔑 내 로그인이 들어있는 주소예요. <b>다른 사람에게 공유하지 마세요.</b></div></div>` : ''}
     ${czSection()}
     <div class="group"><div class="gh">🤝 합방</div><div class="sub" style="margin-bottom:8px">합방(방 만들기·참가·퇴장)은 <b>🎲 주류마블 탭 맨 위 "🤝 합방"</b> 스위치에서 해요.${roomView() ? ` 지금 합방 중 · 코드 <b>${esc(roomView().code)}</b>` : ''}</div>
       <button class="btn primary" data-act="goRoom">주류마블 합방 열기</button></div>
@@ -1319,6 +1339,7 @@ document.addEventListener('click', async e => {
       save(); renderMarble(); if (!busy) renderBoard(); break;
     }
     case 'copy': copyText($('#ovUrl').value, b); break;
+    case 'copyDock': copyText($('#dockUrl').value, b); break;
     case 'wsConnect': wsConnect(); break;
     case 'panelClose': togglePanel(); break;
     case 'psUp': case 'psDown': setPanelScale(panelScale() + (b.dataset.act === 'psUp' ? 0.25 : -0.25)); break;
@@ -1382,11 +1403,15 @@ document.addEventListener('click', async e => {
     case 'testDonate': {
       const d = { nickname: $('#tNick').value, amount: +$('#tAmt').value, message: $('#tMsg').value };
       if (M.mode === 'party' && !roomView()) d.player = +$('#tPlayer').value;
+      if (roomOn() && ($('#tPlayer').value || '').startsWith('id:')) d.as = $('#tPlayer').value.slice(3);   // 합방: 고른 참가자 말
       if (!route(d.amount)) return toast('이 금액에 연결된 모션이 없어요. (룰렛/주류마블 금액 범위를 확인하세요)');
       rcOr('testDonate', d); break;
     }
     case 'testR': rcOr('testR', { nickname: $('#tNick').value, amount: R.min, message: $('#tMsg').value }); break;
-    case 'testM': rcOr('testM', { nickname: $('#tNick').value, amount: M.min, message: $('#tMsg').value, pi: M.mode === 'party' ? +$('#tPlayer').value - 1 : 0 }); break;
+    case 'testM': {
+      const tv = $('#tPlayer').value || '', as = roomOn() && tv.startsWith('id:') ? tv.slice(3) : '';
+      rcOr('testM', { nickname: $('#tNick').value, amount: M.min, message: $('#tMsg').value, pi: M.mode === 'party' && !as ? +tv - 1 : 0, as }); break;
+    }
   }
 });
 function copyText(text, btn) {
@@ -1407,7 +1432,7 @@ function donate(d) {
   const type = route(d.amount);
   if (!type) { console.log('[donate] 해당 금액에 연결된 모션 없음', d); return false; }
   if (type === 'marble' && ROOM) {   // 합방 중: 내 후원 → 내 말만 (방장이 주사위를 굴려 모두에게 전달)
-    const req = { from: S.room.me, nickname: d.nickname, amount: d.amount, message: d.message || '' };
+    const req = { from: d.as || S.room.me, nickname: d.nickname, amount: d.amount, message: d.message || '' };   // as = 테스트 때 고른 참가자 말
     if (ROOM.role === 'host') hostHandleReq(req); else roomPub('req', req);
     return true;
   }
@@ -2222,7 +2247,11 @@ function guidePage() {
       <li><b>URL</b>에 붙여 넣고 <b>너비 1920 / 높이 1080</b> → 확인.</li>
       <li>사이트로 돌아와서 상태가 <b>"✅ OBS 연결됨"</b>인지 확인해요.</li></ol>
       <div class="gwarn">⚠️ OBS 주소에는 <b>내 로그인</b>이 들어 있어요. <b>다른 사람에게 절대 공유하지 마세요.</b> 사람마다 자기 화면에서 따로 복사해야 해요.</div>
-      <div class="gtip">이제 <b>크롬 사이트가 리모컨</b>이에요. 여기서 바꾼 설정·테스트가 OBS에 바로 반영돼요. OBS 상호작용 창은 열 필요 없어요.</div>`)}
+      <div class="gtip">이제 <b>크롬 사이트가 리모컨</b>이에요. 여기서 바꾼 설정·테스트가 OBS에 바로 반영돼요. OBS 상호작용 창은 열 필요 없어요.</div>
+      <div class="gtip">🎛 <b>OBS 안에서 리모컨을 쓰고 싶다면 (도크)</b><br>상호작용 창은 방송 화면과 같아서 리모컨을 띄우면 방송에도 나와요. 대신:<br>
+        ① <b>🔌 연동·합방</b> 탭의 <b>"OBS 안에 리모컨 붙이기 (도크)"</b> 주소 복사<br>
+        ② OBS 메뉴 <b>도크 → 사용자 지정 브라우저 도크</b> → 이름 <b>후원모션</b>, URL 붙여넣기 → 적용<br>
+        ③ 생긴 창을 OBS 옆에 붙이면 끝. <b>방송에는 절대 안 나와요.</b></div>`)}
     ${sec(4, '테스트해 보기', `<ul class="steps">
       <li>사이트 아래 테스트 줄의 <b>🎡 룰렛 테스트 / 🎲 마블 테스트</b> → OBS 화면에서 바로 실행돼요.</li>
       <li>닉네임·금액을 적고 <b>후원 보내기</b> → 실제 후원이 온 것처럼 시험할 수 있어요.</li></ul>`)}
@@ -2234,16 +2263,20 @@ function guidePage() {
       <li><b>🧾 결과 기록</b>: 지금까지 나온 결과가 쌓여요.</li></ul>`)}
     ${sec(6, '🎲 주류마블 설정', `<ul class="steps">
       <li>기본은 <b>10,000원 후원이 오면 주사위</b>를 굴려요. (금액 변경 가능)</li>
-      <li><b>🍶 혼자 마시기</b>: 내 말 하나 · <b>🎉 파티</b>: 말 여러 마리(최대 8).</li>
+      <li>맨 위 스위치: <b>🍶 혼자 방송</b> / <b>🤝 합방</b>.</li>
+      <li>혼자 방송에서는 <b>🍶 혼자 마시기</b>(내 말 하나) · <b>🎉 파티</b>(말 여러 마리, 최대 8)를 골라요.</li>
       <li><b>🐴 말</b>: 이름을 적고 <b>이미지</b> 버튼으로 내 사진·캐릭터를 넣어요. (JPG·PNG, 정사각형으로 자동 자르기)</li>
       <li><b>칸 내용</b>: 판 위 칸마다 벌칙을 적어요.</li>
       <li><b>판 꾸미기 / 주사위·속도 / 화면 문구 / 소리</b>로 모양을 바꿔요.</li>
       <li><b>모든 말 출발로</b>: 말 위치를 처음으로 되돌려요.</li></ul>`)}
     ${sec(7, '합방 (여러 스트리머가 한 판에서)', `<ul class="steps">
-      <li><b>방장</b>: <b>🔌 연동·합방 → 방 만들기</b> → 나온 <b>6자리 코드</b>를 참가자에게 알려 줘요.</li>
+      <li><b>🎲 주류마블</b> 탭 맨 위 스위치를 <b>🤝 합방</b>으로 바꿔요.</li>
+      <li><b>방장</b>: <b>방 만들기</b> → 나온 <b>6자리 코드</b>를 참가자에게 알려 줘요.</li>
       <li><b>참가자</b>: 같은 곳에 코드를 넣고 <b>참가하기</b>.</li>
+      <li><b>🐴 내 말</b>: 이름은 치지직 채널 이름이 자동으로 들어가요. 직접 바꿀 수도 있고, <b>이미지</b> 버튼으로 사진을 넣어요.</li>
       <li>참가자도 구독자이거나 이용권이 있어야 해요. 최대 8명.</li>
-      <li>각자 받은 후원으로 자기 말이 움직여요. 말 이미지는 <b>🎲 주류마블 → 🐴 말 → 이미지</b>.</li></ul>`)}
+      <li>각자 받은 후원으로 자기 말이 움직여요. 테마·글씨체·글씨 크기는 <b>각자 자기 화면만</b> 바뀌어요.</li>
+      <li>끝낼 때는 스위치를 <b>🍶 혼자 방송</b>으로 바꾸면 방에서 나가요.</li></ul>`)}
     ${sec(8, '🎥 버추얼 말 (선택 · 버튜버용)', `<div class="sub" style="margin-bottom:6px">내 버추얼 캐릭터가 말 대신 판 위를 움직여요.</div><ol class="steps">
       <li>OBS를 <b>완전히 꺼요</b>.</li>
       <li>OBS 바로가기 우클릭 → <b>속성</b> → <b>대상</b> 맨 끝에 한 칸 띄우고 아래를 붙여 넣고 확인.
@@ -2486,7 +2519,7 @@ function rcOr(fn, ...args) {
 const RCF = {
   testDonate: d => { if (!donate(d)) toast('이 금액에 연결된 모션이 없어요.'); },
   testR: d => enqueue({ ...d, type: 'roulette' }),
-  testM: d => { if (ROOM) { const { pi, ...x } = d; donate(x); } else enqueue({ ...d, type: 'marble' }); },
+  testM: d => { if (ROOM) { const { pi, ...x } = d; donate(x); } else { const { as, ...x } = d; enqueue({ ...x, type: 'marble' }); } },
   roomCreate: () => roomCreate(), roomJoin: code => roomJoin(code), roomLeave: () => roomLeave(), roomClose: () => roomClose(),
   roomKick: id => roomKick(id), roomCells: () => hostResendCells(),
   roomReset: () => { if (ROOM?.role === 'host') { S.room.hostState.players.forEach(p => p.pos = 0); hostPublish(); } },
@@ -2551,7 +2584,7 @@ function rcStatus() {
 /* ================= layout / boot ================= */
 /* 새 버전 자동 반영: 인터넷 주소로 열었을 때 1분마다 version.txt 확인 → 바뀌었으면
    후원 연출이 없는 틈에 새로고침 (설정·합방은 저장돼 있어서 그대로 이어짐) */
-const APP_VERSION = '20261214-070455';
+const APP_VERSION = '20261214-071928';
 function autoUpdate() {
   if (!/^https?:$/.test(location.protocol) || APP_VERSION.startsWith('__')) return;
   let pending = false;
@@ -2625,6 +2658,7 @@ addEventListener('storage', async e => {
   if (S.ws.url !== prevUrl) wsConnect();
 });
 if (OVERLAY) document.body.classList.add('overlay', 'hidepanel');
+if (DOCK) document.body.classList.add('dock');
 (async () => {
   await loadBlobs(); renderAll(); fit(); updateIdle(); wsConnect();
   if (S.marble.cam.on && (OVERLAY || !rcKey())) camStart();   // 버추얼 말 켜져 있었으면 다시 연결 (크롬 리모컨에서는 OBS가 카메라를 씀)
