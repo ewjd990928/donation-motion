@@ -948,7 +948,12 @@ function renderMarble() {
     : `<div class="seg" style="margin-top:8px"><button data-act="mode" data-v="solo" class="${md === 'solo' ? 'on' : ''}">🍶 혼자 마시기</button>
         <button data-act="mode" data-v="party" class="${md === 'party' ? 'on' : ''}">🎉 파티 (여러 말)</button></div>`;
   const playersHTML = room
-    ? card('m-players', '🐴 말', rowRange('marble.tokenScale', '말 크기', 0.6, 2, 0.1, M.tokenScale, '배'), '합방 중')
+    ? card('m-players', '🐴 말', (() => { const p = M.solo.players[0]; return `<div class="prow">
+          <div class="pav" style="--pc:${PCOL[0]}">${p.img ? `<img src="${esc(p.img)}">` : '나'}</div>
+          <span class="grow"><b>내 말</b> <span class="sub">합방에서 내 말로 보여요 (이름은 연동·합방 탭)</span></span>
+          <label class="btn" title="JPG·PNG, 1:1로 자동 자르기">이미지<input type="file" hidden accept="image/png,image/jpeg" data-pimg="0" data-solo="1"></label>
+          ${p.img ? `<button class="ic" data-act="pimgDel" data-i="0" data-solo="1" title="이미지 삭제">×</button>` : ''}</div>
+        ${rowRange('marble.tokenScale', '말 크기', 0.6, 2, 0.1, M.tokenScale, '배')}`; })(), '합방 중')
     : card('m-players', '🐴 말', `
         ${md === 'party' ? `<div class="row"><span class="lbl">말 수</span><select data-change="pcount">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${n === M.party.count ? 'selected' : ''}>${n}명</option>`).join('')}</select><span class="sub">모드마다 말·칸 내용이 따로 저장돼요</span></div>` : ''}
         ${pl.map((p, i) => `<div class="prow">
@@ -1177,7 +1182,7 @@ panel.addEventListener('change', async e => {
   if ('pimg' in el.dataset) {
     const f = el.files[0]; if (!f) return;
     if (!/^image\/(png|jpeg)$/.test(f.type)) return alert('JPG 또는 PNG 파일만 쓸 수 있어요.');
-    try { MB().players[+el.dataset.pimg].img = await squareImage(f, 128, f.type); save(); renderMarble(); if (!busy) renderBoard(); }
+    try { (el.dataset.solo ? S.marble.solo : MB()).players[+el.dataset.pimg].img = await squareImage(f, 128, f.type); save(); renderMarble(); if (!busy) renderBoard(); if (el.dataset.solo) roomRefreshMe(); }
     catch { alert('이미지를 읽을 수 없어요.'); }
   }
   if (el.dataset.change === 'camDev') rcOr('camDev', el.value);
@@ -1245,7 +1250,7 @@ document.addEventListener('click', async e => {
     case 'fullBg': { const bs = ['chk', 'black', 'white', 'green']; const i2 = (bs.indexOf(document.body.dataset.bg || 'chk') + 1) % bs.length; document.body.dataset.bg = bs[i2]; break; }
     case 'fullView': fullView(b.dataset.v); break;
     case 'mode': if (busy) return; M.mode = b.dataset.v; save(); renderMarble(); renderBoard(); updateIdle(); break;
-    case 'pimgDel': MB().players[i].img = ''; save(); renderMarble(); if (!busy) renderBoard(); break;
+    case 'pimgDel': (b.dataset.solo ? S.marble.solo : MB()).players[i].img = ''; save(); renderMarble(); if (!busy) renderBoard(); if (b.dataset.solo) roomRefreshMe(); break;
     case 'resetPos': if (busy) return; MB().players.forEach(p => p.pos = 0); S.marble.posAt = Date.now(); save(); refreshPosLabels(); renderBoard(); break;
     case 'bulk': {
       const lines = $('#bulk').value.split('\n').map(x => x.trim()).filter(Boolean);
@@ -1740,6 +1745,12 @@ async function myIdentity() {
   const p = S.marble.solo.players[0];
   let img = ''; if (p.img) { try { img = await squareImage(p.img, 72, 'image/jpeg'); } catch {} }
   return { id: S.room.me, name: (S.room.name || p.name || '참가자').slice(0, 12), img, tk: localStorage.getItem(TKEY) || '' };
+}
+/* 합방 중에 내 말 이름·이미지를 바꾸면 방에 바로 다시 알림 (방장은 직접 반영, 참가자는 join 재전송 → 방장이 갱신) */
+async function roomRefreshMe() {
+  if (!ROOM?.client) return;
+  const me = await myIdentity();
+  if (ROOM.role === 'host') hostJoin(me); else roomPub('join', me);
 }
 async function roomConnect(code, role) {
   let mq; try { mq = await loadMqtt(); } catch (e) { toast(e.message); S.room.role = null; save(); return; }
@@ -2284,8 +2295,10 @@ async function rcApply(m) {
   if (inc.marble?.cam && (+inc.marble.cam.keyAt || 0) < (+M0.cam.keyAt || 0)) {   // 방금 자동으로 맞춘 배경색 유지
     Object.assign(inc.marble.cam, { key: M0.cam.key, keyOn: M0.cam.keyOn, keyAt: M0.cam.keyAt });
   }
+  const meBefore = JSON.stringify([S.marble.solo.players[0]?.img, S.marble.solo.players[0]?.name, S.room.name]);
   const raw = { ...JSON.parse(JSON.stringify(S)), ...inc };
   raw.room = { ...S.room, name: m.roomName ?? S.room.name };
+  setTimeout(() => { if (JSON.stringify([S.marble.solo.players[0]?.img, S.marble.solo.players[0]?.name, S.room.name]) !== meBefore) roomRefreshMe(); }, 0);
   S = load(raw); S.marble.cam.deviceId = camDev || S.marble.cam.deviceId;
   save();
   await rcFetchFiles(); await loadBlobs();
@@ -2322,7 +2335,7 @@ function rcStatus() {
 /* ================= layout / boot ================= */
 /* 새 버전 자동 반영: 인터넷 주소로 열었을 때 1분마다 version.txt 확인 → 바뀌었으면
    후원 연출이 없는 틈에 새로고침 (설정·합방은 저장돼 있어서 그대로 이어짐) */
-const APP_VERSION = '20261214-063055';
+const APP_VERSION = '20261214-063652';
 function autoUpdate() {
   if (!/^https?:$/.test(location.protocol) || APP_VERSION.startsWith('__')) return;
   let pending = false;
