@@ -360,6 +360,59 @@ i.dz svg{width:100%;height:auto}
 #mList .li em{margin-left:auto;padding-left:10px;font-style:normal;font-weight:600;font-size:13px;opacity:.85;overflow:hidden;text-overflow:ellipsis;max-width:150px}
 #mList .li.off{opacity:.45}
 .nm{margin-top:-5px;padding:1px 7px;border-radius:999px;background:#1d1f27;color:#fff;font-size:12px;font-weight:700;white-space:nowrap;max-width:110px;overflow:hidden;text-overflow:ellipsis;border:2px solid var(--pc);position:relative}
+/* ---------- 설정창 새 디자인 (카드형) ---------- */
+#panel{--blue:#5b5bf0;--line:#eceef4;--text:#23263a;--sub:#8b8fa3;width:520px;background:#f5f6fb}
+#panel header{background:linear-gradient(135deg,#6d5ef5,#b05cf0);color:#fff;border:0;padding:14px 18px}
+#panel header b{font-size:16.5px;letter-spacing:-.2px}
+#panel header span{color:rgba(255,255,255,.85)}
+#panel header .btn{background:rgba(255,255,255,.2);border-color:transparent;color:#fff}
+#panel .tabs{gap:4px;padding:8px 10px;background:#fff;border-bottom:1px solid var(--line)}
+#panel .tabs button{border:0;border-radius:10px;padding:9px 0;font-weight:600;font-size:13.5px}
+#panel .tabs button.on{background:#eef0ff;color:var(--blue)}
+#panel .tabbody{padding:12px 12px 24px}
+#panel .group,#panel .card,#panel .hero{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;box-shadow:0 1px 2px rgba(20,20,60,.04)}
+#panel details.card{padding:0}
+#panel .card>summary{list-style:none;display:flex;align-items:center;gap:8px;padding:13px 16px;cursor:pointer;font-weight:700;font-size:14px;color:var(--text);user-select:none}
+#panel .card>summary::-webkit-details-marker{display:none}
+#panel .card>summary:hover{background:#fafaff;border-radius:14px}
+#panel .card .cs{margin-left:auto;font-weight:500;font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:62%}
+#panel .card .chev{color:var(--sub);transition:transform .2s;font-size:12px}
+#panel .card>summary .ct+.chev{margin-left:auto}
+#panel details.card:not([open]) .chev{transform:rotate(-90deg)}
+#panel .card .cb{padding:2px 16px 14px;border-top:1px solid var(--line)}
+#panel .card .group{border:0;box-shadow:none;padding:10px 0 0;margin:0;border-radius:0;background:none}
+#panel .row{border-bottom:1px solid #f2f3f7}
+#panel .card .row:last-child,#panel .hero .row{border-bottom:0}
+#panel .lbl{width:100px;color:#4a4e63}
+#panel .hero{display:flex;align-items:center;gap:14px}
+#panel .hero b{font-size:16px}
+#panel .amt{margin-top:7px;font-size:13px;color:var(--sub);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#panel .amt input{width:92px}
+.switch{position:relative;width:48px;height:28px;flex:none;cursor:pointer}
+.switch input{opacity:0;width:0;height:0;position:absolute}
+.switch i{position:absolute;inset:0;background:#d3d6e2;border-radius:99px;transition:.2s}
+.switch i::after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.switch input:checked+i{background:#5b5bf0}
+.switch input:checked+i::after{transform:translateX(20px)}
+#panel .btn{border-radius:8px;border-color:#dcdff8}
+#panel .seg{border-radius:10px;border-color:#dcdff8}
+#panel .testbar{background:#fff;padding:10px 12px;gap:6px;box-shadow:0 -4px 12px rgba(20,20,60,.05)}
+#panel .testbar .btn{padding:8px 12px}
+#panel .rcpill{border-radius:10px;padding:8px 12px}
+.pill{display:inline-block;margin-left:6px;padding:2px 9px;border-radius:99px;background:#f1f3f5;color:#6b7083;font-size:11.5px;font-weight:600;vertical-align:middle}
+.pill.ok{background:#e6fcf5;color:#087f5b}.pill.bad{background:#fff0f0;color:#d6336c}
+#panel .camcard .ch{font-weight:700;font-size:14px;margin-bottom:6px}
+.camgrid{display:flex;gap:14px;margin-top:12px;align-items:flex-start}
+#panel .campv{position:relative;width:150px;height:150px;flex:none;border-radius:12px;background:repeating-conic-gradient(#e9ebf2 0 25%,#fff 0 50%) 0 0/16px 16px;overflow:hidden}
+#panel .campv canvas,#panel .campv img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#panel .campv img:not([src]){display:none}
+.cpl{position:absolute;left:6px;bottom:6px;font-size:10.5px;background:rgba(0,0,0,.55);color:#fff;padding:2px 6px;border-radius:6px}
+#panel .camgrid .lbl{width:66px;font-size:12.5px}
+#panel .camgrid .row{flex-wrap:nowrap;padding:7px 0}
+#panel .camgrid output{width:40px}
+#panel .camgrid input[type=range]{min-width:0}
+#panel details.adv{margin-top:12px;border-top:1px dashed var(--line);padding-top:8px}
+ol.steps{margin:8px 0;padding-left:20px;font-size:12.5px;line-height:1.75}
 </style>
 </head>
 <body>
@@ -834,37 +887,50 @@ function logList(sec) {
     <span class="lt">${hm(x.t)}</span><span class="ln">${esc(x.nick)}</span><span class="la">${x.amt.toLocaleString()}원</span><b class="lr">${esc(x.result)}</b></div>`).join('')
     : '<div class="logempty">아직 결과가 없어요. 후원이 들어오거나 아래 테스트를 돌리면 여기 쌓여요.</div>'}</div>`;
 }
-function logGroup(sec) {
-  return `<div class="group"><div class="gh">🧾 ${sec === 'roulette' ? '룰렛' : '주류마블'} 결과 기록 <small><button class="btn sm" data-act="logClear" data-sec="${sec}">기록 지우기</button></small></div>${logList(sec)}</div>`;
+/* ---- 설정창 카드: 자주 쓰는 건 펼쳐두고 나머지는 접어서 한 줄 요약만 ---- */
+const UIKEY = 'donation-motion-ui';
+const CARDS = new Set((() => { try { return JSON.parse(localStorage.getItem(UIKEY)); } catch {} })() || ['r-items', 'r-log', 'm-log', 'm-players']);
+const card = (id, title, body, sum = '') => `<details class="card" data-card="${id}" ${CARDS.has(id) ? 'open' : ''}>
+  <summary><span class="ct">${title}</span>${sum ? `<span class="cs">${sum}</span>` : ''}<span class="chev">▾</span></summary><div class="cb">${body}</div></details>`;
+function heroCard(sec, icon, name, extra = '') {
+  const c = S[sec];
+  return `<div class="hero"><label class="switch" title="${name} 사용"><input type="checkbox" data-k="${sec}.enabled" ${c.enabled ? 'checked' : ''}><i></i></label>
+    <div class="grow"><b>${icon} ${name}</b> <span class="sub">켜기/끄기</span>
+      <div class="amt"><input type="number" data-k="${sec}.min" value="${c.min}" step="1000"> ~ <input type="number" data-k="${sec}.max" value="${c.max}" step="1000"> 원 후원이 오면 실행</div>${extra}</div></div>`;
 }
+const logBody = sec => `<div class="row" style="border:0;padding:8px 0 6px"><span class="sub grow">최근 100개 · OBS에서 나온 결과도 여기 쌓여요</span><button class="btn sm" data-act="logClear" data-sec="${sec}">기록 지우기</button></div>${logList(sec)}`;
+const logSum = sec => { const r = LOG.filter(x => x.sec === sec); return r.length ? `${r.length}건 · 최근: ${esc(r[0].result)}` : '아직 없음'; };
+function logGroup(sec) { return card(sec === 'roulette' ? 'r-log' : 'm-log', '🧾 결과 기록', logBody(sec), logSum(sec)); }
 function renderRoulette() {
   const R = S.roulette;
   $('#tab-roulette').innerHTML = `
-    ${rowChk('roulette.enabled', '룰렛 사용', R.enabled)}
-    ${rowAmount('roulette')}
-    ${logGroup('roulette')}
-    <div class="group"><div class="gh">룰렛 항목 (이름 · 확률) <small>확률 합계 <b id="sum"></b></small></div>
-      <table class="items"><thead><tr><th>룰렛 값</th><th>룰렛 확률</th><th>시뮬 결과</th><th></th></tr></thead><tbody>
+    ${heroCard('roulette', '🎡', '룰렛')}
+    ${card('r-items', '🎯 룰렛 항목', `
+      <table class="items"><thead><tr><th>항목</th><th>확률</th><th>시뮬</th><th></th></tr></thead><tbody>
       ${R.items.map((it, i) => `<tr><td><input data-k="roulette.items.${i}.name" value="${esc(it.name)}"></td>
         <td><input type="number" class="num" data-k="roulette.items.${i}.prob" value="${it.prob}" min="0" step="0.1"> %</td>
         <td class="sim" data-sim="${i}">-</td>
         <td class="ops"><button class="ic" data-act="itemUp" data-i="${i}" title="위로">↑</button> <button class="ic" data-act="itemDel" data-i="${i}" title="삭제">−</button></td></tr>`).join('')}
       </tbody></table>
-      <div class="row" style="border:0"><button class="btn" data-act="itemAdd">+ 항목 추가</button><span class="grow"></span>
-        <input type="number" id="simN" value="1000" style="width:80px"><button class="btn primary" data-act="sim">룰렛 시뮬레이션</button></div>
-    </div>
-    <div class="row"><span class="lbl">룰렛 모션</span><div class="motions">
-      ${Object.entries(MOTION_NAMES).map(([k, v]) => `<label class="chk"><input type="checkbox" data-motion="${k}" ${R.motions.includes(k) ? 'checked' : ''}> ${v}</label>`).join('')}
-      </div><small class="sub full">여러 개 선택하면 후원마다 그중 하나가 랜덤으로 나옵니다</small></div>
-    ${rowRange('roulette.spinSec', '회전 시간', 2, 12, 0.5, R.spinSec, '초')}
-    ${fontPicker('roulette.labelFont', '룰렛 글씨체')}
-    ${rowText('roulette.title', '룰렛 제목', R.title, '룰렛 판 위쪽 분홍 띠 글씨 (비우면 숨김)')}
-    ${rowText('roulette.footer', '아래 문구', R.footer, '룰렛 판 아래 글씨 (비우면 숨김)')}
-    ${rowText('roulette.text', '후원 텍스트', R.text, '{닉네임} {금액} {메시지} 사용 가능')}
-    ${rowText('roulette.resultText', '결과 텍스트', R.resultText, '{결과} = 당첨 항목')}
-    ${resultGroup('roulette')}
-    ${mediaBlock('roulette')}
-    ${soundBlock('roulette')}`;
+      <div class="row" style="border:0"><button class="btn primary" data-act="itemAdd">+ 항목 추가</button><span class="grow"></span>
+        <input type="number" id="simN" value="1000" style="width:72px" title="몇 번 돌려볼지"><button class="btn" data-act="sim">확률 시뮬레이션</button></div>`,
+      `${R.items.length}개 · 합계 <b id="sum"></b>`)}
+    ${logGroup('roulette')}
+    ${card('r-look', '🎨 룰렛 모양', `
+      <div class="row"><span class="lbl">룰렛 모션</span><div class="motions">
+        ${Object.entries(MOTION_NAMES).map(([k, v]) => `<label class="chk"><input type="checkbox" data-motion="${k}" ${R.motions.includes(k) ? 'checked' : ''}> ${v}</label>`).join('')}
+        </div><small class="sub full">여러 개 고르면 후원마다 그중 하나가 랜덤으로 나와요</small></div>
+      ${rowRange('roulette.spinSec', '회전 시간', 2, 12, 0.5, R.spinSec, '초')}
+      ${fontPicker('roulette.labelFont', '룰렛 글씨체')}
+      ${rowText('roulette.title', '룰렛 제목', R.title, '룰렛 위쪽 띠 글씨 (비우면 숨김)')}
+      ${rowText('roulette.footer', '아래 문구', R.footer, '룰렛 아래 글씨 (비우면 숨김)')}`,
+      `${R.motions.map(m => MOTION_NAMES[m]).join(' · ')} · ${R.spinSec}초`)}
+    ${card('r-text', '💬 화면 문구', `
+      ${rowText('roulette.text', '후원 텍스트', R.text, '{닉네임} {금액} {메시지} 사용 가능')}
+      ${rowText('roulette.resultText', '결과 텍스트', R.resultText, '{결과} = 당첨 항목')}`, esc(R.resultText))}
+    ${card('r-result', '🏆 결과 화면', resultGroup('roulette'), esc(RESULT_THEMES[R.resultTheme]?.name || ''))}
+    ${card('r-media', '🖼 이미지 · 🔔 소리', mediaBlock('roulette') + soundBlock('roulette'),
+      `${S.roulette.media.kind !== 'none' ? '이미지 있음' : '이미지 없음'} · 소리 ${{ default: '기본', custom: '직접', none: '없음' }[R.sound.mode] || ''}`)}`;
   refreshSum();
 }
 function refreshSum() {
@@ -875,16 +941,14 @@ function refreshSum() {
 }
 
 function renderMarble() {
-  const M = S.marble, md = M.mode === 'party' ? 'party' : 'solo', B = M[md], room = roomOn(), pl = activePlayers();
+  const M = S.marble, md = M.mode === 'party' ? 'party' : 'solo', B = M[md], RV = roomView(), room = !!RV, pl = activePlayers();
+  const modeSeg = room ? `<div class="amt">🎲 합방 중 · 코드 <b>${esc(RV.code)}</b> (참가자·퇴장은 연동·합방 탭)</div>`
+    : `<div class="seg" style="margin-top:8px"><button data-act="mode" data-v="solo" class="${md === 'solo' ? 'on' : ''}">🍶 혼자 마시기</button>
+        <button data-act="mode" data-v="party" class="${md === 'party' ? 'on' : ''}">🎉 파티 (여러 말)</button></div>`;
   const playersHTML = room
-    ? `<div class="group"><div class="gh">합방 중 <small>코드 ${ROOM.code} · 참가자 목록·퇴장은 연동·합방 탭에서</small></div>
-        ${rowRange('marble.tokenScale', '말 크기', 0.6, 2, 0.1, M.tokenScale, '배')}</div>`
-    : `<div class="row"><span class="lbl">모드</span><div class="seg">
-        <button data-act="mode" data-v="solo" class="${md === 'solo' ? 'on' : ''}">🍶 혼자 마시기</button>
-        <button data-act="mode" data-v="party" class="${md === 'party' ? 'on' : ''}">🎉 파티 합방</button></div>
-        <small class="sub full">모드마다 말·칸 내용이 따로 저장돼요</small></div>
-      <div class="group"><div class="gh">말 설정
-        ${md === 'party' ? `<small><select data-change="pcount">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${n === M.party.count ? 'selected' : ''}>${n}명</option>`).join('')}</select></small>` : ''}</div>
+    ? card('m-players', '🐴 말', rowRange('marble.tokenScale', '말 크기', 0.6, 2, 0.1, M.tokenScale, '배'), '합방 중')
+    : card('m-players', '🐴 말', `
+        ${md === 'party' ? `<div class="row"><span class="lbl">말 수</span><select data-change="pcount">${[1, 2, 3, 4, 5, 6, 7, 8].map(n => `<option value="${n}" ${n === M.party.count ? 'selected' : ''}>${n}명</option>`).join('')}</select><span class="sub">모드마다 말·칸 내용이 따로 저장돼요</span></div>` : ''}
         ${pl.map((p, i) => `<div class="prow">
           <div class="pav" style="--pc:${PCOL[i]}">${p.img ? `<img src="${esc(p.img)}">` : i + 1}</div>
           <input class="pname" data-k="marble.${md}.players.${i}.name" value="${esc(p.name)}" placeholder="${i + 1}번말">
@@ -896,68 +960,79 @@ function renderMarble() {
         ${rowRange('marble.tokenScale', '말 크기', 0.6, 2, 0.1, M.tokenScale, '배')}
         <div class="row" style="border:0;padding-bottom:0"><span class="sub grow">이미지: JPG·PNG → 가운데 기준 1:1로 잘라 작게 줄여서 저장</span><button class="btn" data-act="resetPos">모든 말 출발로</button></div>
         ${md === 'party' ? `<div class="sub" style="margin-top:6px">후원 API에 <b>player 번호</b>나 <b>채널 ID</b>가 오면 <b>그 말만</b> 움직여요.</div>
-          <label class="chk" style="margin-top:6px;font-size:12.5px"><input type="checkbox" data-k="marble.msgPick" ${M.msgPick ? 'checked' : ''}> 후원 메시지에 "3번"이나 말 이름이 있으면 그 말 이동</label>` : ''}
-      </div>`;
+          <label class="chk" style="margin-top:6px;font-size:12.5px"><input type="checkbox" data-k="marble.msgPick" ${M.msgPick ? 'checked' : ''}> 후원 메시지에 "3번"이나 말 이름이 있으면 그 말 이동</label>` : ''}`,
+      pl.map(p => esc(p.name || '')).filter(Boolean).join(' · ') || `${pl.length}마리`);
   $('#tab-marble').innerHTML = `
-    ${rowChk('marble.enabled', '주류마블 사용', M.enabled)}
-    ${rowAmount('marble')}
+    ${heroCard('marble', '🎲', '주류마블', modeSeg)}
     ${logGroup('marble')}
-    <div class="group"><div class="gh">판 테마 <small>☆ 눌러 즐겨찾기 → 맨 앞으로</small></div>${themeGrid('board', THEMES, M.theme, 'theme')}</div>
-    ${fontPicker('marble.boardFont', '판 글씨체')}
-    ${rowRange('marble.boardScale', '판 글씨 크기', 0.7, 1.6, 0.05, M.boardScale, '배')}
-    ${rowRange('marble.cellW', '칸 가로 크기', 80, 270, 5, M.cellW, 'px')}
-    ${rowRange('marble.cellH', '칸 세로 크기', 80, 270, 5, M.cellH, 'px')}
-    <div class="row" style="border:0;padding-top:0"><span class="sub grow">1920×1080 기준. 너무 크게 하면 화면에 맞게 자동으로 줄어요.</span><button class="btn" data-act="cellSquare">정사각형 맞추기</button></div>
-    ${rowRange('marble.margin', '화면 끝 여백', 0, 80, 2, M.margin, 'px')}
-    ${resultGroup('marble')}
     ${playersHTML}
     ${camBlock()}
-    <div class="row"><span class="lbl">주사위</span><select data-k="marble.dice" data-num>
-      <option value="1" ${M.dice == 1 ? 'selected' : ''}>1개 (1~6칸)</option><option value="2" ${M.dice == 2 ? 'selected' : ''}>2개 (2~12칸)</option></select></div>
-    <div class="row"><span class="lbl">칸 수</span><input type="number" data-change="cellCount" value="${B.cells.length}" min="12" max="36" step="2"><span class="sub">짝수 12~36칸</span></div>
-    ${rowRange('marble.stepMs', '이동 속도', 150, 800, 10, M.stepMs, 'ms')}
-    ${rowRange('marble.glowSec', '도착 칸 빛남', 0.5, 6, 0.5, M.glowSec, '초')}
-    <div class="row"><span class="lbl">오버레이</span><label class="chk"><input type="checkbox" data-k="marble.alwaysShow" ${M.alwaysShow ? 'checked' : ''}> 판을 항상 화면에 표시</label></div>
-    ${rowText('marble.moveText', '이동 텍스트', M.moveText, '{칸수} = 이동 칸 수, {말} = 말 이름')}
-    ${rowText('marble.arriveText', '도착 텍스트', M.arriveText, '{도착} = 도착한 칸 내용 (결과 테마로 표시)')}
-    <div class="group"><div class="gh">칸 내용 (${md === 'party' ? '파티 합방' : '혼자 마시기'}) <small>출발 칸부터 화살표 방향으로 진행</small></div>
-      ${room ? `<div class="note">합방 중에는 방장이 보낸 칸 내용으로 진행돼요.${ROOM.role === 'host' ? ' 여기서 고친 뒤 연동·합방 탭의 "칸 내용 다시 보내기"를 누르세요.' : ''}</div>` : ''}
+    ${card('m-cells', '🗺 칸 내용', `
+      <div class="sub" style="margin:8px 0">${md === 'party' ? '파티' : '혼자 마시기'} 모드 칸 · 출발 칸부터 화살표 방향으로 진행</div>
+      ${room ? `<div class="note">합방 중에는 방장이 보낸 칸 내용으로 진행돼요.${RV.role === 'host' ? ' 여기서 고친 뒤 연동·합방 탭의 "칸 내용 다시 보내기"를 누르세요.' : ''}</div>` : ''}
+      <div class="row"><span class="lbl">칸 수</span><input type="number" data-change="cellCount" value="${B.cells.length}" min="12" max="36" step="2"><span class="sub">짝수 12~36칸</span></div>
       <div class="cells">${B.cells.map((c, i) => `<label class="cellin"><em>${i === 0 ? '출발' : i}</em><input data-k="marble.${md}.cells.${i}" value="${esc(c)}"></label>`).join('')}</div>
       <details><summary>줄바꿈으로 한 번에 입력</summary><textarea id="bulk" rows="8">${esc(B.cells.join('\n'))}</textarea>
-        <button class="btn primary" data-act="bulk">적용</button></details>
-    </div>
-    ${soundBlock('marble')}`;
+        <button class="btn primary" data-act="bulk">적용</button></details>`, `${B.cells.length}칸`)}
+    ${card('m-board', '🎨 판 꾸미기', `
+      <div class="gh" style="margin-top:10px">판 테마 <small>☆ 눌러 즐겨찾기 → 맨 앞으로</small></div>${themeGrid('board', THEMES, M.theme, 'theme')}
+      ${fontPicker('marble.boardFont', '판 글씨체')}
+      ${rowRange('marble.boardScale', '판 글씨 크기', 0.7, 1.6, 0.05, M.boardScale, '배')}
+      ${rowRange('marble.cellW', '칸 가로 크기', 80, 270, 5, M.cellW, 'px')}
+      ${rowRange('marble.cellH', '칸 세로 크기', 80, 270, 5, M.cellH, 'px')}
+      <div class="row" style="border:0;padding-top:0"><span class="sub grow">1920×1080 기준. 너무 크면 화면에 맞게 자동으로 줄어요.</span><button class="btn" data-act="cellSquare">정사각형 맞추기</button></div>
+      ${rowRange('marble.margin', '화면 끝 여백', 0, 80, 2, M.margin, 'px')}
+      <div class="row"><span class="lbl">항상 표시</span><label class="chk"><input type="checkbox" data-k="marble.alwaysShow" ${M.alwaysShow ? 'checked' : ''}> 후원이 없을 때도 판을 방송 화면에 띄우기</label></div>`,
+      `${esc(THEMES[M.theme]?.name || '')}${M.alwaysShow ? ' · 항상 표시' : ''}`)}
+    ${card('m-play', '🎲 주사위 · 속도', `
+      <div class="row"><span class="lbl">주사위</span><select data-k="marble.dice" data-num>
+        <option value="1" ${M.dice == 1 ? 'selected' : ''}>1개 (1~6칸)</option><option value="2" ${M.dice == 2 ? 'selected' : ''}>2개 (2~12칸)</option></select></div>
+      ${rowRange('marble.stepMs', '이동 속도', 150, 800, 10, M.stepMs, 'ms')}
+      ${rowRange('marble.glowSec', '도착 칸 빛남', 0.5, 6, 0.5, M.glowSec, '초')}`, `주사위 ${M.dice}개`)}
+    ${card('m-text', '💬 화면 문구', `
+      ${rowText('marble.moveText', '이동 텍스트', M.moveText, '{칸수} = 이동 칸 수, {말} = 말 이름')}
+      ${rowText('marble.arriveText', '도착 텍스트', M.arriveText, '{도착} = 도착한 칸 내용 (결과 테마로 표시)')}`, esc(M.moveText))}
+    ${card('m-result', '🏆 결과 화면', resultGroup('marble'), esc(RESULT_THEMES[M.resultTheme]?.name || ''))}
+    ${card('m-sound', '🔔 소리', soundBlock('marble'), { default: '기본 알림음', custom: '직접 설정', none: '사용 안 함' }[M.sound.mode] || '')}`;
   refreshTestPlayers();
 }
 function camBlock() {
-  const c = S.marble.cam, M = S.marble, room = roomOn();
-  const who = room ? '<span class="sub">합방에서는 <b>내 말</b>에 적용</span>'
+  /* 버추얼 말: 카메라는 실제로 OBS 화면에서 켜짐. 크롬 리모컨이면 OBS가 알려준 상태·미리보기를 보여줌 */
+  const c = S.marble.cam, M = S.marble, room = roomView(), R = rcOnline();
+  const cs = R ? (RC.st.cam || {}) : { ok: !!CAM.stream, err: CAM.err, label: CAM.devices.find(d => d.deviceId === c.deviceId)?.label || '', devices: CAM.devices.map(d => ({ id: d.deviceId, label: d.label })) };
+  const who = room ? '<span class="sub">합방에서는 <b>내 말</b>이 버추얼이 돼요</span>'
     : M.mode === 'party' ? `<select data-k="marble.cam.player" data-num>${activePlayers().map((p, i) => `<option value="${i + 1}" ${+c.player === i + 1 ? 'selected' : ''}>${esc(p.name || i + 1 + '번말')}</option>`).join('')}</select>`
-    : '<span class="sub">1번 말에 적용</span>';
-  return `<div class="group"><div class="gh">🎥 버추얼 말 (OBS 가상카메라 + 크로마키) <small>${CAM.stream ? '<b class="ok">켜짐</b>' : c.on ? '<b class="warn">카메라 연결 안 됨</b>' : '꺼짐'}</small></div>
-    <div class="row" style="padding-top:0"><span class="lbl">사용</span><label class="chk"><input type="checkbox" data-k="marble.cam.on" ${c.on ? 'checked' : ''}> 말 대신 가상카메라 속 버추얼을 말로 쓰기</label></div>
+    : '<span class="sub">내 말(1번)이 버추얼이 돼요</span>';
+  const state = !c.on ? '<span class="pill">꺼짐</span>' : cs.ok ? '<span class="pill ok">✅ 켜짐</span>' : cs.err ? '<span class="pill bad">⚠️ 카메라 연결 안 됨</span>' : '<span class="pill">연결 중…</span>';
+  const devs = cs.devices || [];
+  return `<div class="card camcard"><div class="ch">🎥 버추얼 말 ${state}</div>
+    <div class="sub" style="margin-bottom:10px">말 대신 <b>내 버추얼(VTube Studio 등)</b>이 판 위를 움직여요. 배경은 자동으로 빠져요.</div>
+    <button class="btn ${c.on ? '' : 'primary'} big" data-act="camToggle">${c.on ? '버추얼 말 끄기' : '🎥 버추얼 말 켜기'}</button>
     ${c.on ? `
-    ${CAM.err ? `<div class="note">${esc(CAM.err)}</div>` : ''}
-    <div class="row"><span class="lbl">카메라</span><select class="grow" data-change="camDev">${CAM.devices.length ? CAM.devices.map(d => `<option value="${esc(d.deviceId)}" ${d.deviceId === c.deviceId ? 'selected' : ''}>${esc(d.label || '카메라')}</option>`).join('') : '<option>카메라 목록 없음</option>'}</select><button class="btn" data-act="camRetry">다시 연결</button></div>
-    <div class="row"><span class="lbl">적용할 말</span>${who}</div>
-    <div class="row" style="align-items:flex-start"><span class="lbl">미리보기</span><div class="campv"><canvas class="camv" width="200" height="200"></canvas></div>
-      <div class="sub grow">초록 배경이 빠지고 버추얼만 남아야 해요.<br>안 빠지면 <b>크로마키 색</b>을 배경색에 맞추거나 <b>유사도</b>를 올려주세요.</div></div>
-    <div class="row"><span class="lbl">크로마키</span><label class="chk"><input type="checkbox" data-k="marble.cam.keyOn" ${c.keyOn ? 'checked' : ''}> 배경 빼기</label>
-      <input type="color" data-k="marble.cam.key" value="${esc(c.key)}" title="뺄 배경색"><span class="sub">뺄 배경색</span>
-      <label class="chk"><input type="checkbox" data-k="marble.cam.spill" ${c.spill ? 'checked' : ''}> 테두리 색 번짐 제거</label></div>
-    ${rowRange('marble.cam.sim', '유사도', 0.05, 0.8, 0.01, c.sim, '')}
-    ${rowRange('marble.cam.smooth', '부드럽게', 0.01, 0.4, 0.01, c.smooth, '')}
-    ${rowRange('marble.cam.zoom', '확대', 1, 5, 0.05, c.zoom, '배')}
-    ${rowRange('marble.cam.ox', '가로 위치', -50, 50, 1, c.ox, '')}
-    ${rowRange('marble.cam.oy', '세로 위치', -50, 50, 1, c.oy, '')}
-    ${rowRange('marble.cam.size', '버추얼 말 크기', 1, 4, 0.1, c.size, '배')}
-    <details><summary>OBS 설정 방법 (처음 한 번)</summary><div class="sub" style="margin-top:6px;line-height:1.7">
-      ① OBS에 <b>새 장면</b>(예: "버추얼말")을 만들고 버추얼(VTube Studio 등)만 넣은 뒤, 뒤에 <b>초록색 색상 소스</b>(#00B140)를 깔아요. 버추얼 프로그램에서 바로 초록 배경을 써도 돼요.<br>
-      ② OBS 오른쪽 아래 <b>가상 카메라 시작</b> 옆 ⚙ → 출력 유형 <b>장면</b> → "버추얼말" 선택 → 가상 카메라 시작.<br>
-      ③ OBS 바로가기 우클릭 → 속성 → 대상 맨 끝에 한 칸 띄우고 <code>--enable-media-stream</code> 붙인 뒤 OBS 다시 실행 (브라우저 소스가 카메라를 쓰려면 필요). 그래도 카메라가 안 잡히면 <code>--use-fake-ui-for-media-stream</code>도 붙여주세요.<br>
-      ④ 오버레이 브라우저 소스 → 상호작용 → 화면 더블클릭 → 여기서 카메라를 <b>OBS Virtual Camera</b>로 고르고 확대·위치로 얼굴/몸이 칸에 맞게 조절.<br>
-      ⑤ 방송 장면에 원래 버추얼이 따로 보이면 그 소스는 숨겨도 돼요. 말이 버추얼 대신 움직여요.<br>
-      · 카메라는 하나라서 버추얼 말은 <b>한 명</b>만 가능해요. 합방에서는 다른 사람 화면에는 내 말이 이미지로 보이고, 각자 자기 화면에서 자기 버추얼이 보여요.</div></details>` : ''}
+    ${cs.err ? `<div class="note">${esc(cs.err)}<br><b>해결:</b> 아래 '처음 한 번 OBS 준비'를 확인한 뒤 <button class="btn sm" data-act="camRetry">다시 연결</button></div>` : ''}
+    <div class="camgrid">
+      <div class="campv"><canvas class="camv" width="200" height="200"></canvas>${R ? '<img class="camv-r" alt="">' : ''}<span class="cpl">${R ? 'OBS 화면 미리보기' : '미리보기'}</span></div>
+      <div class="grow">
+        ${rowRange('marble.cam.size', '말 크기', 1, 4, 0.1, c.size, '배')}
+        ${rowRange('marble.cam.zoom', '얼굴 확대', 1, 5, 0.05, c.zoom, '배')}
+        ${rowRange('marble.cam.ox', '좌우 위치', -50, 50, 1, c.ox, '')}
+        ${rowRange('marble.cam.oy', '위아래 위치', -50, 50, 1, c.oy, '')}
+        <div class="row"><span class="lbl">적용할 말</span>${who}</div>
+      </div>
+    </div>
+    <details class="adv"><summary>배경이 덜 빠지거나 카메라를 바꾸고 싶을 때</summary>
+      <div class="row"><span class="lbl">카메라</span><select class="grow" data-change="camDev">${devs.length ? devs.map(d => `<option value="${esc(d.id)}" ${d.label === cs.label ? 'selected' : ''}>${esc(d.label || '카메라')}</option>`).join('') : '<option>(OBS 가상 카메라 자동 선택)</option>'}</select></div>
+      <div class="row"><span class="lbl">배경색</span><button class="btn" data-act="camAutoKey">✨ 배경색 자동 맞추기</button>
+        <input type="color" data-k="marble.cam.key" value="${esc(c.key)}" title="뺄 배경색"><label class="chk"><input type="checkbox" data-k="marble.cam.keyOn" ${c.keyOn ? 'checked' : ''}> 배경 빼기</label></div>
+      ${rowRange('marble.cam.sim', '빼는 범위', 0.05, 0.8, 0.01, c.sim, '')}
+      ${rowRange('marble.cam.smooth', '테두리 부드럽게', 0.01, 0.4, 0.01, c.smooth, '')}
+      <label class="chk"><input type="checkbox" data-k="marble.cam.spill" ${c.spill ? 'checked' : ''}> 테두리 초록빛 없애기</label>
+    </details>` : ''}
+    <details class="adv"><summary>처음 한 번 OBS 준비 (3단계)</summary><ol class="steps">
+      <li>OBS에 <b>새 장면</b>("버추얼말")을 만들고 버추얼만 넣어요. 배경은 <b>초록색</b>(버추얼 프로그램의 초록 배경이나 OBS 색상 소스).</li>
+      <li>OBS 오른쪽 아래 <b>가상 카메라 시작</b> 옆 ⚙ → 출력 유형 <b>장면</b> → "버추얼말" → <b>가상 카메라 시작</b>.</li>
+      <li>OBS 바로가기 우클릭 → 속성 → 대상 맨 끝에 한 칸 띄우고 <code>--enable-media-stream --use-fake-ui-for-media-stream</code> 붙이고 OBS를 다시 켜요.</li>
+    </ol><div class="sub">그다음 위의 <b>버추얼 말 켜기</b>만 누르면 OBS 가상 카메라를 알아서 찾고 배경색도 자동으로 맞춰요. 방송 장면에 원래 버추얼이 따로 보이면 그 소스는 숨겨도 돼요.</div></details>
   </div>`;
 }
 function refreshTestPlayers() {
@@ -1058,7 +1133,11 @@ $('.tabs').addEventListener('click', e => {
   updateIdle();
 });
 const renderSec = s => s === 'roulette' ? renderRoulette() : renderMarble();
-panel.addEventListener('toggle', e => { const k = e.target.dataset?.fp; if (k) e.target.open ? OPEN.add(k) : OPEN.delete(k); }, true);
+panel.addEventListener('toggle', e => {
+  const k = e.target.dataset?.fp; if (k) e.target.open ? OPEN.add(k) : OPEN.delete(k);
+  const c = e.target.dataset?.card;   // 카드 펼침 상태 기억
+  if (c) { e.target.open ? CARDS.add(c) : CARDS.delete(c); try { localStorage.setItem(UIKEY, JSON.stringify([...CARDS])); } catch {} }
+}, true);
 panel.addEventListener('input', e => {
   const el = e.target;
   if (el.dataset.motion) {
@@ -1099,7 +1178,7 @@ panel.addEventListener('change', async e => {
     try { MB().players[+el.dataset.pimg].img = await squareImage(f, 128, f.type); save(); renderMarble(); if (!busy) renderBoard(); }
     catch { alert('이미지를 읽을 수 없어요.'); }
   }
-  if (el.dataset.change === 'camDev') { S.marble.cam.deviceId = el.value; save(); camStart(); }
+  if (el.dataset.change === 'camDev') rcOr('camDev', el.value);
   if (el.dataset.change === 'pcount') {
     S.marble.party.count = +el.value; save(); renderMarble(); if (!busy) renderBoard();
   }
@@ -1208,7 +1287,14 @@ document.addEventListener('click', e => {
     case 'roomClose': if (confirm('방을 닫을까요? 참가자도 모두 나가게 돼요.')) rcOr('roomClose'); break;
     case 'roomKick': if (confirm(`${b.dataset.name || '이 참가자'}님을 퇴장시킬까요?`)) rcOr('roomKick', b.dataset.id); break;
     case 'pOut': { const p = S.marble.party.players[i]; if (confirm(`${p.name || i + 1 + '번말'}을(를) 퇴장시킬까요?`)) removePartyPlayer(i); break; }
-    case 'camRetry': camStart(); break;
+    case 'camRetry': rcOr('camRetry'); break;
+    case 'camAutoKey': rcOr('camAutoKey'); break;
+    case 'camToggle': {
+      const on = !S.marble.cam.on;
+      if (rcOnline()) { S.marble.cam.on = on; save(); renderMarble(); toast(on ? '📡 OBS에서 버추얼 말을 켜는 중…' : '버추얼 말을 껐어요'); }   // OBS가 설정을 받아 카메라를 켬
+      else on ? camStart() : camStop();
+      break;
+    }
     case 'roomCells': rcOr('roomCells'); break;
     case 'roomReset': if (roomView()?.role === 'host' && confirm('모든 말을 출발로 돌릴까요?')) rcOr('roomReset'); break;
     case 'logClear': if (confirm('결과 기록을 지울까요?')) { LOG = LOG.filter(x => x.sec !== b.dataset.sec); localStorage.setItem(LOG_KEY, JSON.stringify(LOG)); $(`#log-${b.dataset.sec}`).outerHTML = logList(b.dataset.sec); } break;
@@ -1559,13 +1645,30 @@ async function camStart(stream) {
     CAM.err = e.name === 'NotAllowedError' ? '카메라 권한이 막혀 있어요. 브라우저/OBS에서 카메라를 허용해주세요.'
       : e.name === 'NotFoundError' || e.name === 'OverconstrainedError' ? '카메라를 찾을 수 없어요. OBS에서 가상 카메라를 시작했는지 확인해주세요.'
       : e.name === 'NotReadableError' ? '다른 프로그램이 카메라를 쓰고 있어서 열 수 없어요.' : (e.message || String(e));
-    renderMarble(); if (!busy) renderBoard(); return false;
+    renderMarble(); if (!busy) renderBoard(); rcStatus(); return false;
   }
   CAM.stream = stream;
   const v = CAM.video = document.createElement('video'); v.muted = true; v.playsInline = true; v.srcObject = stream; v.play().catch(() => {});
   CAM.src ||= Object.assign(document.createElement('canvas'), { width: 256, height: 256 });
   renderMarble(); if (!busy) renderBoard();
   CAM.raf = requestAnimationFrame(camFrame);
+  if (!c.keyAt) setTimeout(() => CAM.stream === stream && camAutoKey(true), 1500);   // 처음 켤 때 배경색 자동 맞춤
+  rcStatus();
+  return true;
+}
+/* 배경색 자동 맞추기: 카메라 화면 가장자리(배경) 색의 중간값 */
+function camAutoKey(quiet) {
+  const v = CAM.video; if (!v || !v.videoWidth) { if (!quiet) toast('카메라 화면이 아직 안 나와요. 잠시 후 다시 눌러 주세요.'); return false; }
+  const W = 64, H = 36, cv = Object.assign(document.createElement('canvas'), { width: W, height: H });
+  const x = cv.getContext('2d', { willReadFrequently: true }); x.drawImage(v, 0, 0, W, H);
+  const d = x.getImageData(0, 0, W, H).data, ch = [[], [], []];
+  for (let y = 0; y < H; y++) for (let i = 0; i < W; i++) {
+    if (y > 1 && y < H - 2 && i > 1 && i < W - 2) continue;
+    const o = (y * W + i) * 4; ch[0].push(d[o]); ch[1].push(d[o + 1]); ch[2].push(d[o + 2]);
+  }
+  const hex = '#' + ch.map(a => a.sort((p, q) => p - q)[a.length >> 1].toString(16).padStart(2, '0')).join('');
+  const c = S.marble.cam; c.key = hex; c.keyOn = true; c.keyAt = Date.now(); save();
+  renderMarble(); rcStatus(); if (!quiet) toast('배경색을 맞췄어요 ' + hex);
   return true;
 }
 const hexRGB = h => { const n = parseInt(String(h).replace('#', ''), 16) || 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; };
@@ -1598,6 +1701,9 @@ function camFrame(t) {
     ctx.putImageData(im, 0, 0);
   }
   document.querySelectorAll('canvas.camv').forEach(o => { const x = o.getContext('2d'); x.clearRect(0, 0, o.width, o.height); x.drawImage(cv, 0, 0, o.width, o.height); });
+  if (OVERLAY && RC.pvUntil > Date.now() && t - (RC.pvLast || 0) > 600) {   // 크롬 리모컨에 미리보기 보내기
+    RC.pvLast = t; try { rcPub('cam', { img: cv.toDataURL('image/webp', 0.7) }); } catch {}
+  }
 }
 
 /* ================= 1회용 합방 (MQTT 중계) ================= */
@@ -1976,7 +2082,8 @@ async function czBoot() {
    크롬(설정 창)에서 바꾼 설정·올린 파일·누른 버튼을 OBS 화면(?overlay)에 실시간으로 전달.
    실제 후원 처리·합방은 OBS가 맡고, 크롬은 결과 기록·말 위치·합방 상태를 받아서 보여줌.
    연결 고리: OBS 주소의 rc=비밀키 (중계 서버 위 나만 아는 채널). 파일은 내 사용권으로 Worker에 보관. */
-var RC = { client: null, st: null, timer: null, applying: false, pendingSet: null, wasOn: false };
+var RC = { client: null, st: null, ds: {}, timer: null, applying: false, pendingSet: null, wasOn: false,
+  id: Math.random().toString(36).slice(2, 10), since: Date.now(), obs: !!window.obsstudio };
 const RCKEY = 'donation-motion-rc';
 const RC_FILES = ['roulette.media', 'roulette.sound', 'marble.sound'];
 function rcKey(make) {
@@ -1989,8 +2096,7 @@ function rcKey(make) {
 }
 const rcTopic = s => 'dmrc/v1/' + rcKey() + '/' + s;
 function rcPub(sub, obj, retain = false) { if (RC.client?.connected && obj) RC.client.publish(rcTopic(sub), JSON.stringify(obj), { qos: 1, retain }); }
-const rcOnline = () => !OVERLAY && !!RC.st && Date.now() - (+RC.st.t || 0) < 40000;
-const roomView = () => rcOnline() ? RC.st.room : ROOM;
+const rcOnline = () => !OVERLAY && !!RC.st && Date.now() - (+RC.st.t || 0) < 40000;const roomView = () => rcOnline() ? RC.st.room : ROOM;
 async function rcBoot() {
   if (!GATE || RC.client || !rcKey()) return;
   if (!OVERLAY && !CZ.ok) return;   // 크롬은 치지직 로그인 뒤에
@@ -1998,14 +2104,15 @@ async function rcBoot() {
   if (RC.client) return;
   const c = RC.client = mq.connect(S.room.broker, { clientId: 'rc_' + Math.random().toString(36).slice(2, 10), clean: true, reconnectPeriod: 4000, connectTimeout: 10000 });
   c.on('connect', () => {
-    c.subscribe(OVERLAY ? [rcTopic('set'), rcTopic('cmd')] : [rcTopic('st'), rcTopic('log')], { qos: 1 });
+    c.subscribe(OVERLAY ? [rcTopic('set'), rcTopic('cmd')] : [rcTopic('st/+'), rcTopic('log'), rcTopic('cam')], { qos: 1 });
     if (OVERLAY) rcStatus(); else rcSyncFiles().then(rcSettingsNow);
   });
+  if (OVERLAY) addEventListener('pagehide', () => { try { c.publish(rcTopic('st/' + RC.id), '', { retain: true }); } catch {} });
   c.on('message', (topic, payload) => {
     let m; try { m = JSON.parse(new TextDecoder().decode(payload)); } catch { return; }
-    const sub = topic.split('/').pop();
+    const sub = topic.split('/')[3];
     if (OVERLAY) { if (sub === 'set') rcApply(m); else if (sub === 'cmd') rcCmd(m); }
-    else { if (sub === 'st') rcGotStatus(m); else if (sub === 'log') rcGotLog(m); }
+    else { if (sub === 'st') rcGotStatus(m); else if (sub === 'log') rcGotLog(m); else if (sub === 'cam') rcGotCam(m); }
   });
   setInterval(OVERLAY ? rcStatus : rcTick, OVERLAY ? 15000 : 5000);
   rcPill();
@@ -2042,9 +2149,19 @@ async function rcSyncFiles() {   // 리모컨 생기기 전에 올린 파일도 
   }
   if (changed) { RC.applying = true; save(); RC.applying = false; }
 }
+/* OBS 화면이 여러 개 연결돼 있으면(같은 주소를 크롬 탭에도 열었거나 소스를 두 번 넣은 경우)
+   진짜 OBS 화면 → 먼저 켜진 화면 순으로 하나만 "주 화면"으로 정해서 그 화면만 명령을 실행 */
+function rcPrimary() {
+  const now = Date.now();
+  return Object.values(RC.ds).filter(d => now - (+d.t || 0) < 40000)
+    .sort((a, b) => (b.obs ? 1 : 0) - (a.obs ? 1 : 0) || a.since - b.since || (a.id < b.id ? -1 : 1))[0] || null;
+}
 function rcGotStatus(m) {
+  if (!m?.id) return;
   const prevRoom = JSON.stringify(RC.st?.room || null);
-  RC.st = m;
+  RC.ds[m.id] = m;
+  const p = rcPrimary(); RC.st = p;
+  if (!p || p.id !== m.id) { rcTick(); if (prevRoom !== JSON.stringify(RC.st?.room || null) && curTab === 'link') renderLink(); return; }
   const M = S.marble;
   if ((+m.posAt || 0) > (+M.posAt || 0) && m.pos) {   // OBS에서 말이 움직였으면 여기도 같은 위치로
     for (const k of ['solo', 'party']) (m.pos[k] || []).forEach((v, i) => { if (M[k].players[i]) M[k].players[i].pos = v; });
@@ -2052,6 +2169,10 @@ function rcGotStatus(m) {
     refreshPosLabels(); if (!busy) renderBoard();
   }
   if (prevRoom !== JSON.stringify(m.room || null) && curTab === 'link') renderLink();
+  const cam = m.cam || {}, c = S.marble.cam;
+  if ((+cam.keyAt || 0) > (+c.keyAt || 0)) { c.key = cam.key; c.keyOn = true; c.keyAt = cam.keyAt; save(); }   // OBS가 자동으로 맞춘 배경색
+  const camSig = JSON.stringify([cam.ok, cam.err, cam.label, (cam.devices || []).length, cam.key]);
+  if (camSig !== RC.camSig) { RC.camSig = camSig; if (curTab === 'marble') renderMarble(); }
   rcTick();
 }
 function rcGotLog(e) {
@@ -2059,7 +2180,11 @@ function rcGotLog(e) {
   LOG.unshift(e); LOG.sort((a, b) => b.t - a.t); logSaved();
 }
 function rcTick() {   // 연결 상태가 바뀌면 화면 갱신
+  if (!OVERLAY) RC.st = rcPrimary();
   const on = rcOnline();
+  if (on && curTab === 'marble' && S.marble.cam.on && Date.now() - (RC.pvAsk || 0) > 4000) {   // 버추얼 미리보기 요청
+    RC.pvAsk = Date.now(); rcPub('cmd', { fn: 'camPv', t: Date.now(), to: RC.st.id });
+  }
   if (on !== RC.wasOn) { RC.wasOn = on; if (curTab === 'link') renderLink(); renderMarble(); }
   rcPill();
 }
@@ -2067,11 +2192,13 @@ function rcPill() {
   const el = $('#rcPill'); if (!el) return;
   if (OVERLAY || !GATE || !rcKey()) { el.style.display = 'none'; return; }
   const on = rcOnline(); el.style.display = ''; el.className = 'rcpill' + (on ? ' on' : '');
-  el.textContent = on ? `📡 OBS 연결됨 — 아래 버튼을 누르면 OBS 방송 화면에서 실행돼요${RC.st.busy ? ' (지금 연출 중)' : ''}`
-    : '📡 OBS 연결 안 됨 — 버튼은 이 창에서만 미리보기로 실행돼요';
+  const n = Object.values(RC.ds).filter(d => Date.now() - (+d.t || 0) < 40000).length;
+  el.textContent = !on ? '📡 OBS 연결 안 됨 — 버튼은 이 창에서만 미리보기로 실행돼요'
+    : RC.st.cz === false ? '⚠️ OBS가 치지직 로그인이 안 돼 있어요 — 연동 탭에서 주소를 다시 복사해 OBS에 넣어 주세요'
+    : `📡 OBS 연결됨${n > 1 ? ` (화면 ${n}개 중 ${RC.st.obs ? 'OBS' : '먼저 켜진'} 화면 하나만 사용)` : ''} — 버튼을 누르면 OBS 방송 화면에서 실행돼요${RC.st.busy ? ' · 지금 연출 중' : ''}`;
 }
 function rcOr(fn, ...args) {
-  if (rcOnline()) { rcPub('cmd', { fn, args, t: Date.now() }); toast('📡 OBS로 보냈어요'); return; }
+  if (rcOnline()) { rcPub('cmd', { fn, args, t: Date.now(), to: RC.st.id }); toast('📡 OBS로 보냈어요'); return; }
   RCF[fn](...args);
 }
 /* ---- OBS 쪽 ---- */
@@ -2081,10 +2208,15 @@ const RCF = {
   testM: d => { if (ROOM) { const { pi, ...x } = d; donate(x); } else enqueue({ ...d, type: 'marble' }); },
   roomCreate: () => roomCreate(), roomJoin: code => roomJoin(code), roomLeave: () => roomLeave(), roomClose: () => roomClose(),
   roomKick: id => roomKick(id), roomCells: () => hostResendCells(),
-  roomReset: () => { if (ROOM?.role === 'host') { S.room.hostState.players.forEach(p => p.pos = 0); hostPublish(); } }
+  roomReset: () => { if (ROOM?.role === 'host') { S.room.hostState.players.forEach(p => p.pos = 0); hostPublish(); } },
+  camRetry: () => camStart(), camAutoKey: () => camAutoKey(),
+  camDev: id => { S.marble.cam.deviceId = id; save(); camStart(); },
+  camPv: () => { RC.pvUntil = Date.now() + 9000; }   // 크롬에서 버추얼 미리보기를 보고 있는 동안만 보냄
 };
+function rcGotCam(m) { if (m?.img) document.querySelectorAll('img.camv-r').forEach(i => i.src = m.img); }
 function rcCmd(m) {
   if (!m || Date.now() - (+m.t || 0) > 60000) return;   // 오래된 명령은 무시
+  if (m.to && m.to !== RC.id) return;                   // 다른 OBS 화면에 보낸 명령
   const f = RCF[m.fn]; if (f) try { f(...(m.args || [])); } catch (e) { console.error(e); }
 }
 async function rcApply(m) {
@@ -2094,6 +2226,9 @@ async function rcApply(m) {
   if (inc.marble && (+inc.marble.posAt || 0) < (+M0.posAt || 0)) {   // 말 위치는 더 최근 것 유지
     for (const k of ['solo', 'party']) inc.marble[k]?.players?.forEach((p, i) => { if (M0[k].players[i]) p.pos = M0[k].players[i].pos; });
     inc.marble.posAt = M0.posAt;
+  }
+  if (inc.marble?.cam && (+inc.marble.cam.keyAt || 0) < (+M0.cam.keyAt || 0)) {   // 방금 자동으로 맞춘 배경색 유지
+    Object.assign(inc.marble.cam, { key: M0.cam.key, keyOn: M0.cam.keyOn, keyAt: M0.cam.keyAt });
   }
   const raw = { ...JSON.parse(JSON.stringify(S)), ...inc };
   raw.room = { ...S.room, name: m.roomName ?? S.room.name };
@@ -2121,7 +2256,9 @@ async function rcFetchFiles() {
 function rcStatus() {
   if (!OVERLAY || !RC.client?.connected) return;
   const M = S.marble;
-  rcPub('st', {
+  rcPub('st/' + RC.id, {
+    id: RC.id, since: RC.since, obs: RC.obs, cz: !!CZ.ok,
+    cam: { ok: !!CAM.stream, err: CAM.err || '', label: CAM.devices.find(d => d.deviceId === M.cam.deviceId)?.label || '', devices: CAM.devices.map(d => ({ id: d.deviceId, label: d.label })), key: M.cam.key, keyAt: M.cam.keyAt || 0 },
     t: Date.now(), me: S.room.me, busy, posAt: +M.posAt || 0,
     pos: { solo: M.solo.players.map(p => p.pos), party: M.party.players.map(p => p.pos) },
     room: ROOM ? { code: ROOM.code, role: ROOM.role, status: ROOM.status, state: ROOM.state && { hostId: ROOM.state.hostId, players: ROOM.state.players.map(p => ({ id: p.id, name: p.name, img: p.img, pos: p.pos, off: p.off })) } } : null
@@ -2131,7 +2268,7 @@ function rcStatus() {
 /* ================= layout / boot ================= */
 /* 새 버전 자동 반영: 인터넷 주소로 열었을 때 1분마다 version.txt 확인 → 바뀌었으면
    후원 연출이 없는 틈에 새로고침 (설정·합방은 저장돼 있어서 그대로 이어짐) */
-const APP_VERSION = '20261214-055757';
+const APP_VERSION = '20261214-061837';
 function autoUpdate() {
   if (!/^https?:$/.test(location.protocol) || APP_VERSION.startsWith('__')) return;
   let pending = false;
@@ -2182,7 +2319,11 @@ function setPanelScale(v) {
   document.documentElement.style.setProperty('--ps', v);
 }
 setPanelScale(panelScale());
-function togglePanel() { document.body.classList.toggle('hidepanel'); fit(); }
+function togglePanel() {
+  // 크롬 리모컨으로 연결된 OBS 화면은 패널을 열지 않음 (열면 방송에 그대로 보임)
+  if (OVERLAY && rcKey() && document.body.classList.contains('hidepanel')) return;
+  document.body.classList.toggle('hidepanel'); fit();
+}
 addEventListener('keydown', e => {
   // F2 또는 Ctrl+Shift+S (F2를 다른 프로그램 단축키로 쓰는 경우)
   if (e.key === 'F2' || (e.ctrlKey && e.shiftKey && e.code === 'KeyS')) { e.preventDefault(); togglePanel(); }
@@ -2203,7 +2344,7 @@ addEventListener('storage', async e => {
 if (OVERLAY) document.body.classList.add('overlay', 'hidepanel');
 (async () => {
   await loadBlobs(); renderAll(); fit(); updateIdle(); wsConnect();
-  if (S.marble.cam.on) camStart();   // 버추얼 말 켜져 있었으면 다시 연결
+  if (S.marble.cam.on && (OVERLAY || !rcKey())) camStart();   // 버추얼 말 켜져 있었으면 다시 연결 (크롬 리모컨에서는 OBS가 카메라를 씀)
   autoUpdate();
   await czBoot();
   rcBoot();
