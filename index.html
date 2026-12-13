@@ -44,6 +44,8 @@ input[type=range]{accent-color:var(--blue)}
 .gh{font-weight:700;font-size:13px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .gh small{font-weight:400;color:var(--sub)}
 .btn.sm{padding:3px 8px;font-size:11px}
+#panelHot{position:fixed;left:0;top:0;width:90px;height:90px;z-index:10000;background:transparent;cursor:pointer}
+body:not(.hidepanel) #panelHot{display:none}
 body.overlay.hidepanel #czLock{display:none}  /* 방송 화면에는 잠금 창을 띄우지 않음 (F2로 패널 열면 보임) */
 #czLock{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:rgba(20,18,40,.72);backdrop-filter:blur(6px)}
 .czcard{width:min(420px,90vw);background:#fff;border-radius:18px;padding:28px 26px;text-align:center;display:flex;flex-direction:column;gap:10px;box-shadow:0 20px 60px rgba(0,0,0,.35);font-family:inherit}
@@ -357,7 +359,7 @@ i.dz svg{width:100%;height:auto}
 </head>
 <body>
 <aside id="panel">
-  <header><b>🎛️ 후원 모션 스튜디오</b><span>F2 = 설정 패널 열기/닫기</span></header>
+  <header><b>🎛️ 후원 모션 스튜디오</b><span title="F2 · Ctrl+Shift+S · 왼쪽 위 구석 더블클릭">패널 닫기 <button class="btn sm" data-act="panelClose">✕</button></span></header>
   <nav class="tabs">
     <button data-tab="roulette" class="on">🎡 룰렛</button>
     <button data-tab="marble">🎲 주류마블</button>
@@ -944,7 +946,7 @@ function camBlock() {
       ① OBS에 <b>새 장면</b>(예: "버추얼말")을 만들고 버추얼(VTube Studio 등)만 넣은 뒤, 뒤에 <b>초록색 색상 소스</b>(#00B140)를 깔아요. 버추얼 프로그램에서 바로 초록 배경을 써도 돼요.<br>
       ② OBS 오른쪽 아래 <b>가상 카메라 시작</b> 옆 ⚙ → 출력 유형 <b>장면</b> → "버추얼말" 선택 → 가상 카메라 시작.<br>
       ③ OBS 바로가기 우클릭 → 속성 → 대상 맨 끝에 한 칸 띄우고 <code>--enable-media-stream</code> 붙인 뒤 OBS 다시 실행 (브라우저 소스가 카메라를 쓰려면 필요). 그래도 카메라가 안 잡히면 <code>--use-fake-ui-for-media-stream</code>도 붙여주세요.<br>
-      ④ 오버레이 브라우저 소스 → 상호작용 → F2 → 여기서 카메라를 <b>OBS Virtual Camera</b>로 고르고 확대·위치로 얼굴/몸이 칸에 맞게 조절.<br>
+      ④ 오버레이 브라우저 소스 → 상호작용 → 왼쪽 위 구석 더블클릭 → 여기서 카메라를 <b>OBS Virtual Camera</b>로 고르고 확대·위치로 얼굴/몸이 칸에 맞게 조절.<br>
       ⑤ 방송 장면에 원래 버추얼이 따로 보이면 그 소스는 숨겨도 돼요. 말이 버추얼 대신 움직여요.<br>
       · 카메라는 하나라서 버추얼 말은 <b>한 명</b>만 가능해요. 합방에서는 다른 사람 화면에는 내 말이 이미지로 보이고, 각자 자기 화면에서 자기 버추얼이 보여요.</div></details>` : ''}
   </div>`;
@@ -992,7 +994,7 @@ function renderLink() {
     <div class="group"><div class="gh">OBS 오버레이 주소 <small>1920×1080</small></div>
       <div class="copyrow"><input id="ovUrl" readonly value="${esc(ov)}"><button class="btn primary" data-act="copy">복사</button></div>
       ${tk ? '<div class="sub" style="margin-top:4px">🔑 내 로그인이 들어있는 주소라 OBS에서 따로 로그인할 필요 없어요. <b>다른 사람에게 공유하지 마세요.</b></div>' : GATE ? '<div class="sub" style="margin-top:4px">치지직 로그인 후 복사하면 OBS에서 따로 로그인할 필요가 없어요.</div>' : ''}
-      <details><summary>OBS 넣는 방법</summary><div class="sub" style="margin-top:4px">브라우저 소스 → URL에 붙여넣기, 너비 1920 · 높이 1080. 배경은 투명.<br>OBS는 저장 공간이 따로라서 소스 우클릭 → <b>상호작용</b> → <b>F2</b>로 설정하세요.</div></details></div>
+      <details><summary>OBS 넣는 방법</summary><div class="sub" style="margin-top:4px">브라우저 소스 → URL에 붙여넣기, 너비 1920 · 높이 1080. 배경은 투명.<br>OBS는 저장 공간이 따로라서 소스 우클릭 → <b>상호작용</b> → 화면 <b>왼쪽 위 구석 더블클릭</b>(또는 F2 · Ctrl+Shift+S)으로 설정 패널을 여세요.</div></details></div>
     ${czSection()}
     ${roomSection()}
     <div class="group"><div class="gh">다른 후원 API 연결 <small>상태: <span id="wsState">-</span></small></div>
@@ -1161,6 +1163,7 @@ document.addEventListener('click', e => {
     }
     case 'copy': copyText($('#ovUrl').value, b); break;
     case 'wsConnect': wsConnect(); break;
+    case 'panelClose': togglePanel(); break;
     case 'czLogin': czLogin(false); break;
     case 'czOwner': czLogin(true); break;
     case 'czLogout': if (confirm('치지직 로그아웃할까요? 다시 로그인하기 전까지 사용할 수 없어요.')) { localStorage.removeItem(TKEY); CZ.ok = false; CZ.me = null; CZ.reason = 'login'; czConnect(); czGate(); renderLink(); } break;
@@ -1892,6 +1895,7 @@ function czGate() {
     <button class="btn primary big" data-act="czLogin">치지직으로 로그인</button>
     ${CZ.reason === 'owner' || /방송 주인이 등록/.test(CZ.msg) ? '<button class="btn big" data-act="czOwner">방송 주인으로 등록 (처음 한 번)</button>' : ''}
     <button class="btn" data-act="czRe">다시 확인</button>
+    ${OVERLAY ? '<button class="btn" data-act="panelClose">패널 닫기 (방송 화면으로)</button>' : ''}
     <small>OBS 안에서는 소스 우클릭 → 상호작용 창에서 로그인하세요.</small></div>`;
 }
 function czSection() {
@@ -1958,7 +1962,7 @@ async function czBoot() {
 /* ================= layout / boot ================= */
 /* 새 버전 자동 반영: 인터넷 주소로 열었을 때 1분마다 version.txt 확인 → 바뀌었으면
    후원 연출이 없는 틈에 새로고침 (설정·합방은 저장돼 있어서 그대로 이어짐) */
-const APP_VERSION = '20261214-043951';
+const APP_VERSION = '20261214-045224';
 function autoUpdate() {
   if (!/^https?:$/.test(location.protocol) || APP_VERSION.startsWith('__')) return;
   let pending = false;
@@ -2002,7 +2006,14 @@ function fit() {
   $('#stage').style.transform = `scale(${s})`;
 }
 addEventListener('resize', fit);
-addEventListener('keydown', e => { if (e.key === 'F2') { e.preventDefault(); document.body.classList.toggle('hidepanel'); fit(); } });
+function togglePanel() { document.body.classList.toggle('hidepanel'); fit(); }
+addEventListener('keydown', e => {
+  // F2 또는 Ctrl+Shift+S (F2를 다른 프로그램 단축키로 쓰는 경우)
+  if (e.key === 'F2' || (e.ctrlKey && e.shiftKey && e.code === 'KeyS')) { e.preventDefault(); togglePanel(); }
+});
+/* 마우스로 열기: 화면 왼쪽 위 구석을 더블클릭 (방송에는 안 보이는 투명한 영역) */
+{ const hot = document.createElement('div'); hot.id = 'panelHot'; hot.title = '더블클릭 = 설정 패널 열기/닫기';
+  hot.addEventListener('dblclick', togglePanel); document.body.appendChild(hot); }
 addEventListener('storage', async e => {
   if (e.key !== KEY || busy) return;
   const prevUrl = S.ws.url, room = S.room; S = load(); S.room = room; await loadBlobs(); renderAll(); updateIdle();
