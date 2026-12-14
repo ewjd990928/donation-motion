@@ -442,6 +442,37 @@ ol.steps{margin:8px 0;padding-left:20px;font-size:12.5px;line-height:1.75}
 .hp-thumbs .ic{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:0;background:#d6336c;color:#fff;cursor:pointer;line-height:20px;padding:0}
 .hp-mine{padding:10px 0;border-top:1px solid #eee}.hp-mine:first-of-type{border-top:0}
 .hp-reply{background:#f1ecff;border-radius:10px;padding:8px 10px;margin-top:4px}
+/* 1:1 상담 대화창 (카톡 느낌) */
+.chat{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:#f2f6fa;border:1px solid #d5e0ea}
+.chat.on{outline:3px dashed #7c4dff}
+.chat-top{display:flex;align-items:center;gap:8px;padding:10px 12px;background:#e3edf6;color:#1f2a36}
+.chat-top .btn.warn{background:#fff3cd;border-color:#f0c36d}
+.chat-diag{background:#fff;padding:8px 10px;max-height:260px;overflow:auto}
+.chat-log{padding:12px 10px;min-height:280px;max-height:52vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+#helpPage .chat-log{max-height:60vh}
+.cb{display:flex;flex-direction:column;max-width:100%}
+.cb.me{align-items:flex-end}
+.cb-who{font-size:12px;color:#33414f;margin:0 0 3px 4px;font-weight:600}
+.cb-row{display:flex;align-items:flex-end;gap:5px;max-width:86%}
+.cb.me .cb-row{flex-direction:row-reverse}
+.cb-b{background:#fff;border-radius:4px 14px 14px 14px;padding:8px 11px;font-size:13.5px;line-height:1.5;color:#1d1d1d;word-break:break-word;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+.cb.me .cb-b{background:#bfe6ff;border-radius:14px 4px 14px 14px}
+.cb.bot .cb-b{background:#f4f6f8}
+.cb-t{font-size:10.5px;color:#4d5d6c;white-space:nowrap}
+.cb-imgs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.cb-imgs img{max-width:200px;max-height:160px;border-radius:8px;cursor:zoom-in;display:block}
+.cb-day{align-self:center;font-size:11.5px;background:rgba(0,0,0,.08);color:#4d5d6c;border-radius:10px;padding:2px 10px}
+.cb-chips{display:flex;flex-wrap:wrap;gap:6px;padding-left:4px}
+.chip{border:1px solid #d6dde5;background:#fff;border-radius:16px;padding:5px 11px;font-size:12.5px;cursor:pointer;color:#2b3a49}
+.chip:hover{background:#f1ecff;border-color:#b9a4ff}
+.chat-thumbs{background:#eef2f6;padding:8px 10px;margin:0}
+.chat-in{display:flex;align-items:flex-end;gap:6px;padding:8px;background:#fff}
+.chat-in textarea{flex:1;resize:none;border:1px solid #e1e4e8;border-radius:10px;padding:8px 10px;font:inherit;font-size:13.5px;min-height:38px;box-sizing:border-box}
+.chat-cam{font-size:20px;cursor:pointer;padding:6px 4px;user-select:none}
+.chat-tip{background:#fff;padding:0 10px 8px;font-size:11.5px}
+#hpMsg{background:#fff;padding:0 10px 6px}#hpMsg:empty{display:none}
+.tabbadge{display:inline-block;min-width:16px;padding:0 5px;border-radius:9px;background:#ff3b5c;color:#fff;font-size:11px;line-height:16px;text-align:center;margin-left:2px}
+.hq-chat{background:#f2f6fa;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px;max-height:480px;overflow:auto;margin:6px 0}
+.sec-tb td{font-size:12.5px;vertical-align:top}.sec-why{font-weight:700;color:#c92a2a}
 .hq-row{border-top:1px solid #eee}.hq-head{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:100%;padding:10px 4px;cursor:pointer;font-size:14px}
 .hq-head:hover{background:#faf8ff}.hq-sum{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;min-width:0;text-align:right}
 .hq-body{padding:4px 6px 14px}
@@ -833,7 +864,8 @@ async function previewResult(sec, fresh = false) {
 /* ================= 주류마블 데이터 (합방 중이면 방 데이터) ================= */
 const MB = () => S.marble[S.marble.mode === 'party' ? 'party' : 'solo'];
 /* 합방 판 상태: OBS(또는 리모컨 없이 쓰는 화면)는 직접 가진 방, 크롬 리모컨은 OBS가 보내준 방을 그대로 그림 */
-const roomSt = () => (ROOM && ROOM.state) || (!OVERLAY && !ROOM && typeof rcOnline === 'function' && rcOnline() && RC.st?.room?.state) || null;
+// 합방 상태: 내가 방에 있으면 내 것, 크롬 리모컨·보조 OBS 화면이면 주 OBS 화면이 보내 준 것
+const roomSt = () => (ROOM && ROOM.state) || (!ROOM && typeof rcOnline === 'function' && (OVERLAY ? RC.sec : rcOnline()) && RC.st?.room?.state) || null;
 const roomMeId = () => ROOM ? S.room.me : RC.st?.room?.me || RC.st?.me;
 const roomOn = () => !!roomSt();
 const boardCells = () => roomOn() ? (roomSt().cells?.length ? roomSt().cells : MB().cells) : MB().cells;
@@ -942,7 +974,7 @@ const LOG_KEY = 'donation-motion-log';
 let LOG = []; try { LOG = JSON.parse(localStorage.getItem(LOG_KEY)) || []; } catch {}
 function addLog(sec, d, result) {
   LOG.unshift({ sec, t: Date.now(), nick: d.nickname || '익명', amt: +d.amount || 0, result });
-  logSaved(); rcPub('log', LOG[0]);   // OBS에서 나온 결과는 크롬 리모컨에도 보여줌
+  logSaved(); if (!d.mirror) rcPub('log', LOG[0]);   // OBS에서 나온 결과는 크롬 리모컨에도 보여줌 (보조 화면 것은 빼고)
 }
 function logSaved() {
   LOG = LOG.slice(0, 100); try { localStorage.setItem(LOG_KEY, JSON.stringify(LOG)); } catch {}
@@ -1444,6 +1476,33 @@ function copyText(text, btn) {
 
 /* ================= donation queue ================= */
 const queue = []; let busy = false;
+/* 같은 메시지 두 번 처리 방지: 중계 서버(MQTT qos1)는 같은 메시지를 두 번 보낼 수 있음 → 고유번호로 걸러냄 */
+const SEEN = new Map();
+function seenOnce(n) {
+  if (!n) return false;
+  if (SEEN.has(n)) { if (!seenOnce.told) { seenOnce.told = 1; report('dup', '같은 메시지가 두 번 와서 하나는 무시함', { n: String(n).split(':')[0] }); } return true; }
+  SEEN.set(n, 1); if (SEEN.size > 800) for (const k of SEEN.keys()) { SEEN.delete(k); if (SEEN.size < 600) break; }
+  return false;
+}
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+const RUN_MAX = 150000;   // 연출 하나가 이보다 오래 걸리면 멈춘 걸로 보고 다음으로 넘어감
+/* 연출에 쓸 랜덤 값을 미리 정함 → 보조 OBS 화면도 똑같이 따라 함 */
+function prepRun(d) {
+  if (d.type === 'roulette') {
+    const R = S.roulette, items = R.items.filter(i => String(i.name).trim()), ms = R.motions.length ? R.motions : ['wheel'];
+    if (d.wi == null && items.length) d.wi = pickWeighted(items);
+    d.motion ||= ms[rand(ms.length)];
+  } else if (!d.ev) {
+    const pl = activePlayers(), pi = d.pi ?? pickPlayer(d);
+    if (pi >= 0 && pl[pi]) { d.pi = pi; d.vals ||= Array.from({ length: S.marble.dice == 2 ? 2 : 1 }, () => 1 + rand(6)); if (d.from == null) d.from = pl[pi].pos || 0; }
+  }
+}
+function resetStage() {   // 멈춘 연출 정리
+  $('#rLayer').classList.remove('show'); $('#rBox').innerHTML = ''; $('#rAlert').innerHTML = '';
+  ['#mTurn', '#mDice', '#mMsg'].forEach(s => { const e = $(s); if (e) e.innerHTML = ''; });
+  $('#fx').replaceChildren(); prevEl = null;
+  try { renderBoard(); } catch {}
+}
 function route(amount) {
   const a = +amount, R = S.roulette, M = S.marble;
   if (R.enabled && a >= R.min && a <= R.max) return 'roulette';
@@ -1454,7 +1513,7 @@ function donate(d) {
   const type = route(d.amount);
   if (!type) { console.log('[donate] 해당 금액에 연결된 모션 없음', d); return false; }
   if (type === 'marble' && ROOM) {   // 합방 중: 내 후원 → 내 말만 (방장이 주사위를 굴려 모두에게 전달)
-    const req = { from: d.as || S.room.me, nickname: d.nickname, amount: d.amount, message: d.message || '' };   // as = 테스트 때 고른 참가자 말
+    const req = { from: d.as || S.room.me, nickname: d.nickname, amount: d.amount, message: d.message || '', n: uid() };   // as = 테스트 때 고른 참가자 말
     if (ROOM.role === 'host') hostHandleReq(req); else roomPub('req', req);
     return true;
   }
@@ -1467,15 +1526,26 @@ function donate(d) {
 }
 window.donate = donate;
 function enqueue(d) {
-  if (GATE && !CZ.ok) { console.log('[donate] 치지직 로그인(구독 확인) 전이라 실행하지 않음', d); czGate(); return; }
+  if (GATE && !CZ.ok) { console.log('[donate] 치지직 로그인(구독 확인) 전이라 실행하지 않음', d); report('dropped', '로그인 확인이 안 된 상태라 후원 연출을 건너뜀', { reason: CZ.reason || '' }); czGate(); return; }
   queue.push(d); pump();
 }
 async function pump() {
   if (busy) return; const d = queue.shift(); if (!d) return;
   busy = true;
   if (prevEl) { prevEl.remove(); prevEl = null; }
-  try { d.type === 'roulette' ? await runRoulette(d) : await runMarble(d); } catch (e) { console.error(e); }
-  busy = false;
+  try { prepRun(d); } catch (e) { console.error(e); }
+  RC.now = { type: d.type, nick: d.nickname || '', amt: +d.amount || 0, at: Date.now() };
+  if (OVERLAY && !d.mirror) rcPub('play', { ...d, n: d.n || uid(), by: RC.id, t0: Date.now() });   // 보조 OBS 화면도 같은 연출
+  rcStatus();
+  let wd;
+  try {
+    await Promise.race([d.type === 'roulette' ? runRoulette(d) : runMarble(d), new Promise((_, no) => wd = setTimeout(() => no(new Error('watchdog')), RUN_MAX))]);
+  } catch (e) {
+    if (e.message === 'watchdog') { report('stuck', `연출이 ${RUN_MAX / 1000}초 넘게 안 끝나서 다음으로 넘김`, { type: d.type, q: queue.length }); resetStage(); }
+    else { console.error(e); report('run', e.message, { type: d.type }, e.stack); }
+  }
+  clearTimeout(wd);
+  busy = false; RC.now = null;
   if (ROOM?.pending) { const st = ROOM.pending; ROOM.pending = null; applyRoomState(st); }
   if (RC.pendingSet && !queue.length) { const m = RC.pendingSet; RC.pendingSet = null; rcApply(m); }
   updateIdle(); pump(); rcStatus();
@@ -1587,9 +1657,9 @@ const MOTIONS = {
 async function runRoulette(d) {
   const R = S.roulette, items = R.items.filter(i => String(i.name).trim());
   if (!items.length) return;
-  const wi = pickWeighted(items);
+  const wi = d.wi != null && d.wi < items.length ? d.wi : pickWeighted(items);
   const ms = R.motions.length ? R.motions : ['wheel'];
-  const motion = ms[rand(ms.length)];
+  const motion = MOTIONS[d.motion] ? d.motion : ms[rand(ms.length)];
   await fontLoad(fam(R.labelFont));
   $('#mLayer').classList.remove('show');
   const layer = $('#rLayer'), box = $('#rBox');
@@ -1692,7 +1762,8 @@ async function runMarble(d) {
     vals = d.ev.vals; pl[pi].pos = (d.ev.from || 0) % n; layoutTokens(-1, false, true);
   } else {
     pi = d.pi ?? pickPlayer(d); if (pi < 0 || !pl[pi]) return;
-    vals = Array.from({ length: M.dice == 2 ? 2 : 1 }, () => 1 + rand(6));
+    vals = d.vals || Array.from({ length: M.dice == 2 ? 2 : 1 }, () => 1 + rand(6));
+    if (d.mirror && d.from != null) { pl[pi].pos = d.from % n; layoutTokens(-1, false, true); }   // 보조 화면: 주 화면과 같은 칸에서 출발
   }
   const P = pl[pi], dd = { ...d, pname: P.name || `${pi + 1}번말` };
   $('#rLayer').classList.remove('show'); $('#mLayer').classList.add('show');
@@ -1838,7 +1909,7 @@ function camFrame(t) {
 
 /* ================= 1회용 합방 (MQTT 중계) ================= */
 let ROOM = null, mqttLib = null;
-const ROOM_PREFIX = 'jumarble/v1/';
+const ROOM_PREFIX = 'jumarble/v2/';
 const genCode = () => Array.from({ length: 6 }, () => 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'[rand(31)]).join('');
 function loadMqtt() {
   return mqttLib ||= new Promise((res, rej) => {
@@ -1849,11 +1920,55 @@ function loadMqtt() {
   });
 }
 function roomStatus(t) { if (ROOM) ROOM.status = t; const el = $('#roomState'); if (el) el.textContent = t; rcStatus(); }
-const roomPub = (sub, obj, retain = false) => ROOM?.client?.publish(ROOM.base + '/' + sub, obj == null ? '' : JSON.stringify(obj), { qos: 1, retain });
+/* ===== 통신 암호화 =====
+   합방·리모컨은 공개 중계 서버를 지나감 → 주소(토픽)는 코드에서 만든 알아볼 수 없는 값, 내용은 AES-GCM 암호화.
+   코드·리모컨 키를 모르는 사람은 엿보지도, 가짜 메시지를 끼워 넣지도 못함 (끼워 넣으면 풀리지 않아서 버려짐) */
+const XK = new Map();
+function xkey(secret) {
+  if (!XK.has(secret)) XK.set(secret, (async () => {
+    const te = new TextEncoder();
+    const base = await crypto.subtle.importKey('raw', te.encode(secret), 'PBKDF2', false, ['deriveBits']);
+    const bits = new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: te.encode('donation-motion/x1'), iterations: 200000, hash: 'SHA-256' }, base, 384));
+    return { key: await crypto.subtle.importKey('raw', bits.slice(0, 32), 'AES-GCM', false, ['encrypt', 'decrypt']),
+      tid: Array.from(bits.slice(32, 48), b => b.toString(16).padStart(2, '0')).join('') };
+  })());
+  return XK.get(secret);
+}
+async function xseal(k, obj) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k.key, new TextEncoder().encode(JSON.stringify(obj))));
+  const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return out;
+}
+async function xopen(k, buf) {   // 실패하면 undefined (위조·손상된 메시지)
+  try {
+    const u = new Uint8Array(buf); if (u.length < 29) return undefined;
+    return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, k.key, u.slice(12))));
+  } catch { return undefined; }
+}
+function xbad(where) { if (!xbad.told) { xbad.told = 1; report('tamper', `${where}: 풀리지 않는(위조됐거나 다른 버전) 메시지를 버림`); } }
+function roomPub(sub, obj, retain = false) {
+  const R = ROOM; if (!R?.client) return;
+  R.tx = (R.tx || Promise.resolve()).then(async () => R.client.publish(R.base + '/' + sub, obj == null ? '' : await xseal(R.k, obj), { qos: 1, retain })).catch(() => {});
+}
 async function myIdentity() {
   const p = S.marble.solo.players[0];
   let img = ''; if (p.img) { try { img = await squareImage(p.img, 72, 'image/jpeg'); } catch {} }
-  return { id: S.room.me, name: myHorseName().slice(0, 12), img, tk: localStorage.getItem(TKEY) || '' };
+  return { id: S.room.me, name: myHorseName().slice(0, 12), img, tk: await roomProof() };
+}
+/* 합방 참가 확인: 로그인 티켓 대신 30분짜리 "구독 확인 증표"만 방에 보냄 (다른 참가자가 내 로그인을 쓸 수 없음) */
+async function roomProof() {
+  if (!GATE) return '';
+  if (roomProof.c && Date.now() - roomProof.at < 20 * 60e3) return roomProof.c;
+  try {
+    const r = await (await fetch(API_BASE + '/api/room/proof?t=' + encodeURIComponent(localStorage.getItem(TKEY) || ''), { cache: 'no-store' })).json();
+    if (r.ok) { roomProof.c = r.proof; roomProof.at = Date.now(); return r.proof; }
+  } catch {}
+  return '';
+}
+async function roomVerify(p) {
+  if (!p) return { ok: false, reason: 'login' };
+  try { return await (await fetch(API_BASE + '/api/room/check?p=' + encodeURIComponent(p), { cache: 'no-store' })).json(); }
+  catch { return { ok: false, reason: 'net' }; }
 }
 /* 합방 내 말 이름: 기본은 치지직 로그인한 채널 이름 (직접 바꾸면 그 이름) */
 function myHorseName() {
@@ -1869,8 +1984,10 @@ async function roomRefreshMe() {
 }
 async function roomConnect(code, role) {
   let mq; try { mq = await loadMqtt(); } catch (e) { toast(e.message); S.room.role = null; save(); return; }
-  const client = mq.connect(S.room.broker, { clientId: 'jm_' + S.room.me + '_' + Math.random().toString(36).slice(2, 6), clean: true, reconnectPeriod: 3000, connectTimeout: 10000 });
-  ROOM = { role, code, client, base: ROOM_PREFIX + code, state: null, pending: null, joined: false, status: '서버 연결 중…', seen: {}, hostSeen: Date.now() };
+  const k = await xkey('room:' + code);
+  if (ROOM) return;
+  const client = mq.connect(S.room.broker, { clientId: 'jm_' + Math.random().toString(36).slice(2, 12), clean: true, reconnectPeriod: 3000, connectTimeout: 10000 });
+  ROOM = { role, code, client, k, base: ROOM_PREFIX + k.tid, state: null, pending: null, joined: false, status: '서버 연결 중…', seen: {}, hostSeen: Date.now() };
   ROOM.hbTimer = setInterval(roomHeartbeat, HB_MS);
   renderLink();
   client.on('connect', () => {
@@ -1885,7 +2002,16 @@ async function roomConnect(code, role) {
   client.on('reconnect', () => roomStatus('다시 연결 중…'));
   client.on('offline', () => roomStatus('연결 끊김'));
   client.on('error', e => roomStatus('오류: ' + e.message));
-  client.on('message', (topic, payload) => { if (ROOM?.client === client) roomOnMessage(topic.slice(ROOM.base.length + 1), new TextDecoder().decode(payload)); });
+  client.on('message', (topic, payload) => {   // 받은 순서대로 풀어서 처리
+    const R = ROOM; if (R?.client !== client) return;
+    const sub = topic.slice(R.base.length + 1);
+    R.rx = (R.rx || Promise.resolve()).then(async () => {
+      if (!payload.length) return ROOM === R && roomOnMessage(sub, '');
+      const m = await xopen(R.k, payload);
+      if (m === undefined) return xbad('합방');
+      if (ROOM === R) roomOnMessage(sub, JSON.stringify(m));
+    }).catch(e => report('room', e.message, { sub }, e.stack));
+  });
 }
 function roomOnMessage(sub, txt) {
   let m = {}; if (txt) { try { m = JSON.parse(txt); } catch { return; } }
@@ -1919,7 +2045,9 @@ function roomOnMessage(sub, txt) {
       if (m.id === me) { hostHandOver(); toast('다른 참가자가 나를 퇴장시켜서 방장을 넘겼어요.'); }   // 방장도 퇴장 가능
       else hostKick(m.id);
       break;
-    case 'ev': enqueue({ type: 'marble', ev: m, nickname: m.nickname, amount: m.amount, message: m.message }); break;
+    case 'ev':   // 같은 주사위 결과가 두 번 와도 한 번만 움직임
+      if (seenOnce('ev:' + (m.n || m.id + ':' + m.t))) break;
+      enqueue({ type: 'marble', ev: m, nickname: m.nickname, amount: m.amount, message: m.message }); break;
   }
 }
 function applyRoomState(st) {
@@ -1942,7 +2070,7 @@ function hostPublish() { if (ROOM?.role !== 'host') return; S.room.hostState.hos
 async function hostJoin(m) {
   // 구독자 확인: 참가자의 치지직 사용권을 서버에 물어봄 (확인된 사람은 기억)
   if (GATE && m.id !== S.room.me && !(ROOM.okIds ||= {})[m.id]) {
-    const r = await czVerify(m.tk);
+    const r = await roomVerify(m.tk);
     if (!r.ok) { roomPub('full', { id: m.id, reason: r.reason === 'net' ? '구독 확인 서버에 연결하지 못했어요. 잠시 후 다시 참가해 주세요.' : '구독자만 합방에 참가할 수 있어요. 치지직 로그인과 구독을 확인해 주세요.' }); return; }
     ROOM.okIds[m.id] = true;
     if (ROOM?.role !== 'host') return;
@@ -1955,10 +2083,11 @@ async function hostJoin(m) {
   hostPublish();
 }
 function hostHandleReq(m) {
+  if (seenOnce('req:' + m.n)) return;   // 같은 후원 요청이 두 번 와도 한 번만 굴림
   const st = S.room.hostState, n = st.cells.length, p = st.players.find(x => x.id === m.from); if (!p) return;
   const vals = Array.from({ length: S.marble.dice == 2 ? 2 : 1 }, () => 1 + rand(6)), from = p.pos;
   p.pos = (from + vals.reduce((a, b) => a + b, 0)) % n;
-  roomPub('ev', { id: p.id, from, vals, nickname: m.nickname, amount: m.amount, message: m.message, t: Date.now() });
+  roomPub('ev', { id: p.id, from, vals, nickname: m.nickname, amount: m.amount, message: m.message, t: Date.now(), n: uid() });
   hostPublish();
 }
 function hostKick(id) {
@@ -2238,11 +2367,12 @@ function passPage() {
       ${ended.length ? `<details class="adv" style="margin-top:10px"><summary>최근 끝난 이용권 ${ended.length}명</summary>
         ${ended.map(p => `<div class="psrow"><div class="grow"><b>${esc(p.name || p.ch)}</b> <span class="sub">${esc(p.memo || '')} · ${fmtDay(p.exp)} 끝남</span></div></div>`).join('')}</details>` : ''}
     </div>
-    <div id="hqSlot"></div>
+    <div id="hqSlot"></div><div id="secSlot"></div>
     <p style="text-align:center"><a href="${esc(location.pathname)}">← 후원 모션 설정으로</a></p></div>`;
-  // ③ 문의 함: 따로 만든 칸을 끼워 넣음 (1분마다 새로 그려도 답변 쓰던 내용이 안 지워지게)
+  // ③ 상담·④ 보안 기록: 따로 만든 칸을 끼워 넣음 (1분마다 새로 그려도 답장 쓰던 내용이 안 지워지게)
   if (!HQ.el) { HQ.el = document.createElement('div'); HQ.el.className = 'pp-card'; HQ.el.id = 'hqBox'; hqLoad(); }
-  $('#hqSlot').appendChild(HQ.el);
+  if (!SEC.el) { SEC.el = document.createElement('div'); SEC.el.className = 'pp-card'; SEC.el.id = 'secBox'; secLoad(); }
+  $('#hqSlot').appendChild(HQ.el); $('#secSlot').appendChild(SEC.el);
 }
 /* ---- ③ 고객센터 문의 함 (방송 주인만, 서버도 주인 티켓만 허용) ---- */
 const HQ = { el: null, list: [], open: '', item: null, err: '' };
@@ -2255,40 +2385,65 @@ async function hqOpen(id) {
 }
 function hqRender() {
   const el = HQ.el; if (!el) return;
-  const keep = $('#hqReply')?.value, nNew = HQ.list.filter(x => x.st !== 'done').length, it = HQ.item;
-  el.innerHTML = `<h3>③ 고객센터 문의 <small>${nNew ? `<b style="color:#d6336c">새 문의 ${nNew}개</b> · ` : ''}전체 ${HQ.list.length}개 · 90일 뒤 자동 삭제</small><span class="grow"></span><button class="btn sm" data-act="hqReload">새로고침</button></h3>
+  const keep = $('#hqReply')?.value, nNew = HQ.list.filter(x => x.st === 'wait').length, it = HQ.item;
+  const stp = { wait: ['warn', '답장 필요'], answered: ['on', '답장함'], done: ['', '완료'] };
+  const tm = t => fmtDay(t);
+  const bub = m => `<div class="cb ${m.f === 'u' ? '' : 'me'}">${m.f === 'u' ? '' : `<div class="cb-who" style="text-align:right">${m.f === 's' ? '👩‍💻 상담원(나)' : '🤖 자동 안내'}</div>`}
+    <div class="cb-row"><div class="cb-b">${esc(m.t).replace(/\n/g, '<br>')}${m.imgs?.length ? `<div class="cb-imgs">${m.imgs.map(s => `<img src="${s}" data-act="hqImg">`).join('')}</div>` : ''}</div><span class="cb-t">${tm(m.at)}</span></div></div>`;
+  el.innerHTML = `<h3>③ 고객센터 상담 <small>${nNew ? `<b style="color:#d6336c">답장 기다리는 대화 ${nNew}개</b> · ` : ''}전체 ${HQ.list.length}개 · 90일 뒤 자동 삭제</small><span class="grow"></span><button class="btn sm" data-act="hqReload">새로고침</button></h3>
     ${HQ.err ? `<div class="sub">${esc(HQ.err)}</div>` : ''}
     ${HQ.list.length ? HQ.list.map(x => `<div class="hq-row ${x.id === HQ.open ? 'open' : ''}">
-      <button class="hq-head" data-act="hqOpen" data-id="${x.id}"><span class="pill ${x.st === 'done' ? 'on' : 'warn'}">${x.st === 'done' ? '답변함' : '새 문의'}</span>
-        <b>${esc(x.name || '')}</b> <span class="sub">${esc(x.cat || '')} · ${fmtDay(x.at)}${x.n ? ` · 📷${x.n}` : ''}</span><span class="grow sub hq-sum">${esc(x.sum || '')}</span></button>
+      <button class="hq-head" data-act="hqOpen" data-id="${x.id}"><span class="pill ${(stp[x.st] || stp.wait)[0]}">${(stp[x.st] || stp.wait)[1]}</span>
+        <b>${esc(x.name || '')}</b> <span class="sub">${fmtDay(x.last || x.at)} · 메시지 ${x.n || 1}개</span><span class="grow sub hq-sum">${esc(x.sum || '')}</span></button>
       ${x.id === HQ.open ? (!it ? '<div class="sub" style="padding:10px">불러오는 중…</div>' : it.err ? `<div class="sub">${esc(it.err)}</div>` : `<div class="hq-body">
-        <div style="white-space:pre-wrap">${esc(it.text)}</div>
-        ${it.contact ? `<div class="sub" style="margin-top:6px">연락처: <b>${esc(it.contact)}</b></div>` : ''}
-        ${it.imgs?.length ? `<div class="hp-thumbs big">${it.imgs.map(s => `<a href="${s}" target="_blank" rel="noopener" data-act="hqImg"><img src="${s}"></a>`).join('')}</div>` : ''}
-        ${it.diag ? `<details class="adv" open><summary>🔍 보낸 사람 화면 자동 진단</summary>${Object.entries(it.diag).map(([k, v]) => `<div class="sub"><b>${esc(k)}</b> · ${esc(String(v))}</div>`).join('')}</details>` : ''}
-        <textarea id="hqReply" rows="4" placeholder="답변 쓰기 (보낸 사람의 고객센터 탭 '내 문의 · 답변'에 보여요)">${esc(keep ?? it.reply ?? '')}</textarea>
-        <div class="copyrow" style="margin-top:6px"><button class="btn primary" data-act="hqSend">답변 저장</button><button class="btn" data-act="hqDone">답변 없이 완료 표시</button><span class="grow"></span><button class="btn sm danger" data-act="hqDel">삭제</button></div></div>`) : ''}
-    </div>`).join('') : HQ.err ? '' : '<div class="sub">아직 들어온 문의가 없어요.</div>'}`;
+        ${it.contact ? `<div class="sub">연락처: <b>${esc(it.contact)}</b></div>` : ''}
+        <div class="hq-chat">${(it.msgs || []).map(bub).join('')}</div>
+        ${it.diag ? `<details class="adv"><summary>🔍 보낸 사람 화면 자동 진단 (${fmtDay(it.diag._at || it.last)})</summary>${Object.entries(it.diag).filter(([k]) => k !== '_at').map(([k, v]) => `<div class="sub"><b>${esc(k)}</b> · ${esc(String(v))}</div>`).join('')}</details>` : ''}
+        <textarea id="hqReply" rows="3" placeholder="답장 쓰기 (보낸 사람의 고객센터 대화창에 바로 보여요)">${esc(keep ?? '')}</textarea>
+        <div class="copyrow" style="margin-top:6px"><button class="btn primary" data-act="hqSend">답장 보내기</button><button class="btn" data-act="hqDone">상담 완료</button><span class="grow"></span><button class="btn sm danger" data-act="hqDel">삭제</button></div></div>`) : ''}
+    </div>`).join('') : HQ.err ? '' : '<div class="sub">아직 들어온 상담이 없어요.</div>'}`;
+  const ch = el.querySelector('.hq-chat'); if (ch) ch.scrollTop = ch.scrollHeight;
 }
 document.addEventListener('click', async e => {
   const b = e.target.closest('#hqBox [data-act^=hq]'); if (!b) return;
   const a = b.dataset.act;
-  if (a === 'hqImg') { e.preventDefault(); const w = window.open(); if (w) w.document.write(`<body style="margin:0;background:#222"><img src="${b.querySelector('img').src}" style="max-width:100%">`); return; }
+  if (a === 'hqImg') { const w = window.open(); if (w) w.document.write(`<body style="margin:0;background:#222"><img src="${b.src}" style="max-width:100%">`); return; }
   if (a === 'hqReload') hqLoad();
   if (a === 'hqOpen') hqOpen(b.dataset.id);
   if (a === 'hqSend' || a === 'hqDone') {
-    const reply = a === 'hqSend' ? ($('#hqReply')?.value || '').trim() : (HQ.item?.reply || '');
-    if (a === 'hqSend' && !reply) return toast('답변을 적어 주세요.');
-    const r = await hqApi('/api/help/reply', { id: HQ.open }, { reply, done: true });
+    const text = a === 'hqSend' ? ($('#hqReply')?.value || '').trim() : '';
+    if (a === 'hqSend' && !text) return toast('답장을 적어 주세요.');
+    const r = await hqApi('/api/help/reply', { id: HQ.open }, { text, done: a === 'hqDone' });
     if (!r.ok) return toast(r.error || '저장하지 못했어요.');
-    toast(a === 'hqSend' ? '💬 답변을 저장했어요. 보낸 사람 화면에 보여요.' : '완료로 표시했어요.');
+    if ($('#hqReply')) $('#hqReply').value = '';
+    toast(a === 'hqSend' ? '💬 답장을 보냈어요. 보낸 사람 대화창에 보여요.' : '상담 완료로 표시했어요.');
     const id = HQ.open; HQ.open = ''; HQ.item = null; await hqLoad(); hqOpen(id);
   }
   if (a === 'hqDel') {
-    if (!confirm('이 문의를 지울까요? 되돌릴 수 없어요.')) return;
+    if (!confirm('이 대화를 지울까요? 되돌릴 수 없어요.')) return;
     await hqApi('/api/help/del', { id: HQ.open }, {}); HQ.open = ''; HQ.item = null; hqLoad();
   }
 });
+/* ---- ④ 보안 기록 (방송 주인만): 누가(IP·나라·통신사) 어떻게 건드렸는지 ---- */
+const SEC = { el: null, list: [], err: '' };
+const SEC_WHY = {
+  'forged-ticket': '위조된 로그인 티켓으로 접속 시도', 'not-owner': '주인 전용 기능(이용권·상담·기록)을 다른 사람이 시도',
+  'bad-admin-key': '틀린 관리 키로 관리 기능 시도', flood: '짧은 시간에 너무 많은 요청 (차단함)', probe: '없는 주소를 찔러봄 (취약점 탐색)',
+  'foreign-site': '우리 사이트가 아닌 다른 사이트에서 서버 호출 (브라우저가 막음)'
+};
+async function secLoad() { const r = await hqApi('/api/sec/list'); SEC.list = r.ok ? r.list : []; SEC.err = r.ok ? '' : (r.error || ''); secRender(); }
+function secRender() {
+  const el = SEC.el; if (!el) return;
+  const day = SEC.list.filter(x => Date.now() - x.at < 86400e3).length;
+  const ips = {}; SEC.list.forEach(x => (ips[x.ip] ||= []).push(x));
+  el.innerHTML = `<h3>④ 보안 기록 <small>${day ? `<b style="color:#d6336c">최근 24시간 ${day}건</b> · ` : ''}30일 보관 · IP ${Object.keys(ips).length}곳</small><span class="grow"></span><button class="btn sm" data-act="secReload">새로고침</button></h3>
+    <div class="sub" style="margin-bottom:6px">위조 티켓·주인 기능 무단 시도·과도한 요청·주소 찔러보기 같은 이상 접속만 남겨요. 정상 이용자의 IP는 남기지 않아요. 막힌 시도라 데이터는 안전해요.</div>
+    ${SEC.err ? `<div class="sub">${esc(SEC.err)}</div>` : SEC.list.length ? `<table class="pp-tb sec-tb"><tr><th>때</th><th>무슨 시도</th><th>IP · 위치 · 통신사</th><th>경로 · 브라우저</th></tr>
+      ${SEC.list.slice(0, 150).map(x => `<tr><td class="sub">${fmtDay(x.at)}</td><td><span class="sec-why">${esc(SEC_WHY[x.why] || x.why)}</span>${x.who ? `<div class="sub">로그인: ${esc(x.who)}</div>` : ''}${ips[x.ip].length > 1 ? `<div class="sub">이 IP ${ips[x.ip].length}회</div>` : ''}</td>
+        <td><b>${esc(x.ip)}</b><div class="sub">${esc(x.country || '?')} · ${esc(x.org || '')}</div></td><td class="sub">${esc(x.path || '')}<div>${esc(x.ua || '')}</div></td></tr>`).join('')}</table>`
+      : '<div class="sub">✅ 이상 접속 기록이 없어요.</div>'}`;
+}
+document.addEventListener('click', e => { if (e.target.closest('#secBox [data-act=secReload]')) secLoad(); });
 /* ---- 사용법 페이지 (주소 ?guide): 로그인 없이 누구나 볼 수 있음. 이용권 관리(?pass)는 여기 적지 않음 ---- */
 const GUIDEPAGE = new URLSearchParams(location.search).has('guide') && !OVERLAY;
 const guideHref = () => location.pathname + '?guide';
@@ -2370,8 +2525,8 @@ guidePage();
 /* ================= 💬 고객센터: 자동 진단 + 문의(사진 첨부) + 내 문의 답변 =================
    설정창 맨 오른쪽 탭, 그리고 로그인 전에도 열 수 있는 ?help 페이지 */
 const HELPPAGE = new URLSearchParams(location.search).has('help') && !OVERLAY;
-const HELPKEY = 'donation-motion-help';   // 로그인 안 하고 보낸 문의의 번호:확인키
-const HELP = { imgs: [], sending: false, mine: null, cat: '', text: '', contact: '' };
+const HELPKEY = 'donation-motion-help2';   // 내 상담 대화 번호·확인키 (로그인 안 해도 이어짐)
+const HELP = { imgs: [], sending: false, msgs: null, st: '', draft: '', faq: [], diagOpen: false };
 const HELP_CATS = ['로그인·구독', 'OBS 연결', '치지직 후원 연동', '버추얼 말(카메라)', '합방', '룰렛·주류마블 설정', '이용권', '기타'];
 /* 지금 상태를 자동으로 점검 → [상태, 제목, 설명, 해결 방법] */
 function helpDiag() {
@@ -2412,45 +2567,88 @@ const HELP_FAQ = [
   ['합방 코드가 안 맞거나 금방 끊겨요', '코드는 6자리(대문자)예요. 참가자도 구독자이거나 이용권이 있어야 해요. 방장 화면(OBS)이 꺼지면 다른 사람이 방장을 이어받아요.']
 ];
 function helpHTML() {
-  const d = helpDiag(), bad = d.filter(x => x[0] === 'bad' || x[0] === 'warn').length, logged = !!localStorage.getItem(TKEY);
-  const ico = { ok: '✅', warn: '⚠️', bad: '❌', info: 'ℹ️' };
-  return `${CZ.me?.owner ? `<div class="group hp-card"><div class="gh">📥 들어온 문의 보기 <small>방송 주인에게만 보여요</small></div>
-      <a class="btn primary" href="${esc(location.pathname)}?pass" target="_blank" rel="noopener">관리 페이지 → ③ 고객센터 문의 ↗</a></div>` : ''}
-    <div class="group hp-card"><div class="gh">🔍 자동 진단 <small>${bad ? `<b style="color:#d6336c">확인할 것 ${bad}개</b>` : '문제 없음'}</small><span class="grow"></span><button class="btn sm" data-act="helpRe">다시 점검</button></div>
-      ${d.map(([s, t, desc, fix]) => `<div class="hp-diag ${s}"><span class="hp-i">${ico[s]}</span><div class="grow"><b>${t}</b> <span class="sub">${desc}</span>${fix ? `<div class="hp-fix">👉 ${fix}</div>` : ''}</div></div>`).join('')}</div>
-    <div class="group hp-card"><div class="gh">❓ 자주 묻는 질문</div>
-      ${HELP_FAQ.map(([q, a]) => `<details class="adv hp-faq"><summary>${q}</summary><div class="sub">${a}</div></details>`).join('')}
-      <div class="sub" style="margin-top:6px"><a href="${esc(location.pathname)}?guide" target="_blank" rel="noopener">📖 전체 사용법 보기</a></div></div>
-    <div class="group hp-card"><div class="gh">✉️ 문의하기 <small>캡처 사진도 같이 보내 주세요</small></div>
-      <div class="row" style="border:0;padding-top:0"><span class="lbl">어떤 문제?</span><select id="hpCat">${HELP_CATS.map(c => `<option ${c === HELP.cat ? 'selected' : ''}>${c}</option>`).join('')}</select></div>
-      <textarea id="hpText" rows="5" placeholder="어떤 상황인지 적어 주세요. 예) OBS에 판이 안 떠요. 테스트 버튼을 눌러도 아무것도 안 나와요." maxlength="3000">${esc(HELP.text)}</textarea>
-      <div class="hp-drop" id="hpDrop">📷 <b>캡처 사진 넣기</b> — 여기로 끌어다 놓거나, <b>Ctrl+V</b>로 붙여넣거나, <label class="lnk">파일 고르기<input type="file" id="hpFile" accept="image/*" multiple hidden></label> (최대 4장)
-        <div class="sub">캡처: <b>Win + Shift + S</b> → 영역 선택 → 여기서 Ctrl+V</div></div>
-      ${HELP.imgs.length ? `<div class="hp-thumbs">${HELP.imgs.map((s, i) => `<div><img src="${s}"><button class="ic" data-act="helpImgDel" data-i="${i}" title="빼기">×</button></div>`).join('')}</div>` : ''}
-      ${logged ? '' : `<input id="hpContact" placeholder="답변 받을 연락처 (치지직 닉네임 등, 선택)" maxlength="80" value="${esc(HELP.contact)}" style="width:100%;margin-top:8px">`}
-      <div class="sub" style="margin:8px 0">보내면 위 <b>자동 진단 결과</b>도 같이 전달돼요. (로그인 정보·비밀번호는 보내지 않아요)</div>
-      <button class="btn primary big" data-act="helpSend" ${HELP.sending ? 'disabled' : ''} style="width:100%">${HELP.sending ? '보내는 중…' : '문의 보내기'}</button>
-      <div id="hpMsg" class="sub" style="margin-top:6px"></div></div>
-    <div class="group hp-card" id="hpMine"><div class="gh">📬 내 문의 · 답변<span class="grow"></span><button class="btn sm" data-act="helpMine">새로고침</button></div>
-      ${HELP.mine == null ? '<div class="sub">불러오는 중…</div>' : HELP.mine.length ? HELP.mine.map(m => `<div class="hp-mine">
-        <div><span class="pill ${m.reply ? 'on' : ''}">${m.reply ? '답변 완료' : '확인 중'}</span> <b>${esc(m.cat)}</b> <span class="sub">${fmtDay(m.at)}${m.n ? ` · 사진 ${m.n}장` : ''}</span></div>
-        <div class="sub" style="margin:4px 0;white-space:pre-wrap">${esc(m.text)}</div>
-        ${m.reply ? `<div class="hp-reply"><b>💬 답변</b> <span class="sub">${fmtDay(m.repliedAt)}</span><div style="white-space:pre-wrap;margin-top:4px">${esc(m.reply)}</div></div>` : ''}</div>`).join('') : '<div class="sub">아직 보낸 문의가 없어요.</div>'}</div>`;
+  const d = helpDiag(), bad = d.filter(x => x[0] === 'bad' || x[0] === 'warn').length;
+  const ico = { ok: '✅', warn: '⚠️', bad: '❌', info: 'ℹ️' }, tm = t => new Date(t).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' });
+  const day = t => new Date(t).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'short' });
+  const bub = (f, html, at, imgs = []) => {
+    const who = f === 'u' ? '' : `<div class="cb-who">${f === 's' ? '👩‍💻 상담원' : '🤖 자동 안내'}</div>`;
+    return `<div class="cb ${f === 'u' ? 'me' : f === 's' ? 'staff' : 'bot'}">${who}<div class="cb-row"><div class="cb-b">${html}${imgs.length ? `<div class="cb-imgs">${imgs.map(s => `<img src="${s}" data-act="helpZoom">`).join('')}</div>` : ''}</div>${at ? `<span class="cb-t">${tm(at)}</span>` : ''}</div></div>`;
+  };
+  let log = bub('b', `안녕하세요! 후원 모션 <b>1:1 상담</b>이에요 😊<br>어떤 문제가 있나요? 아래에서 고르거나 직접 적어 주세요. <b>캡처 사진</b>도 보낼 수 있어요.${bad ? `<br><br>⚠️ 지금 화면을 점검해 보니 <b>확인할 것이 ${bad}개</b> 있어요. 위 <b>🔍 자동 진단</b>을 눌러 보세요.` : ''}`)
+    + `<div class="cb-chips">${HELP_FAQ.map(([q], i) => `<button class="chip" data-act="helpFaq" data-i="${i}">${q}</button>`).join('')}</div>`;
+  let lastDay = '';
+  for (const m of HELP.msgs || []) {
+    const dd = day(m.at); if (dd !== lastDay) { lastDay = dd; log += `<div class="cb-day">${dd}</div>`; }
+    log += bub(m.f, esc(m.t).replace(/\n/g, '<br>'), m.at, m.imgs || []);
+  }
+  for (const i of HELP.faq) log += bub('u', esc(HELP_FAQ[i][0]), 0) + bub('b', HELP_FAQ[i][1] + '<br><br>그래도 안 되면 상황을 적어서 보내 주세요. 상담원이 확인해 드려요.', 0);
+  if (HELP.sending) log += `<div class="cb me"><div class="cb-row"><div class="cb-b" style="opacity:.6">보내는 중…</div></div></div>`;
+  const stTxt = { wait: '🟡 상담원 확인 중', answered: '🟢 답장 도착', done: '⚪ 상담 완료' }[HELP.st] || '';
+  return `${CZ.me?.owner ? `<div class="group hp-card"><div class="gh">📥 들어온 상담 보기 <small>방송 주인에게만 보여요</small></div>
+      <a class="btn primary" href="${esc(location.pathname)}?pass" target="_blank" rel="noopener">관리 페이지 → ③ 고객센터 상담 ↗</a></div>` : ''}
+    <div class="chat">
+      <div class="chat-top"><b>💬 1:1 상담</b><span class="sub">${stTxt}</span><span class="grow"></span>
+        <button class="btn sm ${bad ? 'warn' : ''}" data-act="helpDiag">🔍 자동 진단${bad ? ` <b>${bad}</b>` : ' ✅'}</button></div>
+      ${HELP.diagOpen ? `<div class="chat-diag">${d.map(([s, t, desc, fix]) => `<div class="hp-diag ${s}"><span class="hp-i">${ico[s]}</span><div class="grow"><b>${t}</b> <span class="sub">${desc}</span>${fix ? `<div class="hp-fix">👉 ${fix}</div>` : ''}</div></div>`).join('')}
+        <div class="sub" style="margin-top:6px"><a href="${esc(location.pathname)}?guide" target="_blank" rel="noopener">📖 전체 사용법 보기</a></div></div>` : ''}
+      <div class="chat-log" id="hpLog">${log}</div>
+      ${HELP.imgs.length ? `<div class="hp-thumbs chat-thumbs">${HELP.imgs.map((s, i) => `<div><img src="${s}"><button class="ic" data-act="helpImgDel" data-i="${i}" title="빼기">×</button></div>`).join('')}</div>` : ''}
+      <div class="chat-in" id="hpDrop">
+        <label class="chat-cam" title="사진 넣기 (최대 4장)">📷<input type="file" id="hpFile" accept="image/*" multiple hidden></label>
+        <textarea id="hpText" rows="1" placeholder="메시지 입력 (Enter 보내기 · Shift+Enter 줄바꿈)" maxlength="3000">${esc(HELP.draft)}</textarea>
+        <button class="btn primary" data-act="helpSend" ${HELP.sending ? 'disabled' : ''}>보내기</button></div>
+      <div class="sub chat-tip">캡처: <b>Win+Shift+S</b> → 여기서 <b>Ctrl+V</b> · 사진은 끌어다 놓아도 돼요 · 보내면 자동 진단 결과도 같이 전달돼요 (비밀번호·로그인 정보는 안 보내요)</div>
+      <div id="hpMsg" class="sub" style="color:#d6336c"></div>
+    </div>`;
 }
 function renderHelp() {
   const el = HELPPAGE ? $('#helpPage .hp-body') : $('#tab-help'); if (!el) return;
-  // 입력 중인 내용은 지켜 둠
-  HELP.cat = $('#hpCat')?.value || HELP.cat; HELP.text = $('#hpText')?.value ?? HELP.text; HELP.contact = $('#hpContact')?.value ?? HELP.contact;
+  const ta = $('#hpText'); if (ta) HELP.draft = ta.value;
+  const focused = document.activeElement === ta;
   el.innerHTML = helpHTML();
-  if (HELP.mine == null) { HELP.mine = []; helpLoadMine(); }
+  const log = $('#hpLog'); if (log) log.scrollTop = log.scrollHeight;
+  const t2 = $('#hpText'); if (t2) { helpGrow(t2); if (focused) { t2.focus(); t2.selectionStart = t2.selectionEnd = t2.value.length; } }
+  if (HELP.msgs == null) { HELP.msgs = []; helpLoad(); }
+  helpSeen();
 }
-async function helpLoadMine() {
-  const ids = JSON.parse(localStorage.getItem(HELPKEY) || '[]');
+const helpGrow = t => { t.style.height = 'auto'; t.style.height = Math.min(120, t.scrollHeight) + 'px'; };
+const helpIds = () => { try { return JSON.parse(localStorage.getItem(HELPKEY) || '{}'); } catch { return {}; } };
+async function helpLoad(quiet) {
+  const ids = helpIds();
   try {
-    const r = await (await fetch(API_BASE + '/api/help/mine?' + new URLSearchParams({ t: localStorage.getItem(TKEY) || '', ids: ids.join(',') }), { cache: 'no-store' })).json();
-    HELP.mine = r.ok ? r.list : [];
-  } catch { HELP.mine = []; }
-  renderHelp();
+    const r = await (await fetch(API_BASE + '/api/help/thread?' + new URLSearchParams({ t: localStorage.getItem(TKEY) || '', id: ids.id || '', key: ids.key || '' }), { cache: 'no-store' })).json();
+    if (!r.ok) return;
+    if (r.id && r.key) localStorage.setItem(HELPKEY, JSON.stringify({ id: r.id, key: r.key }));
+    const changed = JSON.stringify(r.msgs) !== JSON.stringify(HELP.msgs);
+    HELP.msgs = r.msgs || []; HELP.st = r.st || '';
+    if (changed || !quiet) { if (helpVisible()) renderHelp(); else helpBadge(); }
+  } catch {}
+}
+const helpVisible = () => HELPPAGE || (curTab === 'help' && !document.body.classList.contains('hidepanel') && !document.hidden);
+const SEENKEY = 'donation-motion-help-seen';
+function helpSeen() { if (!helpVisible() || !HELP.msgs) return; const last = Math.max(0, ...HELP.msgs.filter(m => m.f === 's').map(m => m.at)); if (last) localStorage.setItem(SEENKEY, last); helpBadge(); }
+function helpBadge() {   // 상담원 답장이 오면 탭에 빨간 숫자
+  const b = document.querySelector('.tabs [data-tab=help]'); if (!b) return;
+  const seen = +localStorage.getItem(SEENKEY) || 0, n = (HELP.msgs || []).filter(m => m.f === 's' && m.at > seen).length;
+  b.innerHTML = '💬 고객센터' + (n ? ` <span class="tabbadge">${n}</span>` : '');
+  if (n > (helpBadge.n || 0)) toast('💬 고객센터에 상담원 답장이 왔어요.');
+  helpBadge.n = n;
+}
+async function helpSend() {
+  const ta = $('#hpText'), text = (ta?.value || '').trim(), msg = $('#hpMsg');
+  if (!text && !HELP.imgs.length) { if (msg) msg.textContent = '메시지를 적거나 사진을 넣어 주세요.'; return; }
+  const ids = helpIds();
+  const body = JSON.stringify({ text, imgs: HELP.imgs, diag: helpDiagData(), name: CZ.me?.name || '' });
+  if (body.length > 2.9 * 1024 * 1024) { if (msg) msg.textContent = '사진이 너무 커요. 사진 수를 줄여 주세요.'; return; }
+  HELP.sending = true; HELP.draft = ''; if (ta) ta.value = ''; const imgs = HELP.imgs; HELP.imgs = []; HELP.faq = []; renderHelp();
+  let r; try {
+    r = await (await fetch(API_BASE + '/api/help/send?' + new URLSearchParams({ t: localStorage.getItem(TKEY) || '', id: ids.id || '', key: ids.key || '' }),
+      { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })).json();
+  } catch { r = { ok: false, error: '서버에 연결하지 못했어요. 인터넷을 확인해 주세요.' }; }
+  HELP.sending = false;
+  if (!r.ok) { HELP.draft = text; HELP.imgs = imgs; renderHelp(); const m = $('#hpMsg'); if (m) m.textContent = r.error || '보내지 못했어요.'; return; }
+  localStorage.setItem(HELPKEY, JSON.stringify({ id: r.id, key: r.key }));
+  HELP.msgs = r.msgs; HELP.st = r.st; renderHelp();
 }
 /* 사진 → 긴 변 1600px webp로 줄이기 */
 async function helpAddFiles(files) {
@@ -2468,46 +2666,40 @@ async function helpAddFiles(files) {
   }
   renderHelp();
 }
-async function helpSend() {
-  const text = ($('#hpText')?.value || '').trim(), msg = $('#hpMsg');
-  if (text.length < 2) { if (msg) msg.textContent = '어떤 문제인지 적어 주세요.'; return; }
-  HELP.cat = $('#hpCat').value; HELP.text = text; HELP.contact = $('#hpContact')?.value || '';
-  const body = JSON.stringify({ cat: HELP.cat, text, contact: HELP.contact, imgs: HELP.imgs, diag: helpDiagData(), name: CZ.me?.name || '' });
-  if (body.length > 2.9 * 1024 * 1024) { if (msg) msg.textContent = '사진이 너무 커요. 사진 수를 줄여 주세요.'; return; }
-  HELP.sending = true; renderHelp();
-  let r; try { r = await (await fetch(API_BASE + '/api/help/new?t=' + encodeURIComponent(localStorage.getItem(TKEY) || ''), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body })).json(); }
-  catch { r = { ok: false, error: '서버에 연결하지 못했어요. 인터넷을 확인해 주세요.' }; }
-  HELP.sending = false;
-  if (!r.ok) { renderHelp(); const m = $('#hpMsg'); if (m) m.textContent = r.error || '보내지 못했어요.'; return; }
-  const ids = JSON.parse(localStorage.getItem(HELPKEY) || '[]'); ids.unshift(r.id + ':' + r.key); localStorage.setItem(HELPKEY, JSON.stringify(ids.slice(0, 20)));
-  HELP.imgs = []; HELP.text = ''; if ($('#hpText')) $('#hpText').value = ''; toast('✉️ 문의를 보냈어요. 답변은 "내 문의 · 답변"에 올라와요.');
-  await helpLoadMine();
-}
 document.addEventListener('change', e => { if (e.target.id === 'hpFile') { helpAddFiles([...e.target.files]); e.target.value = ''; } });
+document.addEventListener('input', e => { if (e.target.id === 'hpText') helpGrow(e.target); });
+document.addEventListener('keydown', e => { if (e.target.id === 'hpText' && e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); helpSend(); } });
 document.addEventListener('paste', e => {
   if (!(curTab === 'help' || HELPPAGE) || !$('#hpDrop')) return;
   const files = [...(e.clipboardData?.files || [])].filter(f => /^image\//.test(f.type));
   if (files.length) { e.preventDefault(); helpAddFiles(files); }
 });
-document.addEventListener('dragover', e => { if (e.target.closest?.('#hpDrop')) { e.preventDefault(); e.target.closest('#hpDrop').classList.add('on'); } });
-document.addEventListener('dragleave', e => e.target.closest?.('#hpDrop')?.classList.remove('on'));
-document.addEventListener('drop', e => { const z = e.target.closest?.('#hpDrop'); if (!z) return; e.preventDefault(); z.classList.remove('on'); helpAddFiles([...e.dataTransfer.files]); });
+document.addEventListener('dragover', e => { const z = e.target.closest?.('.chat'); if (z) { e.preventDefault(); z.classList.add('on'); } });
+document.addEventListener('dragleave', e => e.target.closest?.('.chat')?.classList.remove('on'));
+document.addEventListener('drop', e => { const z = e.target.closest?.('.chat'); if (!z) return; e.preventDefault(); z.classList.remove('on'); helpAddFiles([...e.dataTransfer.files]); });
 function helpPage() {   // 로그인 전에도 열 수 있는 고객센터 페이지 (?help)
   if (!HELPPAGE || $('#helpPage')) return;
   const el = document.createElement('div'); el.id = 'helpPage'; el.className = 'ppage'; document.title = '고객센터 – 후원 모션';
-  el.innerHTML = `<div class="pp"><div class="pp-head"><span>💬 고객센터</span><small>후원 모션</small></div><div class="pp-card hp-body"></div>
+  el.innerHTML = `<div class="pp"><div class="pp-head"><span>💬 고객센터</span><small>후원 모션 1:1 상담</small></div><div class="pp-card hp-body"></div>
     <p style="text-align:center"><a href="${esc(location.pathname)}">← 후원 모션으로</a></p></div>`;
   document.body.appendChild(el); renderHelp();
 }
 setTimeout(helpPage, 0);   // 아래쪽 상수(버전 등)가 준비된 뒤에 그림
+// 답장 확인: 상담창을 보고 있으면 15초마다, 아니면 2분마다 (OBS 방송 화면은 안 함)
+if (!OVERLAY) {
+  setTimeout(() => helpLoad(true), 3000);
+  setInterval(() => { if (helpVisible()) helpLoad(true); }, 15000);
+  setInterval(() => { if (!helpVisible() && (localStorage.getItem(HELPKEY) || CZ.ok)) helpLoad(true); }, 120000);
+}
 /* 고객센터 버튼 (설정창 탭 + ?help 페이지 둘 다) */
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-act^=help]'); if (!b || !(b.closest('#tab-help') || b.closest('#helpPage'))) return;
   const a = b.dataset.act;
-  if (a === 'helpRe') renderHelp();
+  if (a === 'helpDiag') { HELP.diagOpen = !HELP.diagOpen; renderHelp(); }
   if (a === 'helpSend') helpSend();
-  if (a === 'helpMine') { HELP.mine = []; helpLoadMine(); }
+  if (a === 'helpFaq') { HELP.faq.push(+b.dataset.i); renderHelp(); }
   if (a === 'helpImgDel') { HELP.imgs.splice(+b.dataset.i, 1); renderHelp(); }
+  if (a === 'helpZoom') { const w = window.open(); if (w) w.document.write(`<body style="margin:0;background:#222"><img src="${b.src}" style="max-width:100%">`); }
 });
 if (PASSPAGE) setInterval(() => { if ($('#passPage .pp-tb')) passPage(); }, 60e3);   // 남은 시간 1분마다 갱신
 const PENDKEY = 'donation-motion-passcode';   // 로그인 전에 넣은 코드 (로그인 후 자동 등록)
@@ -2553,6 +2745,7 @@ async function czConnect() {
   if (!GATE) return;
   if (!S.chzzk?.on) return czStatus('꺼짐');
   if (!CZ.ok || !CZ.me) return czStatus('로그인 필요');
+  if (OVERLAY && !rcIsPrimary()) return czStatus(RC.ready ? '보조 화면 – 다른 OBS 화면이 후원을 받고 이 화면은 따라 해요' : '준비 중…');
   czStatus('연결 중…');
   const again = (ms, why) => { czStatus(`${why} – ${ms / 1000}초 후 다시 연결`); CZ.retry = setTimeout(czConnect, ms); };
   try {
@@ -2575,6 +2768,7 @@ async function czConnect() {
       const d = P(raw);
       console.log('[chzzk] 후원', d);
       if (rcOnline()) return;   // OBS가 켜져 있으면 OBS가 처리 (크롬 리모컨은 결과만 받아서 보여줌)
+      if (OVERLAY && !rcIsPrimary()) return;   // 보조 OBS 화면은 주 화면 연출을 따라 함
       donate({ nickname: d.donatorNickname || '익명', amount: +d.payAmount || 0, message: d.donationText || '' });
     });
     const lost = () => { if (CZ.sock === sock) { CZ.sock = null; again(5000, '끊김'); } };
@@ -2609,28 +2803,73 @@ function rcKey(make) {
   }
   return k;
 }
-const rcTopic = s => 'dmrc/v1/' + rcKey() + '/' + s;
-function rcPub(sub, obj, retain = false) { if (RC.client?.connected && obj) RC.client.publish(rcTopic(sub), JSON.stringify(obj), { qos: 1, retain }); }
+// 리모컨 주소·내용도 암호화 (리모컨 키는 주소에 그대로 안 나감)
+const rcTopic = s => 'dmrc/v2/' + RC.k.tid + '/' + s;
+function rcPub(sub, obj, retain = false) {
+  const c = RC.client; if (!c?.connected || !obj || !RC.k) return;
+  RC.tx = (RC.tx || Promise.resolve()).then(async () => c.publish(rcTopic(sub), await xseal(RC.k, obj), { qos: 1, retain })).catch(() => {});
+}
 const rcOnline = () => !OVERLAY && !!RC.st && Date.now() - (+RC.st.t || 0) < 40000;const roomView = () => rcOnline() ? RC.st.room : ROOM;
 async function rcBoot() {
   if (!GATE || RC.client || !rcKey()) return;
   if (!OVERLAY && !CZ.ok) return;   // 크롬은 치지직 로그인 뒤에
-  let mq; try { mq = await loadMqtt(); } catch { return; }
+  if (OVERLAY) setTimeout(() => { if (!RC.ready) { RC.noMq = true; rcActivate(); } }, 8000);   // 중계 서버에 못 붙으면 혼자 주 화면으로
+  let mq; try { mq = await loadMqtt(); RC.k = await xkey('rc:' + rcKey()); } catch { RC.noMq = true; rcActivate(); return; }
   if (RC.client) return;
-  const c = RC.client = mq.connect(S.room.broker, { clientId: 'rc_' + Math.random().toString(36).slice(2, 10), clean: true, reconnectPeriod: 4000, connectTimeout: 10000 });
+  const opt = { clientId: 'rc_' + Math.random().toString(36).slice(2, 10), clean: true, reconnectPeriod: 4000, connectTimeout: 10000 };
+  // OBS 화면이 꺼지거나 끊기면 중계 서버가 대신 "꺼짐"을 알려 줌 → 크롬이 오래 기다리지 않음
+  if (OVERLAY) opt.will = { topic: rcTopic('st/' + RC.id), payload: '', qos: 1, retain: true };
+  const c = RC.client = mq.connect(S.room.broker, opt);
   c.on('connect', () => {
-    c.subscribe(OVERLAY ? [rcTopic('set'), rcTopic('cmd')] : [rcTopic('st/+'), rcTopic('log'), rcTopic('cam')], { qos: 1 });
-    if (OVERLAY) rcStatus(); else rcSyncFiles().then(rcSettingsNow);
+    c.subscribe(OVERLAY ? [rcTopic('set'), rcTopic('cmd'), rcTopic('st/+'), rcTopic('play')] : [rcTopic('st/+'), rcTopic('log'), rcTopic('cam')], { qos: 1 });
+    if (OVERLAY) { rcStatus(); if (!RC.ready) setTimeout(() => { RC.ready = true; rcActivate(); }, 2500); }   // 다른 OBS 화면 소식을 잠깐 듣고 주/보조 결정
+    else rcSyncFiles().then(rcSettingsNow);
   });
   if (OVERLAY) addEventListener('pagehide', () => { try { c.publish(rcTopic('st/' + RC.id), '', { retain: true }); } catch {} });
-  c.on('message', (topic, payload) => {
-    let m; try { m = JSON.parse(new TextDecoder().decode(payload)); } catch { return; }
-    const sub = topic.split('/')[3];
-    if (OVERLAY) { if (sub === 'set') rcApply(m); else if (sub === 'cmd') rcCmd(m); }
+  c.on('message', (topic, payload) => { RC.rx = (RC.rx || Promise.resolve()).then(() => rcOnMsg(topic, payload)).catch(e => report('rc', e.message, {}, e.stack)); });
+  async function rcOnMsg(topic, payload) {
+    const parts = topic.split('/'), sub = parts[3];
+    if (sub === 'st' && !payload.length) { delete RC.ds[parts[4]]; OVERLAY ? rcRole() : rcTick(); return; }   // 꺼진 화면
+    const m = await xopen(RC.k, payload); if (m === undefined) return xbad('리모컨');
+    if (OVERLAY) {
+      if (sub === 'set') rcApply(m); else if (sub === 'cmd') rcCmd(m);
+      else if (sub === 'st') { if (m?.id) { RC.ds[m.id] = m; rcRole(); } }
+      else if (sub === 'play') rcGotPlay(m);
+    }
     else { if (sub === 'st') rcGotStatus(m); else if (sub === 'log') rcGotLog(m); else if (sub === 'cam') rcGotCam(m); }
-  });
-  setInterval(OVERLAY ? rcStatus : rcTick, OVERLAY ? 15000 : 5000);
+  }
+  setInterval(OVERLAY ? rcStatus : rcTick, OVERLAY ? 8000 : 4000);
   rcPill();
+}
+/* ---- OBS 화면이 여러 개일 때 (소스를 장면마다 따로 넣었거나, 크롬 탭에도 OBS 주소를 연 경우)
+   주 화면 하나만 후원을 받고 합방에 들어감. 나머지(보조)는 주 화면이 보낸 연출을 똑같이 따라 함 → 말이 두 번 움직이지 않음 */
+const rcIsPrimary = () => !OVERLAY || !GATE || !rcKey() || RC.noMq || (RC.ready && !RC.sec);
+function rcRole() {
+  if (!OVERLAY) return;
+  RC.ds[RC.id] = { ...(RC.ds[RC.id] || {}), id: RC.id, since: RC.since, obs: RC.obs, t: Date.now() };
+  const p = rcPrimary(), sec = !!(p && p.id !== RC.id);
+  RC.st = sec ? p : null;
+  if (sec === !!RC.sec) return;
+  RC.sec = sec;
+  if (RC.ready) rcActivate();
+}
+function rcActivate() {   // 주/보조가 정해지거나 바뀌었을 때
+  if (!OVERLAY) return;
+  const n = Object.values(RC.ds).filter(d => Date.now() - (+d.t || 0) < 40000).length;
+  if (n > 1 && !rcActivate.told) { rcActivate.told = 1; report('multi', `OBS 화면 ${n}개가 동시에 켜져 있음 (주 1개만 후원 처리)`, { sec: !!RC.sec }); }
+  czConnect();
+  if (RC.sec) { if (ROOM) roomQuiet(); }
+  else if (!ROOM && S.room.role && S.room.code) roomConnect(S.room.code, S.room.role);   // 새로고침해도 합방 유지
+  renderMarble(); if (!busy) renderBoard();
+}
+function roomQuiet() {   // 보조 화면이 된 경우: 방에서 조용히 빠짐 (방 정보는 그대로 두어 주 화면이 이어감)
+  if (!ROOM) return;
+  clearInterval(ROOM.hbTimer); const c = ROOM.client; ROOM = null; try { c.end(true); } catch {}
+}
+function rcGotPlay(m) {
+  if (!RC.sec || !m || m.by === RC.id || seenOnce('play:' + m.n)) return;
+  if (Date.now() - (+m.t0 || Date.now()) > 60000) return;
+  const { by, ...d } = m; enqueue({ ...d, mirror: true });
 }
 /* ---- 크롬(리모컨) 쪽 ---- */
 function rcSettingsSoon() { if (OVERLAY || RC.applying || !RC.client) return; clearTimeout(RC.timer); RC.timer = setTimeout(rcSettingsNow, 400); }
@@ -2723,10 +2962,19 @@ function rcPill() {
   const n = Object.values(RC.ds).filter(d => Date.now() - (+d.t || 0) < 40000).length;
   el.textContent = !on ? '📡 OBS 연결 안 됨 — 버튼은 이 창에서만 미리보기로 실행돼요'
     : RC.st.cz === false ? '⚠️ OBS가 치지직 로그인이 안 돼 있어요 — 연동 탭에서 주소를 다시 복사해 OBS에 넣어 주세요'
-    : `📡 OBS 연결됨${n > 1 ? ` (화면 ${n}개 중 ${RC.st.obs ? 'OBS' : '먼저 켜진'} 화면 하나만 사용)` : ''} — 버튼을 누르면 OBS 방송 화면에서 실행돼요${RC.st.busy ? ' · 지금 연출 중' : ''}`;
+    : RC.st.now ? `🎬 OBS에서 연출 중: ${RC.st.now.type === 'roulette' ? '🎡 룰렛' : '🎲 주류마블'} · ${RC.st.now.nick} ${(+RC.st.now.amt).toLocaleString()}원${RC.st.q ? ` (대기 ${RC.st.q}건)` : ''}`
+    : `📡 OBS 연결됨${n > 1 ? ` (화면 ${n}개 — 주 화면 하나가 후원을 받고 나머지는 똑같이 따라 해요)` : ''} — 버튼을 누르면 OBS 방송 화면에서 실행돼요`;
+  if (RC.st && RC.st.v && !APP_VERSION.startsWith('__') && RC.st.v !== APP_VERSION && !rcPill.told) {   // OBS가 예전 버전이면 알려 줌
+    rcPill.told = 1; toast('OBS 화면이 예전 버전이에요. 1분 안에 자동으로 새로고침돼요.');
+  }
 }
 function rcOr(fn, ...args) {
-  if (rcOnline()) { rcPub('cmd', { fn, args, t: Date.now(), to: RC.st.id }); toast('📡 OBS로 보냈어요'); return; }
+  if (rcOnline()) {
+    const n = uid(); rcPub('cmd', { fn, args, t: Date.now(), to: RC.st.id, n }); toast('📡 OBS로 보냈어요');
+    RC.waitCmd = { n, at: Date.now() };
+    setTimeout(() => { if (RC.waitCmd?.n === n && !(RC.st?.busy || RC.st?.ack === n)) { toast('⏳ OBS가 아직 반응이 없어요. OBS가 켜져 있는지 확인해 주세요.'); report('slow', 'OBS가 6초 안에 명령에 반응하지 않음', { fn }); } }, 6000);
+    return;
+  }
   RCF[fn](...args);
 }
 /* ---- OBS 쪽 ---- */
@@ -2745,7 +2993,9 @@ function rcGotCam(m) { if (m?.img) document.querySelectorAll('img.camv-r').forEa
 function rcCmd(m) {
   if (!m || Date.now() - (+m.t || 0) > 60000) return;   // 오래된 명령은 무시
   if (m.to && m.to !== RC.id) return;                   // 다른 OBS 화면에 보낸 명령
-  const f = RCF[m.fn]; if (f) try { f(...(m.args || [])); } catch (e) { console.error(e); }
+  if (seenOnce('cmd:' + m.n)) return;                   // 같은 명령이 두 번 오면 한 번만
+  const f = RCF[m.fn]; if (f) try { f(...(m.args || [])); } catch (e) { console.error(e); report('cmd', e.message, { fn: m.fn }, e.stack); }
+  RC.ack = m.n; rcStatus();   // 받았다고 바로 알림 → 크롬이 기다리지 않음
 }
 async function rcApply(m) {
   if (!m?.s) return;
@@ -2789,7 +3039,7 @@ function rcStatus() {
   rcPub('st/' + RC.id, {
     id: RC.id, since: RC.since, obs: RC.obs, cz: !!CZ.ok,
     cam: { ok: !!CAM.stream, err: CAM.err || '', label: CAM.devices.find(d => d.deviceId === M.cam.deviceId)?.label || '', devices: CAM.devices.map(d => ({ id: d.deviceId, label: d.label })), key: M.cam.key, keyAt: M.cam.keyAt || 0 },
-    t: Date.now(), me: S.room.me, busy, posAt: +M.posAt || 0,
+    t: Date.now(), me: S.room.me, busy, now: RC.now, ack: RC.ack || '', q: queue.length, sec: !!RC.sec, v: APP_VERSION, posAt: +M.posAt || 0,
     pos: { solo: M.solo.players.map(p => p.pos), party: M.party.players.map(p => p.pos) },
     room: ROOM ? { code: ROOM.code, role: ROOM.role, status: ROOM.status, me: S.room.me, state: ROOM.state && { hostId: ROOM.state.hostId, cells: ROOM.state.cells, players: ROOM.state.players.map(p => ({ id: p.id, name: p.name, img: p.img, pos: p.pos, off: p.off })) } } : null
   }, true);
@@ -2798,7 +3048,23 @@ function rcStatus() {
 /* ================= layout / boot ================= */
 /* 새 버전 자동 반영: 인터넷 주소로 열었을 때 1분마다 version.txt 확인 → 바뀌었으면
    후원 연출이 없는 틈에 새로고침 (설정·합방은 저장돼 있어서 그대로 이어짐) */
-const APP_VERSION = '20261214-072555';
+const APP_VERSION = '20261214-214253';
+/* 오류 자동 보고: 화면에서 생긴 오류·이상 동작을 서버에 남김 (같은 내용은 10분에 한 번, 한 번 켤 때 최대 20건).
+   로그인 정보·비밀번호·주소창 키는 보내지 않음 */
+const ERR = { n: 0, last: {} };
+function report(kind, msg, ctx = {}, stack = '') {
+  try {
+    if (!/^https?:$/.test(location.protocol) || APP_VERSION.startsWith('__')) { console.warn('[report]', kind, msg, ctx); return; }
+    const k = kind + '|' + msg; if (Date.now() - (ERR.last[k] || 0) < 600000 || ERR.n >= 20) return;
+    ERR.last[k] = Date.now(); ERR.n++;
+    const mode = OVERLAY ? (window.obsstudio ? 'obs' : 'overlay-tab') : DOCK ? 'dock' : 'chrome';
+    const body = JSON.stringify({ v: APP_VERSION, mode, kind, msg: String(msg).slice(0, 500), stack: String(stack || '').slice(0, 3000),
+      ctx: { ...ctx, room: ROOM ? ROOM.role : null, sec: !!RC.sec, rc: OVERLAY ? !!RC.client?.connected : rcOnline(), busy, q: queue.length } });
+    fetch(API_BASE + '/api/err?t=' + encodeURIComponent(localStorage.getItem(TKEY) || ''), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+  } catch {}
+}
+addEventListener('error', e => report('error', e.message, { at: String(e.filename || '').split('/').pop().split(/[?#]/)[0] + ':' + e.lineno + ':' + e.colno }, e.error?.stack));
+addEventListener('unhandledrejection', e => report('promise', e.reason?.message || String(e.reason), {}, e.reason?.stack));
 function autoUpdate() {
   if (!/^https?:$/.test(location.protocol) || APP_VERSION.startsWith('__')) return;
   let pending = false;
@@ -2879,7 +3145,10 @@ if (DOCK) document.body.classList.add('dock');
   autoUpdate();
   await czBoot();
   rcBoot();
-  if (S.room.role && S.room.code) roomConnect(S.room.code, S.room.role);   // 새로고침해도 합방 유지
+  // 새로고침해도 합방 유지. OBS 화면은 주/보조가 정해진 뒤(rcActivate), 크롬은 OBS가 안 켜져 있을 때만
+  if (S.room.role && S.room.code) {
+    if (!OVERLAY || !GATE || !rcKey()) setTimeout(() => { if (!ROOM && !rcOnline() && S.room.role && S.room.code) roomConnect(S.room.code, S.room.role); }, OVERLAY || !rcKey() ? 0 : 4000);
+  }
   document.fonts?.ready.then(() => { if (!busy) updateIdle(); });
 })();
 </script>
