@@ -421,6 +421,11 @@ ol.steps{margin:8px 0;padding-left:20px;font-size:12.5px;line-height:1.75}
 .ppage .gsec:not([open])>summary::after{transform:rotate(-90deg)}
 .ppage .gnum{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:#7c4dff;color:#fff;font-size:13px}
 .ppage .gbody{padding:0 20px 16px;font-size:14px;line-height:1.75}.ppage .gbody .steps{font-size:14px;margin:4px 0}
+.ppage .gtoc ol{margin:8px 0 0;padding-left:0;list-style:none;columns:2;column-gap:18px}.ppage .gtoc li{margin:4px 0;break-inside:avoid}.ppage .gtoc a{color:#5b3fd6;text-decoration:none;font-weight:600}.ppage .gtoc a:hover{text-decoration:underline}
+.ppage .gsub{margin:12px 0 4px;font-weight:800;font-size:14.5px}
+.ppage .gsec{scroll-margin-top:12px}
+@media (max-width:640px){.ppage .gtoc ol{columns:1}}
+@media print{.ppage{position:static!important;overflow:visible!important;background:#fff!important}.ppage .copyrow,.ppage .gtoc{display:none}.ppage .gsec>summary::after{display:none}.ppage .pp-card{break-inside:avoid-page;box-shadow:none;border:1px solid #ddd}}
 .ppage .gtip,.ppage .gwarn{margin-top:8px;padding:10px 12px;border-radius:10px;font-size:13.5px;line-height:1.6;background:#f1ecff}
 .ppage .gwarn{background:#fff1ee;color:#b33a1f}
 .ppage .btn{text-decoration:none}.ppage .btn.big{padding:10px 18px;font-size:14px}
@@ -442,6 +447,9 @@ ol.steps{margin:8px 0;padding-left:20px;font-size:12.5px;line-height:1.75}
 .hp-thumbs .ic{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:0;background:#d6336c;color:#fff;cursor:pointer;line-height:20px;padding:0}
 .hp-mine{padding:10px 0;border-top:1px solid #eee}.hp-mine:first-of-type{border-top:0}
 .hp-reply{background:#f1ecff;border-radius:10px;padding:8px 10px;margin-top:4px}
+.alwaysrow{margin-top:8px;border-radius:10px;padding:8px 10px;background:#fff6e0;border:1px solid #f3d38a}
+.alwaysrow.on{background:#eafaf0;border-color:#9fdcb5}
+.note.warnnote{background:#fff3cd;border-color:#f0c36d;color:#5c4400}
 /* 1:1 상담 대화창 (카톡 느낌) */
 .chat{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:#f2f6fa;border:1px solid #d5e0ea}
 .chat.on{outline:3px dashed #7c4dff}
@@ -1089,14 +1097,16 @@ function renderMarble() {
     ${card('m-board', '🎨 판 꾸미기', `
       ${collab ? '<div class="note" style="margin-top:8px">🤝 합방 중에도 테마·글씨체·글씨 크기·칸 크기는 <b>각자 자기 화면에만</b>적용돼요. 칸 내용과 말 위치만 같이 맞춰져요.</div>' : ''}
       <div class="gh" style="margin-top:10px">판 테마 <small>☆ 눌러 즐겨찾기 → 맨 앞으로</small></div>${themeGrid('board', THEMES, M.theme, 'theme')}
+      <div class="row alwaysrow ${M.alwaysShow ? 'on' : ''}"><span class="lbl">📌 OBS에 항상 표시</span><label class="chk"><input type="checkbox" data-k="marble.alwaysShow" ${M.alwaysShow ? 'checked' : ''}> 후원이 없을 때도 판을 방송 화면에 고정으로 띄우기</label></div>
+      <div class="note ${M.alwaysShow ? '' : 'warnnote'}" style="margin-top:6px">${M.alwaysShow ? '✅ 켜져 있어요. OBS 화면에 판이 늘 떠 있어서 말 위치가 안정적으로 보여요.'
+        : '⚠️ <b>주류마블은 이 기능을 꼭 켜 주세요.</b> 꺼져 있으면 후원이 올 때만 판이 나타났다 사라져서, OBS에서 판이 늦게 뜨거나 깜빡이고 말 위치가 순간적으로 어긋나 보일 수 있어요. 켜 두면 판이 늘 고정돼 있어서 안정적으로 보여요.'}</div>
       ${fontPicker('marble.boardFont', '판 글씨체')}
       ${rowRange('marble.boardScale', '판 글씨 크기', 0.7, 1.6, 0.05, M.boardScale, '배')}
       ${rowRange('marble.cellW', '칸 가로 크기', 80, 270, 5, M.cellW, 'px')}
       ${rowRange('marble.cellH', '칸 세로 크기', 80, 270, 5, M.cellH, 'px')}
       <div class="row" style="border:0;padding-top:0"><span class="sub grow">1920×1080 기준. 너무 크면 화면에 맞게 자동으로 줄어요.</span><button class="btn" data-act="cellSquare">정사각형 맞추기</button></div>
-      ${rowRange('marble.margin', '화면 끝 여백', 0, 80, 2, M.margin, 'px')}
-      <div class="row"><span class="lbl">항상 표시</span><label class="chk"><input type="checkbox" data-k="marble.alwaysShow" ${M.alwaysShow ? 'checked' : ''}> 후원이 없을 때도 판을 방송 화면에 띄우기</label></div>`,
-      `${esc(THEMES[M.theme]?.name || '')}${M.alwaysShow ? ' · 항상 표시' : ''}`)}
+      ${rowRange('marble.margin', '화면 끝 여백', 0, 80, 2, M.margin, 'px')}`,
+      `${esc(THEMES[M.theme]?.name || '')}${M.alwaysShow ? ' · 📌 항상 표시' : ' · ⚠️ 항상 표시 꺼짐'}`)}
     ${card('m-play', '🎲 주사위 · 속도', `
       <div class="row"><span class="lbl">주사위</span><select data-k="marble.dice" data-num>
         <option value="1" ${M.dice == 1 ? 'selected' : ''}>1개 (1~6칸)</option><option value="2" ${M.dice == 2 ? 'selected' : ''}>2개 (2~12칸)</option></select></div>
@@ -1278,6 +1288,7 @@ panel.addEventListener('input', e => {
     : (el.type === 'number' || el.type === 'range' || 'num' in el.dataset) ? (parseFloat(el.value) || 0) : el.value;
   if (k === 'room.name') S.room.nameAuto = !String(v).trim();   // 직접 고치면 자동 이름 끔 (비우면 다시 치지직 이름)
   setPath(S, k, v); save();
+  if (k === 'marble.alwaysShow') setTimeout(renderMarble, 0);   // 켜짐/꺼짐 안내 문구 바로 바꿈
   if (k === 'room.name' && ROOM) { clearTimeout(roomRefreshMe.t); roomRefreshMe.t = setTimeout(roomRefreshMe, 600); }   // 합방 중 이름 바꾸면 방에 바로 반영
   const o = panel.querySelector(`output[data-o="${k}"]`); if (o) o.textContent = v + o.dataset.unit;
   if (k.startsWith('roulette.items') || k === 'roulette.title' || k === 'roulette.footer') { refreshSum(); idleSoon(); }
@@ -1400,6 +1411,9 @@ document.addEventListener('click', async e => {
     case 'czLogin': czLogin(false); break;
     case 'czRedeem': czRedeem(); break;
     case 'guideCopy': copyText(location.href.split(/[?#]/)[0], b); break;
+    case 'guideAll': { const ds = [...document.querySelectorAll('.ppage .gsec')], open = ds.some(d => !d.open); ds.forEach(d => d.open = open); b.textContent = open ? '📁 전부 접기' : '📂 전부 펼치기'; break; }
+    case 'guidePrint': document.querySelectorAll('.ppage .gsec').forEach(d => d.open = true); setTimeout(() => print(), 100); break;
+    case 'guideGo': { const d = document.getElementById('g' + b.dataset.n); if (d) { d.open = true; d.scrollIntoView({ behavior: 'smooth', block: 'start' }); } break; }
     case 'guideCopyFlags': copyText('--enable-media-stream --use-fake-ui-for-media-stream', b); break;
     case 'czRedeemTab': czRedeem(b.parentElement.querySelector('.passin')); break;
     case 'passNew': {
@@ -2450,73 +2464,119 @@ const guideHref = () => location.pathname + '?guide';
 function guidePage() {
   if (!GUIDEPAGE || $('#guidePage')) return;
   const site = location.href.split(/[?#]/)[0];
-  const el = document.createElement('div'); el.id = 'guidePage'; el.className = 'ppage'; document.title = '사용법 – 후원 모션 (룰렛 · 주류마블)';
-  const sec = (n, t, body, open) => `<details class="pp-card gsec" ${open ? 'open' : ''}><summary><span class="gnum">${n}</span>${t}</summary><div class="gbody">${body}</div></details>`;
+  const el = document.createElement('div'); el.id = 'guidePage'; el.className = 'ppage'; document.title = '가이드북 – 후원 모션 (룰렛 · 주류마블)';
+  const sec = (n, t, body, open) => `<details class="pp-card gsec" id="g${n === '?' ? 'q' : n}" ${open ? 'open' : ''}><summary><span class="gnum">${n}</span>${t}</summary><div class="gbody">${body}</div></details>`;
+  const T = [
+    ['0', '시작 전에: 준비물 · 전체 흐름'], ['1', '로그인 (처음 한 번)'], ['2', 'OBS에 넣기'], ['3', '치지직 후원 연동'],
+    ['4', '테스트해 보기'], ['5', '🎡 룰렛 설정'], ['6', '🎲 주류마블 설정'], ['7', '🤝 합방'], ['8', '🎛 OBS 안 리모컨 (도크)'],
+    ['9', '🎥 버추얼 말 (버튜버용)'], ['10', '💬 고객센터 · 1:1 상담'], ['11', '🔒 보안 · 주의할 점'], ['?', '문제가 생기면']
+  ];
   el.innerHTML = `<div class="pp">
-    <div class="pp-head"><span>📖 후원 모션 사용법</span><small>룰렛 · 주류마블</small></div>
+    <div class="pp-head"><span>📖 후원 모션 가이드북</span><small>처음 쓰는 분을 위한 단계별 안내</small></div>
     <div class="pp-card"><b>🔗 사이트 주소</b>
       <div class="codebox" style="margin-top:8px"><span style="font-size:15px;letter-spacing:0;font-family:inherit">${esc(site)}</span><button class="btn primary" data-act="guideCopy">복사</button></div>
-      <div class="sub" style="margin-top:6px">크롬에서 여세요. <b>꼼지 KKOMJI 구독자</b>이거나 <b>이용권 코드</b>가 있어야 쓸 수 있어요. 아래 항목을 눌러 펼쳐 보세요.</div>
-      <a class="btn primary big" style="margin-top:10px;display:inline-block" href="${esc(location.pathname)}">후원 모션 열기 →</a></div>
-    ${sec(1, '로그인 (처음 한 번)', `<ol class="steps">
+      <div class="sub" style="margin-top:6px"><b>크롬</b>에서 여세요. <b>꼼지 KKOMJI 구독자</b>이거나 <b>이용권 코드</b>가 있어야 쓸 수 있어요.</div>
+      <div class="copyrow" style="margin-top:10px"><a class="btn primary big" href="${esc(location.pathname)}">후원 모션 열기 →</a>
+        <button class="btn big" data-act="guideAll">📂 전부 펼치기</button><button class="btn big" data-act="guidePrint">🖨 인쇄 · PDF로 저장</button></div></div>
+    <div class="pp-card gtoc"><b>📑 목차</b> <span class="sub">눌러서 바로 이동</span>
+      <ol>${T.map(([n, t]) => `<li><a href="#g${n === '?' ? 'q' : n}" data-act="guideGo" data-n="${n === '?' ? 'q' : n}">${n === '?' ? '' : n + '. '}${t}</a></li>`).join('')}</ol></div>
+    ${sec(0, T[0][1], `<div class="gsub">✅ 준비물</div><ul class="steps">
+        <li><b>크롬</b> 브라우저 (설정·리모컨용)</li><li><b>OBS Studio</b> (방송 화면용)</li>
+        <li><b>치지직 계정</b> + 꼼지 KKOMJI 구독 (또는 받은 이용권 코드)</li></ul>
+      <div class="gsub">🗺 전체 흐름 (처음 한 번, 10분이면 끝)</div>
+      <ol class="steps"><li>크롬에서 사이트 열기 → <b>치지직 로그인</b></li><li><b>OBS 오버레이 주소</b> 복사 → OBS 브라우저 소스에 붙여넣기</li>
+        <li><b>치지직 후원 연동</b> 체크</li><li>주류마블을 쓴다면 <b>📌 OBS에 항상 표시</b> 켜기 (중요!)</li><li><b>테스트 버튼</b>으로 OBS에 잘 나오는지 확인</li></ol>
+      <div class="gtip">💡 이 사이트에서 바꾼 설정은 <b>OBS 화면에 바로 반영</b>돼요. 크롬 창이 <b>리모컨</b>, OBS 화면이 <b>방송 화면</b>이라고 생각하면 쉬워요.</div>`, true)}
+    ${sec(1, T[1][1], `<ol class="steps">
       <li>사이트를 열면 <b>"구독자 전용"</b> 화면이 나와요.</li>
-      <li><b>치지직으로 로그인</b> → 네이버 로그인 → 권한 <b>동의</b>.</li>
-      <li>꼼지 KKOMJI 구독자면 바로 열려요.</li></ol>
-      <div class="gtip">🎟 <b>이용권 코드를 받았다면</b> "이용권 코드가 있나요?" 칸에 코드를 넣고 <b>로그인하고 등록</b>을 누르세요. 코드는 한 번만 쓸 수 있고, 기간이 끝나면 자동으로 잠겨요. 남은 기간은 <b>🔌 연동·합방 → 내 이용권</b>에서 볼 수 있어요.</div>`, true)}
-    ${sec(2, '치지직 후원 연동', `<ol class="steps">
-      <li>위쪽 <b>🔌 연동·합방</b> 탭을 눌러요.</li>
-      <li><b>"내 치지직 후원을 바로 받기"</b>에 체크해요.</li>
-      <li>상태가 <b>"연결됨 ✅ 치지직 후원 대기 중"</b>이 되면 끝! 따로 API 주소는 필요 없어요.</li></ol>`)}
-    ${sec(3, 'OBS에 넣기', `<ol class="steps">
-      <li><b>🔌 연동·합방</b> 탭 맨 위 <b>"OBS 오버레이 주소"</b>에서 <b>복사</b>를 눌러요.</li>
-      <li>OBS → 소스 <b>+</b> → <b>브라우저</b> → 이름 아무거나 → 확인.</li>
-      <li><b>URL</b>에 붙여 넣고 <b>너비 1920 / 높이 1080</b> → 확인.</li>
-      <li>사이트로 돌아와서 상태가 <b>"✅ OBS 연결됨"</b>인지 확인해요.</li></ol>
-      <div class="gwarn">⚠️ OBS 주소에는 <b>내 로그인</b>이 들어 있어요. <b>다른 사람에게 절대 공유하지 마세요.</b> 사람마다 자기 화면에서 따로 복사해야 해요.</div>
-      <div class="gtip">이제 <b>크롬 사이트가 리모컨</b>이에요. 여기서 바꾼 설정·테스트가 OBS에 바로 반영돼요. OBS 상호작용 창은 열 필요 없어요.</div>
-      <div class="gtip">🎛 <b>OBS 안에서 리모컨을 쓰고 싶다면 (도크)</b><br>상호작용 창은 방송 화면과 같아서 리모컨을 띄우면 방송에도 나와요. 대신:<br>
-        ① <b>🔌 연동·합방</b> 탭의 <b>"OBS 안에 리모컨 붙이기 (도크)"</b> 주소 복사<br>
-        ② OBS 메뉴 <b>도크 → 사용자 지정 브라우저 도크</b> → 이름 <b>후원모션</b>, URL 붙여넣기 → 적용<br>
-        ③ 생긴 창을 OBS 옆에 붙이면 끝. <b>방송에는 절대 안 나와요.</b></div>`)}
-    ${sec(4, '테스트해 보기', `<ul class="steps">
-      <li>사이트 아래 테스트 줄의 <b>🎡 룰렛 테스트 / 🎲 마블 테스트</b> → OBS 화면에서 바로 실행돼요.</li>
-      <li>닉네임·금액을 적고 <b>후원 보내기</b> → 실제 후원이 온 것처럼 시험할 수 있어요.</li></ul>`)}
-    ${sec(5, '🎡 룰렛 설정', `<ul class="steps">
-      <li>맨 위 스위치로 켜고 끄고, <b>몇 원 후원이 오면 실행할지</b> 정해요. (기본 5,000원)</li>
-      <li><b>🎯 룰렛 항목</b>: 벌칙 이름과 확률. 합계가 100이 아니면 비율대로 맞춰 줘요.</li>
-      <li><b>🎨 룰렛 모양</b>: 원판 / 슬롯머신 / 가로 스크롤 / 카드 뒤집기.</li>
-      <li><b>💬 화면 문구</b>, <b>🖼 이미지 · 🔔 소리</b>: 알림 문구, 이미지·영상, 효과음.</li>
-      <li><b>🧾 결과 기록</b>: 지금까지 나온 결과가 쌓여요.</li></ul>`)}
-    ${sec(6, '🎲 주류마블 설정', `<ul class="steps">
-      <li>기본은 <b>10,000원 후원이 오면 주사위</b>를 굴려요. (금액 변경 가능)</li>
+      <li><b>치지직으로 로그인 (구독 확인)</b> → 네이버 로그인 → 권한 <b>동의</b>.</li>
+      <li>꼼지 KKOMJI 구독자면 바로 열려요. 구독한 지 얼마 안 됐으면 1~2분 뒤 <b>다시 확인</b>을 눌러요.</li></ol>
+      <div class="gtip">🎟 <b>이용권 코드를 받았다면</b> 잠금 화면의 "이용권 코드가 있나요?" 칸에 코드(예: AB12-CD34)를 넣고 <b>로그인하고 등록</b>. 코드는 한 번만 쓸 수 있고, 기간이 끝나면 자동으로 잠겨요. 남은 기간은 <b>🔌 연동·합방 → 내 이용권</b>에서 봐요.</div>`)}
+    ${sec(2, T[2][1], `<ol class="steps">
+      <li>사이트 위쪽 <b>🔌 연동·합방</b> 탭 → 맨 위 <b>"OBS 오버레이 주소"</b>의 <b>복사</b>.</li>
+      <li>OBS → 소스 목록 아래 <b>+</b> → <b>브라우저</b> → 이름(예: 후원모션) → 확인.</li>
+      <li><b>URL</b> 칸을 모두 지우고 붙여넣기 → <b>너비 1920 / 높이 1080</b> → 확인.</li>
+      <li>소스가 화면 전체를 덮도록 크기를 맞춰요 (소스 우클릭 → 변환 → <b>화면에 맞추기</b>).</li>
+      <li>크롬 사이트 위쪽에 <b>"📡 OBS 연결됨"</b>이 뜨면 성공!</li></ol>
+      <div class="gwarn">⚠️ OBS 주소에는 <b>내 로그인</b>이 들어 있어요. <b>다른 사람에게 절대 공유하지 마세요.</b> 합방하는 사람도 각자 자기 사이트에서 복사해야 해요.</div>
+      <div class="gtip">💡 같은 소스를 장면 여러 개에 넣어도 괜찮아요. 화면이 여러 개면 <b>하나만 후원을 받고 나머지는 똑같이 따라 해서</b> 말이 두 번 움직이지 않아요. 단, 크롬 탭에 OBS 주소를 열어 두지는 마세요.</div>`)}
+    ${sec(3, T[3][1], `<ol class="steps">
+      <li><b>🔌 연동·합방</b> 탭 → <b>"내 치지직 후원을 바로 받기"</b>에 체크.</li>
+      <li>상태가 <b>"연결됨 ✅ 치지직 후원 대기 중"</b>이 되면 끝. 따로 API 주소는 필요 없어요.</li></ol>
+      <div class="gsub">💰 몇 원에 무엇이 나오나요?</div>
+      <ul class="steps"><li><b>🎡 룰렛</b>: 기본 <b>5,000원</b></li><li><b>🎲 주류마블</b>: 기본 <b>10,000원</b></li>
+        <li>금액은 각 탭 맨 위에서 바꿀 수 있어요. 범위에 안 맞는 금액은 아무것도 안 나와요.</li><li>후원이 여러 건 오면 <b>순서대로</b> 하나씩 나와요.</li></ul>`)}
+    ${sec(4, T[4][1], `<ul class="steps">
+      <li>사이트 맨 아래 테스트 줄의 <b>🎡 룰렛 테스트 / 🎲 마블 테스트</b> → <b>OBS 방송 화면</b>에서 바로 실행돼요.</li>
+      <li>닉네임·금액을 적고 <b>후원 보내기</b> → 진짜 후원이 온 것처럼 시험해요.</li>
+      <li>누르면 위쪽에 <b>"🎬 OBS에서 연출 중"</b>이 떠요. 6초 넘게 반응이 없으면 OBS가 켜져 있는지 확인해요.</li>
+      <li>🐴 칸에서 <b>움직일 말</b>을 고를 수 있어요 (파티·합방).</li></ul>`)}
+    ${sec(5, T[5][1], `<ul class="steps">
+      <li>맨 위 스위치로 켜고 끄고, <b>몇 원 후원에 실행할지</b> 정해요.</li>
+      <li><b>🎯 룰렛 항목</b>: 벌칙 이름과 확률. 합계가 100이 아니면 비율대로 맞춰 줘요. <b>확률 시뮬레이션</b>으로 미리 돌려 볼 수 있어요.</li>
+      <li><b>🎨 룰렛 모양</b>: 원판 / 슬롯머신 / 가로 스크롤 / 카드 뒤집기. 여러 개 고르면 랜덤.</li>
+      <li><b>💬 화면 문구</b>: {닉네임} {금액} {메시지} {결과}를 넣어 문구를 바꿔요.</li>
+      <li><b>🏆 결과 화면</b>, <b>🖼 이미지 · 🔔 소리</b>: 결과 디자인, 알림 이미지·영상, 효과음.</li>
+      <li><b>🧾 결과 기록</b>: OBS에서 나온 결과가 여기 쌓여요 (최근 100개).</li></ul>`)}
+    ${sec(6, T[6][1], `<div class="gwarn">📌 <b>가장 중요!</b> <b>🎲 주류마블 → 🎨 판 꾸미기 → 판 테마 바로 아래 "📌 OBS에 항상 표시"를 꼭 켜 주세요.</b><br>
+        꺼져 있으면 후원이 올 때만 판이 나타났다 사라져서, OBS에서 판이 늦게 뜨거나 깜빡이고 말 위치가 순간적으로 어긋나 보일 수 있어요. 켜 두면 판이 늘 고정돼서 <b>안정적으로</b> 보여요.</div>
+      <ul class="steps">
+      <li>기본은 <b>10,000원 후원</b>에 주사위를 굴려요 (금액 변경 가능).</li>
       <li>맨 위 스위치: <b>🍶 혼자 방송</b> / <b>🤝 합방</b>.</li>
-      <li>혼자 방송에서는 <b>🍶 혼자 마시기</b>(내 말 하나) · <b>🎉 파티</b>(말 여러 마리, 최대 8)를 골라요.</li>
-      <li><b>🐴 말</b>: 이름을 적고 <b>이미지</b> 버튼으로 내 사진·캐릭터를 넣어요. (JPG·PNG, 정사각형으로 자동 자르기)</li>
-      <li><b>칸 내용</b>: 판 위 칸마다 벌칙을 적어요.</li>
-      <li><b>판 꾸미기 / 주사위·속도 / 화면 문구 / 소리</b>로 모양을 바꿔요.</li>
+      <li>혼자 방송: <b>🍶 혼자 마시기</b>(내 말 하나) · <b>🎉 파티</b>(말 여러 마리, 최대 8).</li>
+      <li><b>🐴 말</b>: 이름을 적고 <b>이미지</b>로 사진·캐릭터를 넣어요 (정사각형으로 자동 자르기).</li>
+      <li><b>칸 내용</b>: 판의 칸마다 벌칙을 적어요.</li>
+      <li><b>🎨 판 꾸미기</b>: 테마(☆ 즐겨찾기), 글씨체, 글씨 크기, 칸 크기, 여백.</li>
+      <li><b>주사위·속도 / 화면 문구 / 소리</b>로 연출을 바꿔요.</li>
       <li><b>모든 말 출발로</b>: 말 위치를 처음으로 되돌려요.</li></ul>`)}
-    ${sec(7, '합방 (여러 스트리머가 한 판에서)', `<ul class="steps">
-      <li><b>🎲 주류마블</b> 탭 맨 위 스위치를 <b>🤝 합방</b>으로 바꿔요.</li>
+    ${sec(7, T[7][1], `<ol class="steps">
+      <li>모두 각자 <b>OBS 연결</b>까지 끝낸 상태에서 시작해요.</li>
+      <li><b>🎲 주류마블</b> 탭 맨 위 스위치를 <b>🤝 합방</b>으로.</li>
       <li><b>방장</b>: <b>방 만들기</b> → 나온 <b>6자리 코드</b>를 참가자에게 알려 줘요.</li>
-      <li><b>참가자</b>: 같은 곳에 코드를 넣고 <b>참가하기</b>.</li>
-      <li><b>🐴 내 말</b>: 이름은 치지직 채널 이름이 자동으로 들어가요. 직접 바꿀 수도 있고, <b>이미지</b> 버튼으로 사진을 넣어요.</li>
-      <li>참가자도 구독자이거나 이용권이 있어야 해요. 최대 8명.</li>
-      <li>각자 받은 후원으로 자기 말이 움직여요. 테마·글씨체·글씨 크기는 <b>각자 자기 화면만</b> 바뀌어요.</li>
-      <li>끝낼 때는 스위치를 <b>🍶 혼자 방송</b>으로 바꾸면 방에서 나가요.</li></ul>`)}
-    ${sec(8, '🎥 버추얼 말 (선택 · 버튜버용)', `<div class="sub" style="margin-bottom:6px">내 버추얼 캐릭터가 말 대신 판 위를 움직여요.</div><ol class="steps">
-      <li>OBS를 <b>완전히 꺼요</b>.</li>
+      <li><b>참가자</b>: 코드를 넣고 <b>참가하기</b>.</li>
+      <li><b>🐴 내 말</b>: 이름은 치지직 채널 이름이 자동으로 들어가요. 직접 바꾸거나 <b>이미지</b>를 넣을 수 있어요.</li></ol>
+      <ul class="steps"><li>각자 받은 후원으로 <b>자기 말</b>이 움직이고, 모든 사람 화면에 똑같이 보여요.</li>
+        <li>테마·글씨체·글씨 크기는 <b>각자 자기 화면만</b> 바뀌어요.</li>
+        <li>참가자도 구독자이거나 이용권이 있어야 해요. 최대 8명.</li>
+        <li>방장 OBS가 꺼지면 다른 사람이 자동으로 방장을 이어받아요.</li>
+        <li>끝낼 때는 스위치를 <b>🍶 혼자 방송</b>으로.</li></ul>
+      <div class="gtip">📌 합방 때도 <b>OBS에 항상 표시</b>를 켜 두면 판이 안정적으로 보여요.</div>`)}
+    ${sec(8, T[8][1], `<div class="sub" style="margin-bottom:6px">OBS 상호작용 창은 방송 화면과 같아서 거기 리모컨을 띄우면 방송에도 나와요. OBS 안에서 리모컨을 쓰고 싶으면 <b>도크</b>를 쓰세요. <b>방송에는 절대 안 나와요.</b></div>
+      <ol class="steps"><li><b>🔌 연동·합방</b> 탭 → <b>"OBS 안에 리모컨 붙이기 (도크)"</b> 주소 복사.</li>
+        <li>OBS 메뉴 <b>도크 → 사용자 지정 브라우저 도크</b> (예전 버전: 보기 → 도크).</li>
+        <li>이름 <b>후원모션</b>, URL 붙여넣기 → <b>적용</b>.</li><li>생긴 창을 OBS 옆에 끌어다 붙이면 끝.</li></ol>`)}
+    ${sec(9, T[9][1], `<div class="sub" style="margin-bottom:6px">내 버추얼 캐릭터가 말 대신 판 위를 움직여요. 카메라는 <b>크롬이 아니라 OBS 화면</b>이 잡아요.</div><ol class="steps">
+      <li>OBS를 <b>완전히 꺼요</b> (트레이 아이콘까지).</li>
       <li>OBS 바로가기 우클릭 → <b>속성</b> → <b>대상</b> 맨 끝에 한 칸 띄우고 아래를 붙여 넣고 확인.
         <div class="codebox" style="margin:6px 0"><span style="font-size:13px;letter-spacing:0">--enable-media-stream --use-fake-ui-for-media-stream</span><button class="btn" data-act="guideCopyFlags">복사</button></div></li>
-      <li>그 바로가기로 OBS를 켜고, <b>캐릭터만 보이는 장면</b>(배경은 초록색 등 단색)을 만들어요.</li>
-      <li>OBS 오른쪽 아래 <b>가상 카메라 시작</b> (출력: 위에서 만든 "장면").</li>
+      <li>꼭 <b>그 바로가기로</b> OBS를 켜요.</li>
+      <li><b>캐릭터만 보이는 장면</b>(배경은 초록 등 단색)을 만들어요.</li>
+      <li>OBS 오른쪽 아래 <b>가상 카메라 시작</b> (출력: 위에서 만든 장면).</li>
       <li>사이트 <b>🎲 주류마블 → 🎥 버추얼 말 켜기</b> → 미리보기를 보며 크기·위치를 맞춰요. 배경색은 자동으로 빠져요.</li></ol>
-      <div class="gtip">안 되면 카드에 원인과 해결 방법이 떠요.</div>`)}
-    ${sec('?', '문제가 생기면', `<ul class="steps">
+      <div class="gtip">안 되면 카드에 <b>[1번 원인]~[4번 원인]</b>과 해결 방법이 떠요. 그 화면을 캡처해서 고객센터로 보내 주세요.</div>`)}
+    ${sec(10, T[10][1], `<ul class="steps">
+      <li>설정창 맨 오른쪽 <b>💬 고객센터</b> 탭 (로그인이 안 될 때는 잠금 화면의 <b>고객센터</b> 버튼).</li>
+      <li><b>🔍 자동 진단</b>: 로그인·OBS·후원 연동·카메라·합방 상태를 자동으로 점검하고 해결 방법을 알려 줘요.</li>
+      <li>자주 묻는 질문 버튼을 누르면 바로 답이 나와요.</li>
+      <li>해결이 안 되면 메신저처럼 <b>메시지를 적어 보내요</b>. <b>Win+Shift+S</b>로 캡처 → 입력칸에서 <b>Ctrl+V</b>로 사진도 보낼 수 있어요 (최대 4장).</li>
+      <li>상담원이 이 대화창으로 답장해요. 답장이 오면 탭에 <b>빨간 숫자</b>가 떠요. 창을 닫아도 대화는 남아 있어요.</li>
+      <li>버그를 알려 주시면 고친 뒤 고쳤다고 답장해 드려요.</li></ul>`)}
+    ${sec(11, T[11][1], `<ul class="steps">
+      <li><b>OBS 주소·도크 주소</b>에는 내 로그인이 들어 있어요. <b>방송 화면에 띄우거나 남에게 보내지 마세요.</b></li>
+      <li>리모컨·합방 통신은 <b>암호화</b>돼요. 코드를 모르는 사람은 엿보거나 끼어들 수 없어요.</li>
+      <li>합방할 때는 로그인 정보 대신 <b>30분짜리 확인용 증표</b>만 주고받아요.</li>
+      <li>고객센터에 <b>비밀번호·로그인 정보는 절대 적지 마세요.</b> 상담원도 절대 묻지 않아요.</li>
+      <li>이상한 접속 시도는 서버가 막고 기록해요.</li></ul>`)}
+    ${sec('?', T[12][1], `<ul class="steps">
+      <li><b>OBS에 아무것도 안 나와요</b> → OBS 주소가 맞는지, 1920×1080인지 확인. 주류마블은 <b>📌 OBS에 항상 표시</b>를 켜요.</li>
+      <li><b>판이 깜빡이거나 말 위치가 이상해요</b> → <b>📌 OBS에 항상 표시</b>를 켜요.</li>
+      <li><b>후원이 와도 안 움직여요</b> → 후원 연동 상태가 "연결됨 ✅"인지, 금액 범위가 맞는지 확인.</li>
+      <li><b>"OBS 연결 안 됨"</b> → OBS를 켜고, 주소를 다시 복사해 브라우저 소스 URL에 넣어요. 그래도 안 되면 소스 속성 → <b>"현재 페이지의 캐시 새로 고침"</b>.</li>
+      <li><b>잠금 화면이 떠요</b> → 구독이나 이용권 기간을 확인하고 <b>다시 확인</b>.</li>
       <li>화면이 이상하면 크롬에서 <b>Ctrl+F5</b>.</li>
-      <li>OBS가 안 바뀌면 브라우저 소스 속성 → <b>"현재 페이지의 캐시 새로 고침"</b>.</li>
-      <li>"OBS 대기 중"이 계속 뜨면 OBS 주소를 다시 복사해서 브라우저 소스 URL에 넣어요.</li>
-      <li>잠금 화면이 뜨면 구독이나 이용권 기간을 확인하고 <b>다시 확인</b>.</li>
-      <li>설정은 <b>각자 컴퓨터의 크롬에 저장</b>돼요. 다른 컴퓨터에서는 다시 설정해야 해요.</li></ul>`)}
+      <li>새 버전이 나오면 <b>1분 안에 자동으로</b> 새로고침돼요.</li>
+      <li>설정은 <b>각자 컴퓨터의 크롬에 저장</b>돼요. 다른 컴퓨터에서는 ⭐ 프리셋으로 옮기거나 다시 설정해요.</li>
+      <li>그래도 안 되면 <b>💬 고객센터</b>로 캡처와 함께 보내 주세요.</li></ul>`)}
     <p style="text-align:center"><a href="${esc(location.pathname)}">← 후원 모션으로</a></p></div>`;
   document.body.appendChild(el);
 }
@@ -3048,7 +3108,7 @@ function rcStatus() {
 /* ================= layout / boot ================= */
 /* 새 버전 자동 반영: 인터넷 주소로 열었을 때 1분마다 version.txt 확인 → 바뀌었으면
    후원 연출이 없는 틈에 새로고침 (설정·합방은 저장돼 있어서 그대로 이어짐) */
-const APP_VERSION = '20261214-214253';
+const APP_VERSION = '20261214-230543';
 /* 오류 자동 보고: 화면에서 생긴 오류·이상 동작을 서버에 남김 (같은 내용은 10분에 한 번, 한 번 켤 때 최대 20건).
    로그인 정보·비밀번호·주소창 키는 보내지 않음 */
 const ERR = { n: 0, last: {} };
