@@ -734,6 +734,7 @@ const DEF = () => ({
   ws: { url: '' },
   chzzk: { on: true },
   fav: { board: [], result: [] },
+  sync: { rev: 0 },
   room: { broker: 'wss://broker.emqx.io:8084/mqtt', me: Math.random().toString(36).slice(2, 10), name: '', role: null, code: '', hostState: null }
 });
 function readLS() { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return {}; } }
@@ -757,7 +758,12 @@ function load(s = readLS()) {
   d.fav = { board: [], result: [], ...d.fav };
   return d;
 }
-function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); if (window.rcSettingsSoon) rcSettingsSoon(); } catch (e) { console.warn(e); if (e.name === 'QuotaExceededError' && !save.warned) { save.warned = 1; alert('저장 공간이 부족해요. 이미지를 줄여주세요.'); } } }
+/* sync.rev = 사람이 설정을 마지막으로 바꾼 시각. 예전 설정을 가진 창(도크·다른 크롬 탭)이 최신 설정을 덮어쓰지 못하게 비교함 */
+let lastAct = 0;
+for (const ev of ['pointerdown', 'keydown', 'click', 'input', 'change', 'drop', 'paste']) addEventListener(ev, () => { lastAct = Date.now(); }, true);
+const revOf = s => +s?.sync?.rev || 0;
+function save() { if (!OVERLAY && !window.RC?.applying && Date.now() - lastAct < 30000) S.sync.rev = Math.max(Date.now(), revOf(S) + 1);
+  try { localStorage.setItem(KEY, JSON.stringify(S)); if (window.rcSettingsSoon) rcSettingsSoon(); } catch (e) { console.warn(e); if (e.name === 'QuotaExceededError' && !save.warned) { save.warned = 1; alert('저장 공간이 부족해요. 이미지를 줄여주세요.'); } } }
 let S = load();
 const URLS = {};
 async function loadBlobs() {
@@ -1544,7 +1550,9 @@ function enqueue(d) {
   queue.push(d); pump();
 }
 async function pump() {
-  if (busy) return; const d = queue.shift(); if (!d) return;
+  if (busy) return; let d = queue.shift();
+  while (d && !d.ev && !d.test && !d.mirror && !S[d.type].enabled) d = queue.shift();   // 기다리는 사이에 꺼진 모션은 건너뜀
+  if (!d) return;
   busy = true;
   if (prevEl) { prevEl.remove(); prevEl = null; }
   try { prepRun(d); } catch (e) { console.error(e); }
@@ -1562,6 +1570,7 @@ async function pump() {
   busy = false; RC.now = null;
   if (ROOM?.pending) { const st = ROOM.pending; ROOM.pending = null; applyRoomState(st); }
   if (RC.pendingSet && !queue.length) { const m = RC.pendingSet; RC.pendingSet = null; rcApply(m); }
+  if (lsPull.late) lsPull();
   updateIdle(); pump(); rcStatus();
 }
 /* ---- 알림음 ---- */
@@ -2881,9 +2890,9 @@ async function rcBoot() {
   if (OVERLAY) opt.will = { topic: rcTopic('st/' + RC.id), payload: '', qos: 1, retain: true };
   const c = RC.client = mq.connect(S.room.broker, opt);
   c.on('connect', () => {
-    c.subscribe(OVERLAY ? [rcTopic('set'), rcTopic('cmd'), rcTopic('st/+'), rcTopic('play')] : [rcTopic('st/+'), rcTopic('log'), rcTopic('cam')], { qos: 1 });
+    c.subscribe(OVERLAY ? [rcTopic('set'), rcTopic('cmd'), rcTopic('st/+'), rcTopic('play')] : [rcTopic('st/+'), rcTopic('log'), rcTopic('cam'), rcTopic('set')], { qos: 1 });
     if (OVERLAY) { rcStatus(); if (!RC.ready) setTimeout(() => { RC.ready = true; rcActivate(); }, 2500); }   // 다른 OBS 화면 소식을 잠깐 듣고 주/보조 결정
-    else rcSyncFiles().then(rcSettingsNow);
+    else rcSyncStart();
   });
   if (OVERLAY) addEventListener('pagehide', () => { try { c.publish(rcTopic('st/' + RC.id), '', { retain: true }); } catch {} });
   c.on('message', (topic, payload) => { RC.rx = (RC.rx || Promise.resolve()).then(() => rcOnMsg(topic, payload)).catch(e => report('rc', e.message, {}, e.stack)); });
@@ -2896,7 +2905,7 @@ async function rcBoot() {
       else if (sub === 'st') { if (m?.id) { RC.ds[m.id] = m; rcRole(); } }
       else if (sub === 'play') rcGotPlay(m);
     }
-    else { if (sub === 'st') rcGotStatus(m); else if (sub === 'log') rcGotLog(m); else if (sub === 'cam') rcGotCam(m); }
+    else { if (sub === 'st') rcGotStatus(m); else if (sub === 'log') rcGotLog(m); else if (sub === 'cam') rcGotCam(m); else if (sub === 'set') rcGotSet(m); }
   }
   setInterval(OVERLAY ? rcStatus : rcTick, OVERLAY ? 8000 : 4000);
   rcPill();
@@ -2932,9 +2941,23 @@ function rcGotPlay(m) {
   const { by, ...d } = m; enqueue({ ...d, mirror: true });
 }
 /* ---- 크롬(리모컨) 쪽 ---- */
+/* 연결되면 먼저 서버에 남아 있는 마지막 설정을 확인 → 그게 더 최신이면 받아오고, 내 것이 더 최신일 때만 보냄 */
+function rcSyncStart() {
+  RC.synced = false; RC.netRev = null; clearTimeout(RC.syncT);
+  RC.syncT = setTimeout(async () => {
+    const changed = await rcSyncFiles(); RC.synced = true;
+    if (changed || RC.netRev == null || revOf(S) > RC.netRev) rcSettingsNow();
+  }, 2000);
+}
+function rcGotSet(m) {
+  if (!m?.s) return;
+  const r = revOf(m.s); RC.netRev = r;
+  if (r > revOf(S)) rcApply(m);                              // 다른 창(도크·다른 크롬)에서 방금 바꾼 설정
+  else if (r < revOf(S) && RC.synced) rcSettingsSoon();      // 예전 설정이 올라왔으면 최신으로 되돌림
+}
 function rcSettingsSoon() { if (OVERLAY || RC.applying || !RC.client) return; clearTimeout(RC.timer); RC.timer = setTimeout(rcSettingsNow, 400); }
 function rcSettingsNow() {
-  if (OVERLAY || !RC.client) return;
+  if (OVERLAY || !RC.client || !RC.synced) return;
   const s = JSON.parse(JSON.stringify(S)); delete s.room; delete s.chzzk; delete s.ws;
   const p = { t: Date.now(), s, roomName: S.room.name || '', roomNameAuto: S.room.nameAuto !== false }, n = JSON.stringify(p).length;
   if (n > 900000) { if (!rcSettingsNow.warned) { rcSettingsNow.warned = 1; toast('설정이 너무 커서 OBS로 못 보냈어요. 말 이미지를 줄여 주세요.'); } return; }
@@ -2962,6 +2985,7 @@ async function rcSyncFiles() {   // 리모컨 생기기 전에 올린 파일도 
     await rcUpload(key, b, fid); m.fid = fid; changed = true;
   }
   if (changed) { RC.applying = true; save(); RC.applying = false; }
+  return changed;
 }
 /* OBS 화면이 여러 개 연결돼 있으면(같은 주소를 크롬 탭에도 열었거나 소스를 두 번 넣은 경우)
    진짜 OBS 화면 → 먼저 켜진 화면 순으로 하나만 "주 화면"으로 정해서 그 화면만 명령을 실행 */
@@ -3040,8 +3064,8 @@ function rcOr(fn, ...args) {
 /* ---- OBS 쪽 ---- */
 const RCF = {
   testDonate: d => { if (!donate(d)) toast('이 금액에 연결된 모션이 없어요.'); },
-  testR: d => enqueue({ ...d, type: 'roulette' }),
-  testM: d => { if (ROOM) { const { pi, ...x } = d; donate(x); } else { const { as, ...x } = d; enqueue({ ...x, type: 'marble' }); } },
+  testR: d => enqueue({ ...d, type: 'roulette', test: true }),
+  testM: d => { if (ROOM) { const { pi, ...x } = d; donate(x); } else { const { as, ...x } = d; enqueue({ ...x, type: 'marble', test: true }); } },
   roomCreate: () => roomCreate(), roomJoin: code => roomJoin(code), roomLeave: () => roomLeave(), roomClose: () => roomClose(),
   roomKick: id => roomKick(id), roomCells: () => hostResendCells(),
   roomReset: () => { if (ROOM?.role === 'host') { S.room.hostState.players.forEach(p => p.pos = 0); hostPublish(); } },
@@ -3059,7 +3083,12 @@ function rcCmd(m) {
 }
 async function rcApply(m) {
   if (!m?.s) return;
-  if (busy || queue.length) { RC.pendingSet = m; return; }   // 연출 중이면 끝난 뒤 반영
+  if (revOf(m.s) < Math.max(revOf(S), revOf(RC.pendingSet?.s))) return;   // 예전 설정은 무시
+  if (busy || queue.length) {   // 연출 중이면 끝난 뒤 반영. 켜기/끄기·금액은 바로 반영
+    RC.pendingSet = m;
+    for (const k of ['roulette', 'marble']) for (const f of ['enabled', 'min', 'max']) if (m.s[k]?.[f] !== undefined) S[k][f] = m.s[k][f];
+    return;
+  }
   const inc = m.s, M0 = S.marble, wasCam = !!M0.cam.on, camDev = M0.cam.deviceId;
   if (inc.marble && (+inc.marble.posAt || 0) < (+M0.posAt || 0)) {   // 말 위치는 더 최근 것 유지
     for (const k of ['solo', 'party']) inc.marble[k]?.players?.forEach((p, i) => { if (M0[k].players[i]) p.pos = M0[k].players[i].pos; });
@@ -3073,10 +3102,10 @@ async function rcApply(m) {
   raw.room = { ...S.room, name: m.roomName ?? S.room.name, nameAuto: m.roomNameAuto ?? S.room.nameAuto };
   setTimeout(() => { if (JSON.stringify([S.marble.solo.players[0]?.img, myHorseName()]) !== meBefore) roomRefreshMe(); }, 0);
   S = load(raw); S.marble.cam.deviceId = camDev || S.marble.cam.deviceId;
-  save();
+  RC.applying = true; save(); RC.applying = false;
   await rcFetchFiles(); await loadBlobs();
   renderAll(); if (!busy) { renderBoard(); updateIdle(); }
-  if (!!S.marble.cam.on !== wasCam) S.marble.cam.on ? camStart() : camStop();
+  if (OVERLAY && !!S.marble.cam.on !== wasCam) S.marble.cam.on ? camStart() : camStop();
 }
 async function rcFetchFiles() {
   for (const key of RC_FILES) {
@@ -3108,7 +3137,7 @@ function rcStatus() {
 /* ================= layout / boot ================= */
 /* 새 버전 자동 반영: 인터넷 주소로 열었을 때 1분마다 version.txt 확인 → 바뀌었으면
    후원 연출이 없는 틈에 새로고침 (설정·합방은 저장돼 있어서 그대로 이어짐) */
-const APP_VERSION = '20261214-230543';
+const APP_VERSION = '20261215-185941';
 /* 오류 자동 보고: 화면에서 생긴 오류·이상 동작을 서버에 남김 (같은 내용은 10분에 한 번, 한 번 켤 때 최대 20건).
    로그인 정보·비밀번호·주소창 키는 보내지 않음 */
 const ERR = { n: 0, last: {} };
@@ -3192,11 +3221,18 @@ addEventListener('keydown', e => {
 if (OVERLAY) document.addEventListener('dblclick', e => {
   if (document.body.classList.contains('hidepanel') && e.target.id !== 'panelHot') togglePanel();
 });
-addEventListener('storage', async e => {
-  if (e.key !== KEY || busy) return;
-  const prevUrl = S.ws.url, room = S.room; S = load(); S.room = room; await loadBlobs(); renderAll(); updateIdle();
+async function lsPull() {   // 같은 브라우저의 다른 창이 저장한 설정 받기 (더 예전 설정이면 무시)
+  if (busy) { lsPull.late = true; return; }
+  lsPull.late = false;
+  const n = load(), M0 = S.marble; if (revOf(n) < revOf(S)) return;
+  if ((+n.marble.posAt || 0) < (+M0.posAt || 0)) {
+    for (const k of ['solo', 'party']) n.marble[k].players.forEach((p, i) => { if (M0[k].players[i]) p.pos = M0[k].players[i].pos; });
+    n.marble.posAt = M0.posAt;
+  }
+  const prevUrl = S.ws.url, room = S.room; S = n; S.room = room; await loadBlobs(); renderAll(); updateIdle();
   if (S.ws.url !== prevUrl) wsConnect();
-});
+}
+addEventListener('storage', e => { if (e.key === KEY) lsPull(); });
 if (OVERLAY) document.body.classList.add('overlay', 'hidepanel');
 if (DOCK) document.body.classList.add('dock');
 (async () => {
